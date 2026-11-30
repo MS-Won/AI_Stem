@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* 브랜드 토큰: docs/company/design/2026-11-26-mvp-screens.md (어두운 바탕 고정) */
+:root {
+  --bg: #151515;
+  --surface: #1d1d1b;
+  --line: #383835;
+  --text: #fffbeb;
+  --text-sub: #b8b8b8;
+  --accent: #ff4a5f;
+  --on-accent: #151515;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-text-sub: var(--text-sub);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-orbiter), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
