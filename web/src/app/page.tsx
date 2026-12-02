@@ -1,5 +1,6 @@
 import { FeatureBox } from "@/components/FeatureBox";
 import { ModelCredits } from "@/components/ModelCredits";
+import { BetaBadge } from "@/components/SiteHeader";
 
 export default function Home() {
   return (
@@ -14,13 +15,25 @@ export default function Home() {
             <rect x="16.5" y="4" width="3" height="8" fill="var(--wave-plain)" />
           </svg>
           MS Audio
+          <BetaBadge />
         </div>
-        <h1 className="text-3xl sm:text-4xl font-semibold leading-snug">
-          반주는 비지 않습니다. 볼륨은 어긋나지 않습니다.
+        <p className="m-0 font-mono text-xs tracking-[0.14em] text-accent">AI VOICE REMOVAL · RECOVERY · STEM</p>
+        <h1 className="text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
+          AI Voice Removal,
+          <br />
+          더 강력하게.
         </h1>
-        <p className="text-ink-dim text-base">
-          보컬 제거 · 악기 분리 · 볼륨 밸런싱 — 음원 하나 올리고 시작하세요.
+        <p className="text-ink-dim text-base sm:text-lg leading-relaxed">
+          보컬은 지우고, 함께 비어 버린 반주는 원곡에서 되살립니다.
+          <br />
+          지금은 Beta — 로그인 없이 무료로 써 보세요.
         </p>
+        <a
+          href="/app"
+          className="inline-flex min-h-12 items-center rounded-full bg-accent px-7 font-bold text-on-accent no-underline"
+        >
+          지금 MR 만들기
+        </a>
       </div>
 
       <div className="w-full max-w-5xl flex flex-col sm:flex-row gap-5">
@@ -29,8 +42,8 @@ export default function Home() {
           badge="사용 가능"
           variant="cut"
           title="보컬 제거"
-          subtitle="Vocal Removal"
-          description="AI 기반 보컬 제거 기술로 원곡에서 보컬을 분리하고, 손상된 부분을 원곡 기준으로 복원하여 완성도 높은 반주 음원을 만들어 냅니다."
+          subtitle="AI Voice Removal · Recovery"
+          description="AI가 보컬을 분리하고, 그 자리에서 함께 사라진 반주를 원곡 믹스에서 다시 채웁니다. 남은 보컬도 한 번 더 찾아 줄여 더 깨끗한 MR을 만듭니다."
           button="보컬 제거 시작"
         />
         <FeatureBox
@@ -39,7 +52,7 @@ export default function Home() {
           variant="stem"
           title="악기 분리"
           subtitle="Stem Separation"
-          description="음원의 반주를 보컬, 드럼, 베이스, 스트링 및 그 외 악기로 분리하고 손상된 부분을 복구하여 새로운 편집과 믹싱의 폭을 넓혀줍니다."
+          description="보컬·드럼·베이스·그 밖의 악기로 나누고, 손상된 부분은 같은 복원 엔진으로 다듬어 편집과 믹싱의 폭을 넓힙니다."
           button="준비 중"
         />
         <FeatureBox

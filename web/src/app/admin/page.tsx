@@ -1,0 +1,127 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { SiteHeader } from "@/components/SiteHeader";
+
+type Row = {
+  id: string;
+  created_at: string;
+  status: string;
+  original_name: string;
+  is_anonymous: boolean;
+  email: string | null;
+  user_id: string;
+  duration_s: number | null;
+  process_s: number | null;
+  choir: number | null;
+  residual: number | null;
+  error: string | null;
+  feedback: { rating: "good" | "bad"; comment: string; marks: number[]; at: string }[] | null;
+};
+
+const STATUS: Record<string, string> = { queued: "대기", processing: "처리 중", done: "완료", failed: "실패" };
+
+function kst(iso: string): string {
+  return new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function mmss(s: number): string {
+  const t = Math.round(s);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+}
+
+/** 대표용 이용 현황. admins 표에 있는 사람만 볼 수 있고, 아니면 404. */
+export default function AdminPage() {
+  return (
+    <>
+      <SiteHeader>
+        <span className="text-text-sub">이용 현황</span>
+      </SiteHeader>
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-10 pb-20 sm:px-8">
+        <Suspense fallback={<p className="text-text-sub">불러오는 중…</p>}>
+          <Overview />
+        </Suspense>
+      </main>
+    </>
+  );
+}
+
+async function Overview() {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) notFound();
+  const { data, error } = await supabase.rpc("admin_jobs", { p_limit: 500 });
+  if (error) notFound();
+  const rows = (data ?? []) as Row[];
+
+  const todayKst = new Date().toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" });
+  const today = rows.filter((r) => new Date(r.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) === todayKst);
+  const users = new Set(rows.map((r) => r.user_id)).size;
+  const failed = rows.filter((r) => r.status === "failed").length;
+  const bad = rows.filter((r) => r.feedback?.some((f) => f.rating === "bad")).length;
+
+  return (
+    <>
+      <h1 className="m-0 text-3xl font-extrabold tracking-tight">이용 현황</h1>
+      <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+        <Stat label="오늘 작업" value={today.length} />
+        <Stat label="전체 작업(최근 500)" value={rows.length} />
+        <Stat label="사용자 수" value={users} />
+        <Stat label="실패" value={failed} />
+        <Stat label="아쉬움 피드백" value={bad} />
+      </section>
+      <div className="overflow-x-auto rounded-2xl border border-line">
+        <table className="w-full min-w-[960px] border-collapse text-left text-sm">
+          <thead className="bg-surface text-ink-dimmer">
+            <tr>
+              {["시각", "사용자", "파일", "상태", "길이", "처리", "합창/잔여", "피드백"].map((h) => (
+                <th key={h} className="px-3 py-2 font-medium">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="border-t border-line align-top">
+                <td className="px-3 py-2 font-mono whitespace-nowrap">{kst(r.created_at)}</td>
+                <td className="px-3 py-2 whitespace-nowrap">
+                  {r.is_anonymous ? `익명 ${r.user_id.slice(0, 6)}` : (r.email ?? r.user_id.slice(0, 6))}
+                </td>
+                <td className="max-w-[240px] px-3 py-2 break-all">{r.original_name}</td>
+                <td className="px-3 py-2 whitespace-nowrap">
+                  {STATUS[r.status] ?? r.status}
+                  {r.error && <span className="block text-xs text-accent">{r.error}</span>}
+                </td>
+                <td className="px-3 py-2 font-mono">{r.duration_s ? mmss(r.duration_s) : "-"}</td>
+                <td className="px-3 py-2 font-mono">{r.process_s ? mmss(r.process_s) : "-"}</td>
+                <td className="px-3 py-2 font-mono">{r.choir != null ? `${r.choir}/${r.residual ?? 0}` : "-"}</td>
+                <td className="px-3 py-2">
+                  {(r.feedback ?? []).map((f, i) => (
+                    <div key={i} className="mb-1">
+                      <span className={f.rating === "bad" ? "text-accent" : "text-text"}>{f.rating === "bad" ? "아쉬움" : "좋음"}</span>
+                      {f.comment && <span className="text-text-sub"> · {f.comment}</span>}
+                      {f.marks?.length > 0 && (
+                        <span className="font-mono text-xs text-ink-dimmer"> · {f.marks.map((m) => mmss(Number(m))).join(", ")}</span>
+                      )}
+                    </div>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-ink-dimmer">음원은 24시간 뒤 삭제되고, 처리 기록과 피드백만 남습니다. 방문자 수는 Vercel Analytics에서 봅니다.</p>
+    </>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex flex-col gap-1 border-t border-text pt-4">
+      <span className="text-sm text-ink-dimmer">{label}</span>
+      <span className="text-3xl font-extrabold">{value}</span>
+    </div>
+  );
+}
