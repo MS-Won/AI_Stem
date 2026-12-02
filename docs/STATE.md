@@ -1,9 +1,9 @@
 # 현재 상태
 
 ## 대표 확인
-- 최신 보고서: `docs/company/reports/2026-12-02-stage2.md`
+- 최신 보고서: `docs/company/reports/2026-12-03-stage3.md` (대표 결정 4건: 사업자등록 시작, Beta 사용자 유입처 1곳, 랜딩 A/B 데모 보류, 테스트 크레딧 되돌리기 시점)
 - 로드맵: `docs/company/roadmap.md` (12-10 무료 Beta → 결제 → 볼륨 밸런싱 → 악기 분리, 품질 연구 상시). 사업자등록 없음 → Beta 기간에 진행 권고.
-- **3단계 완료(2026-12-03, 브랜치 `phase1-stage3-worker`). 다음: 4단계 화면 구현**(결과 재생·다운로드, 드래그 업로드, 워커 꺼짐 표시, 모델 크레딧).
+- **3단계 완료(2026-12-03, main 병합). 진행 중: 4단계 화면 구현** 계획서 `docs/superpowers/plans/2026-12-03-phase1-stage4-screens.md`, 브랜치 `phase1-stage4-screens`. 12-10 QA 전 엔진 코드 금지(감사)(결과 재생·다운로드, 드래그 업로드, 워커 꺼짐 표시, 모델 크레딧).
 - 워커 실행: `engine/run_worker.bat` 더블클릭(또는 `engine/.venv/Scripts/python -m mrengine.worker.main`). 설정 `engine/.env`(git 제외), 로그 `engine/out/worker/worker.log`. 창을 닫으면 멈추고, 다시 켜면 끊긴 작업을 재처리한다.
 - 테스트 곡 넣기: `engine/scripts/enqueue_test.py [파일]` (기본: 레미제라블 25주년 폴더에서 무작위, 테스트 계정 worker-test@example.com).
 - 실측(RTX 3060): Proud Mary 3:18 → 7분 47초(분리 255초, 잔여 스캔 189초), 길을 가자 2:51 → 6분 30초, Stars #2 0:30 → 67초.
