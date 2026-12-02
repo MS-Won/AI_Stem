@@ -4,6 +4,8 @@ import {
   downsamplePeaks,
   estimateProgress,
   isWorkerAsleep,
+  pickDroppedFile,
+  shouldPoll,
   processingMinutes,
   residualMarks,
   resultDownloads,
@@ -101,4 +103,15 @@ describe("resultState", () => {
     expect(resultState({ status: "done", files_deleted_at: null, expires_at: later }, now)).toBe("ready"));
   it("처리 중은 not_done", () =>
     expect(resultState({ status: "processing", files_deleted_at: null, expires_at: later }, now)).toBe("not_done"));
+});
+
+describe("pickDroppedFile / shouldPoll", () => {
+  const f = (name: string) => new File(["x"], name);
+  it("놓은 파일이 없으면 null", () => expect(pickDroppedFile([])).toBeNull());
+  it("여러 개면 첫 파일", () => {
+    const a = f("a.mp3");
+    expect(pickDroppedFile([a, f("b.mp3")])).toBe(a);
+  });
+  it("모두 끝났으면 새로고침 안 함", () => expect(shouldPoll(["done", "failed"])).toBe(false));
+  it("대기·처리 중이 있으면 새로고침", () => expect(shouldPoll(["done", "queued"])).toBe(true));
 });

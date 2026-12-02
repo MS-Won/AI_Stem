@@ -1,7 +1,9 @@
 import { FeatureBox } from "@/components/FeatureBox";
+import { ModelCredits } from "@/components/ModelCredits";
 
 export default function Home() {
   return (
+    <>
     <main className="flex-1 flex flex-col items-center px-6 py-16 gap-16">
       <div className="flex flex-col items-center gap-6 text-center max-w-2xl">
         <div className="flex items-center gap-2 font-mono text-sm text-ink-dim">
@@ -51,5 +53,7 @@ export default function Home() {
         />
       </div>
     </main>
+    <ModelCredits />
+    </>
   );
 }

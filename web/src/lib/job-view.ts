@@ -104,3 +104,13 @@ export function resultState(
   if (job.files_deleted_at || new Date(job.expires_at).getTime() <= now.getTime()) return "deleted";
   return "ready";
 }
+
+/** 드래그로 여러 개를 놓아도 첫 파일만 쓴다 (한 번에 한 곡). */
+export function pickDroppedFile(files: ArrayLike<File>): File | null {
+  return files.length ? files[0] : null;
+}
+
+/** 대기·처리 중인 작업이 있을 때만 화면을 주기적으로 새로 고친다. */
+export function shouldPoll(statuses: JobStatus[]): boolean {
+  return statuses.some((s) => s === "queued" || s === "processing");
+}
