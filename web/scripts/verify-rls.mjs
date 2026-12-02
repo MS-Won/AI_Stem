@@ -246,6 +246,15 @@ try {
   const ad2 = await anon.rpc("admin_jobs", { p_limit: 5 });
   check("19 anon admin_jobs 거절", !!ad2.error);
 
+  // 20. 연구용 보관: 파일 삭제 표시 때 원래 이름도 지움, 1년 지난 기록 정리 함수는 service role만
+  const md = await admin.rpc("mark_files_deleted", { p_job_id: cJobs[2] });
+  const { data: nm } = await C.client.from("jobs").select("original_name, files_deleted_at").eq("id", cJobs[2]).single();
+  check("20 파일 삭제 표시 시 원래 이름 지움", !md.error && nm?.original_name === "(삭제됨).mp3" && !!nm?.files_deleted_at, md.error?.message ?? JSON.stringify(nm));
+  const pu = await admin.rpc("purge_old_jobs");
+  check("20 purge_old_jobs 실행(service role)", !pu.error && typeof pu.data === "number", pu.error?.message);
+  const puC = await C.client.rpc("purge_old_jobs");
+  check("20 사용자 purge_old_jobs 거절", !!puC.error);
+
   // 14. 없는 작업은 조용히 무시, worker_status는 읽기만
   const ghost = randomUUID();
   const g1 = await admin.rpc("complete_job", { p_job_id: ghost, p_output_paths: {}, p_report: {} });
