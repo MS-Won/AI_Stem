@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import {
+  choirZones,
+  downsamplePeaks,
+  estimateProgress,
+  isWorkerAsleep,
+  processingMinutes,
+  residualMarks,
+  resultDownloads,
+  type Report,
+} from "./job-view";
+
+const now = new Date("2026-12-03T12:00:00Z");
+const ago = (min: number) => new Date(now.getTime() - min * 60_000).toISOString();
+
+const report = (over: Partial<Report> = {}): Report => ({
+  duration_s: 100,
+  sections: [],
+  residual_spans: [],
+  timings_s: {},
+  ...over,
+});
+
+describe("isWorkerAsleep", () => {
+  it("신호가 없으면 쉬는 중", () => expect(isWorkerAsleep(null, now)).toBe(true));
+  it("14분 전 신호는 깨어 있음", () => expect(isWorkerAsleep(ago(14), now)).toBe(false));
+  it("16분 전 신호는 쉬는 중", () => expect(isWorkerAsleep(ago(16), now)).toBe(true));
+});
+
+describe("estimateProgress", () => {
+  it("대기", () => expect(estimateProgress("queued", null, now)).toEqual({ fraction: 0, step: 0, remainingMin: 9 }));
+  it("시작 1분 뒤는 보컬 분리", () => {
+    const p = estimateProgress("processing", ago(1), now, 600);
+    expect(p.step).toBe(1);
+    expect(p.remainingMin).toBe(9);
+  });
+  it("5.5분 뒤는 합창 구간 복구", () => expect(estimateProgress("processing", ago(5.5), now, 600).step).toBe(2));
+  it("9분 뒤는 남은 보컬 점검", () => expect(estimateProgress("processing", ago(9), now, 600).step).toBe(3));
+  it("예상보다 오래 걸리면 95%에서 멈추고 1분 남음", () => {
+    const p = estimateProgress("processing", ago(20), now, 600);
+    expect(p.fraction).toBe(0.95);
+    expect(p.remainingMin).toBe(1);
+  });
+  it("완료", () => expect(estimateProgress("done", ago(20), now)).toEqual({ fraction: 1, step: 4, remainingMin: 0 }));
+});
+
+describe("resultDownloads", () => {
+  it("WAV가 있으면 첫째이고 주 버튼", () => {
+    const d = resultDownloads({ mr_restored_wav: "a", mr_restored_mp3: "b", mr_baseline_mp3: "c", report: "r" });
+    expect(d.map((x) => x.label)).toEqual(["복구 MR · WAV", "복구 MR · MP3 320k", "일반 분리 MR · MP3"]);
+    expect(d[0].primary).toBe(true);
+    expect(d[1].primary).toBe(false);
+    expect(d.some((x) => x.key === "report")).toBe(false);
+  });
+  it("FLAC", () => {
+    expect(resultDownloads({ mr_restored_flac: "a", mr_restored_mp3: "b" })[0].label).toBe("복구 MR · FLAC");
+  });
+  it("무손실이 없으면 MP3가 주 버튼", () => {
+    const d = resultDownloads({ mr_restored_mp3: "b", mr_baseline_mp3: "c" });
+    expect(d[0]).toEqual({ key: "mr_restored_mp3", label: "복구 MR · MP3 320k", primary: true });
+  });
+});
+
+describe("구간 표시", () => {
+  it("합창 구간만 띠로", () => {
+    const r = report({ sections: [{ start_s: 10, end_s: 30, kind: "choir" }, { start_s: 40, end_s: 50, kind: "lead" }] });
+    expect(choirZones(r)).toEqual([{ leftPct: 10, widthPct: 20 }]);
+  });
+  it("길이 0이면 없음", () => {
+    expect(choirZones(report({ duration_s: 0, sections: [{ start_s: 0, end_s: 1, kind: "choir" }] }))).toEqual([]);
+  });
+  it("잔여 보컬 표시는 구간 가운데", () => {
+    expect(residualMarks(report({ residual_spans: [{ start_s: 25, end_s: 27 }] }))).toEqual([{ leftPct: 26 }]);
+  });
+});
+
+describe("processingMinutes", () => {
+  it("단계 시간 합을 분으로", () => {
+    expect(processingMinutes(report({ timings_s: { separate: 255, residual: 189, write: 16 } }))).toBe(7.7);
+  });
+});
+
+describe("downsamplePeaks", () => {
+  it("구간별 최대 절댓값을 0~1로", () => {
+    expect(downsamplePeaks(new Float32Array([0, 0.5, -1, 0.25]), 2)).toEqual([0.5, 1]);
+  });
+  it("무음은 0", () => {
+    expect(downsamplePeaks(new Float32Array(8), 4)).toEqual([0, 0, 0, 0]);
+  });
+});

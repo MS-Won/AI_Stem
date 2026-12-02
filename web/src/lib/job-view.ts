@@ -1,0 +1,95 @@
+// 작업·결과 화면의 판단 로직. 화면 컴포넌트는 이 함수들의 결과를 그리기만 한다.
+
+export type JobStatus = "queued" | "processing" | "done" | "failed";
+
+export type Report = {
+  duration_s: number;
+  sections: { start_s: number; end_s: number; kind: "choir" | "lead" }[];
+  residual_spans: { start_s: number; end_s: number }[];
+  timings_s: Record<string, number>;
+  lossless_omitted?: boolean;
+};
+
+/** 워커는 곡을 처리하는 동안(최대 십여 분) 생존 신호를 보내지 않으므로 넉넉히 잡는다. */
+export const WORKER_ASLEEP_MS = 15 * 60_000;
+/** 곡 길이를 모를 때의 예상 처리 시간 (RTX 3060 실측 7~8분 + 여유). */
+export const DEFAULT_PROCESS_S = 9 * 60;
+
+export function isWorkerAsleep(lastSeenIso: string | null, now: Date): boolean {
+  if (!lastSeenIso) return true;
+  return now.getTime() - new Date(lastSeenIso).getTime() > WORKER_ASLEEP_MS;
+}
+
+/** 0 대기, 1 보컬 분리, 2 합창 구간 복구, 3 남은 보컬 점검, 4 완료 */
+export type Step = 0 | 1 | 2 | 3 | 4;
+export type Progress = { fraction: number; step: Step; remainingMin: number };
+
+export function estimateProgress(
+  status: JobStatus,
+  startedAtIso: string | null,
+  now: Date,
+  expectedS: number = DEFAULT_PROCESS_S,
+): Progress {
+  if (status === "done") return { fraction: 1, step: 4, remainingMin: 0 };
+  if (status === "failed") return { fraction: 0, step: 0, remainingMin: 0 };
+  if (status === "queued" || !startedAtIso) return { fraction: 0, step: 0, remainingMin: Math.ceil(expectedS / 60) };
+  const elapsed = (now.getTime() - new Date(startedAtIso).getTime()) / 1000;
+  const fraction = Math.min(Math.max(elapsed / expectedS, 0), 0.95);
+  // 실측 비중: 분리 약 55%, 복구·음량 약 3%, 잔여 보컬 점검 약 42%
+  const step: Step = fraction < 0.5 ? 1 : fraction < 0.6 ? 2 : 3;
+  const remainingMin = Math.max(1, Math.ceil((expectedS - elapsed) / 60));
+  return { fraction, step, remainingMin };
+}
+
+export type Download = { key: string; label: string; primary: boolean };
+
+const DOWNLOAD_ORDER: [string, string][] = [
+  ["mr_restored_wav", "복구 MR · WAV"],
+  ["mr_restored_flac", "복구 MR · FLAC"],
+  ["mr_restored_mp3", "복구 MR · MP3 320k"],
+  ["mr_baseline_mp3", "일반 분리 MR · MP3"],
+];
+
+export function resultDownloads(outputPaths: Record<string, string>): Download[] {
+  const list = DOWNLOAD_ORDER.filter(([key]) => outputPaths[key]).map(([key, label]) => ({ key, label, primary: false }));
+  if (list.length) list[0].primary = true;
+  return list;
+}
+
+const pct = (s: number, d: number) => Math.round((s / d) * 10000) / 100;
+
+export function choirZones(report: Report): { leftPct: number; widthPct: number }[] {
+  const d = report.duration_s;
+  if (!(d > 0)) return [];
+  return report.sections
+    .filter((s) => s.kind === "choir")
+    .map((s) => ({ leftPct: pct(s.start_s, d), widthPct: pct(s.end_s - s.start_s, d) }));
+}
+
+export function residualMarks(report: Report): { leftPct: number }[] {
+  const d = report.duration_s;
+  if (!(d > 0)) return [];
+  return report.residual_spans.map((s) => ({ leftPct: pct((s.start_s + s.end_s) / 2, d) }));
+}
+
+export function processingMinutes(report: Report): number {
+  const total = Object.values(report.timings_s).reduce((a, b) => a + b, 0);
+  return Math.round((total / 60) * 10) / 10;
+}
+
+export function downsamplePeaks(samples: Float32Array, bars: number): number[] {
+  const out = new Array<number>(bars).fill(0);
+  if (!samples.length || bars <= 0) return out;
+  const size = samples.length / bars;
+  for (let b = 0; b < bars; b++) {
+    const end = Math.min(samples.length, Math.floor((b + 1) * size));
+    let max = 0;
+    for (let i = Math.floor(b * size); i < end; i++) {
+      const v = Math.abs(samples[i]);
+      if (v > max) max = v;
+    }
+    out[b] = max;
+  }
+  const top = Math.max(...out);
+  return top > 0 ? out.map((v) => v / top) : out;
+}
