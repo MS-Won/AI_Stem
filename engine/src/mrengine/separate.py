@@ -14,10 +14,11 @@ from mrengine.audio_io import SR, fit_length
 # 모델 파일 저장 위치(gitignore). 모든 곳에서 이 경로 하나를 공유한다.
 MODEL_DIR = Path(__file__).resolve().parents[2] / "models"
 
-# Phase 0 앙상블 후보. 선정 근거와 라이선스는 engine/MODELS.md.
+# 앙상블 모델. 가중치 라이선스가 분명한(MIT) 조합으로 교체(대표 청취 판정 2026-12-03).
+# 선정 근거와 라이선스는 engine/MODELS.md.
 DEFAULT_MODELS: list[str] = [
-    "model_bs_roformer_ep_317_sdr_12.9755.ckpt",  # RoFormer 보컬/반주
-    "htdemucs_ft.yaml",  # Demucs 4-stem
+    "vocals_mel_band_roformer.ckpt",  # Kim Mel-Band RoFormer 보컬 (MIT)
+    "UVR-MDX-NET-Inst_HQ_4.onnx",  # UVR MDX-Net 반주 (MIT, UVR 크레딧)
 ]
 
 INPUT_HEADROOM = 0.9  # 분리기에 넣는 입력의 최대 피크. 라이브러리의 피크 1.0 정규화를 피한다

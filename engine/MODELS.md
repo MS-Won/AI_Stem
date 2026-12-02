@@ -9,6 +9,13 @@ SDR은 목록이 보고하는 값이며 곡 품질 판정이 아니다(Task 9 �
 | `htdemucs_ft.yaml` | Demucs v4 (htdemucs_ft) | 4-stem, 반주 = drums+bass+other (DEFAULT) | vocals 10.8 / drums 10.0 / bass 12.0 | Meta `facebookresearch/demucs` | MIT (demucs 저장소 코드 라이선스. 가중치도 같은 저장소 배포이나 출시 전 재확인) | 가능으로 알려짐, 출시 전 재확인 |
 | `mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt` | Mel-RoFormer (MDXC) | karaoke 비교 후보 (DEFAULT 아님) | vocals 8.4 / inst 14.7 | aufr33 + Viperx (audio-separator 모델 목록) | unknown — verify before commercial launch | unknown — verify before commercial launch |
 
+## 현재 사용 모델 (2026-12-03 교체)
+- `vocals_mel_band_roformer.ckpt` (Kim Mel-Band RoFormer, MIT) + `UVR-MDX-NET-Inst_HQ_4.onnx` (UVR MDX-Net, MIT, UVR 크레딧 요청).
+- 대표 청취 판정(2026-12-03): 세 후보(지금/새 조합/Gaudio)가 대체로 비슷. 4분경 반주가 작아지고 보컬이 커지는 "떠나~" 구간은 새 조합이 매우 좋음. 55초경 원음에 없는 소리(원숭이 소리 같은 잡음)는 셋 다 남음 → 연구 과제.
+- 속도: 낡은 침대 639초 → 118초. 근거 `docs/company/research/2026-12-03-licensed-models.md`.
+- 화면 하단 출처 표기: "UVR 커뮤니티, Kim Mel-Band RoFormer".
+- 아래 표는 교체 전 모델(BS-RoFormer Viperx, htdemucs_ft)의 기록이다.
+
 ## 상업 이용 판단 (2026-12-02, 1차 출처만)
 | 모델 | 확인한 1차 출처 | 문구 | 판단 |
 |---|---|---|---|

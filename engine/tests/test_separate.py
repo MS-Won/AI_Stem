@@ -45,7 +45,8 @@ def test_normalize_stems_trims_or_pads_to_input_length(tone, model_len):
 
 
 def test_default_models_are_two_known_files():
-    assert len(DEFAULT_MODELS) == 2
+    # 라이선스가 분명한(MIT) 조합. 대표 청취 판정 2026-12-03
+    assert DEFAULT_MODELS == ["vocals_mel_band_roformer.ckpt", "UVR-MDX-NET-Inst_HQ_4.onnx"]
     assert MODEL_DIR.name == "models" and MODEL_DIR.parent.name == "engine"
 
 
