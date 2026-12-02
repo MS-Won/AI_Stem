@@ -177,6 +177,19 @@ try {
   check("15 두 번째 끊김은 failed", s15?.status === "failed" && !!s15?.error, JSON.stringify(s15));
   check("15 크레딧은 생성 전과 같음(차감 후 환불)", (await credits(A)) === before15, `got ${await credits(A)} want ${before15}`);
 
+  // 16. 대기 순서: 본인 queued 작업만, 앞에 있는 작업 수 + 1
+  const qb1 = randomUUID();
+  const qb2 = randomUUID();
+  await B.client.rpc("create_job", { p_job_id: qb1, p_input_path: `${B.id}/${qb1}/input.mp3`, p_original_name: "q1.mp3" });
+  await B.client.rpc("create_job", { p_job_id: qb2, p_input_path: `${B.id}/${qb2}/input.mp3`, p_original_name: "q2.mp3" });
+  const p1 = await B.client.rpc("queue_position", { p_job_id: qb1 });
+  const p2 = await B.client.rpc("queue_position", { p_job_id: qb2 });
+  check("16 대기 순서 1, 2", p1.data === 1 && p2.data === 2, `${p1.error?.message ?? p1.data} / ${p2.error?.message ?? p2.data}`);
+  const pa = await A.client.rpc("queue_position", { p_job_id: qb2 });
+  check("16 남의 작업은 null", !pa.error && pa.data === null, pa.error?.message ?? String(pa.data));
+  const pn = await anon.rpc("queue_position", { p_job_id: qb2 });
+  check("16 anon 거절", !!pn.error);
+
   // 14. 없는 작업은 조용히 무시, worker_status는 읽기만
   const ghost = randomUUID();
   const g1 = await admin.rpc("complete_job", { p_job_id: ghost, p_output_paths: {}, p_report: {} });
