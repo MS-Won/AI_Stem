@@ -1,3 +1,4 @@
+import pytest
 import numpy as np
 import soundfile as sf
 
@@ -38,3 +39,13 @@ def test_write_wav_is_16bit(tmp_path, tone):
     p = tmp_path / "o.wav"
     write_wav(p, tone(440, 0.1, 0.5))
     assert sf.info(p).subtype == "PCM_16"
+
+
+def test_load_audio_garbage_mp3_raises_decode_error(tmp_path):
+    from mrengine.audio_io import AudioDecodeError
+
+    p = tmp_path / "fake.mp3"
+    p.write_bytes(b"this is not audio" * 100)
+    with pytest.raises(AudioDecodeError) as e:
+        load_audio(p)
+    assert str(e.value)  # ffmpeg/ffprobe가 남긴 메시지가 비어 있지 않다

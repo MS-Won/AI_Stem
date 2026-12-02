@@ -12,12 +12,25 @@ SR: int = 44100
 _SF_EXTS = {".wav", ".flac"}
 
 
+class AudioDecodeError(RuntimeError):
+    """ffprobe/ffmpeg가 파일을 오디오로 읽지 못했다. 메시지에 도구의 stderr 끝부분을 담는다."""
+
+
+def _run(cmd: list[str]) -> bytes:
+    try:
+        return subprocess.run(cmd, capture_output=True, check=True).stdout
+    except subprocess.CalledProcessError as e:
+        err = (e.stderr or b"").decode(errors="replace").strip()
+        raise AudioDecodeError(err[-500:] or f"{cmd[0]} 실패 (코드 {e.returncode})") from e
+
+
 def _channels(path: Path) -> int:
-    out = subprocess.run(
+    out = _run(
         ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
-         "stream=channels", "-of", "csv=p=0", str(path)],
-        capture_output=True, check=True,
-    ).stdout.decode().strip()
+         "stream=channels", "-of", "csv=p=0", str(path)]
+    ).decode().strip()
+    if not out:
+        raise AudioDecodeError(f"오디오 스트림이 없다: {path.name}")
     return int(out)
 
 
@@ -37,11 +50,10 @@ def load_audio(path: str | Path) -> np.ndarray:
         x = np.ascontiguousarray(data.T)
         return x if sr == SR else _resample(x, sr)
     ch = _channels(path)
-    raw = subprocess.run(
+    raw = _run(
         ["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le",
-         "-ac", str(ch), "-ar", str(SR), "-"],
-        capture_output=True, check=True,
-    ).stdout
+         "-ac", str(ch), "-ar", str(SR), "-"]
+    )
     return np.frombuffer(raw, dtype="<f4").reshape(-1, ch).T.copy()
 
 
