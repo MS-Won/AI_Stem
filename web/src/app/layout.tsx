@@ -7,7 +7,7 @@ const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["lati
 
 export const metadata: Metadata = {
   title: "MS Audio",
-  description: "합창이 빠져도 반주는 그대로. 합창 구간까지 꽉 찬 MR을 만듭니다.",
+  description: "보컬 제거, 악기 분리, 볼륨 밸런싱 — 음원 하나 올리고 시작하세요.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

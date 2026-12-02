@@ -9,6 +9,13 @@
   --text-sub: #b8b8b8;
   --accent: #ff4a5f;
   --on-accent: #151515;
+  /* 11-29 랜딩(3박스) 코드가 쓰는 이름 */
+  --ink: var(--text);
+  --ink-dim: var(--text-sub);
+  --ink-dimmer: #a6a6a6;
+  --accent-ink: var(--on-accent);
+  --wave-plain: #6b6b66;
+  --wave-plain-2: #8c8c86;
 }
 
 @theme inline {
@@ -19,6 +26,12 @@
   --color-text-sub: var(--text-sub);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-ink: var(--ink);
+  --color-ink-dim: var(--ink-dim);
+  --color-ink-dimmer: var(--ink-dimmer);
+  --color-accent-ink: var(--accent-ink);
+  --color-wave-plain: var(--wave-plain);
+  --color-wave-plain-2: var(--wave-plain-2);
   --font-sans: var(--font-orbiter), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
