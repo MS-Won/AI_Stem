@@ -6,9 +6,9 @@
   - [ ] 평일 아침 푸시 알림 예약 (GitHub 연결 대기)
 - [x] 1단계 디자인팀: 브랜드 기초 + 시안 3개 → 대표 승인 (2026-11-30)
 - [ ] 2단계 개발팀: web/ 뼈대, Supabase 스키마, 소셜 로그인, RLS, 업로드 — 계획서 `plans/2026-11-30-phase1-stage2-web-skeleton.md`
-  - [ ] Task 0 대표 준비(키·Google OAuth)
+  - [ ] Task 0 대표 준비(키·DB 비밀번호·CLI 로그인 완료, Google OAuth 대기)
   - [x] Task 1 뼈대·토큰·파일 검사
-  - [ ] Task 2 스키마·RLS (코드 완료, db push·verify:rls 대기)
+  - [x] Task 2 스키마·RLS (원격 적용, verify:rls 22/22 통과, 2026-12-02)
   - [ ] Task 3 Google 로그인 (코드 완료, 실제 로그인 확인 대기)
   - [ ] Task 4 업로드·작업 목록 (코드 완료, 실제 업로드 확인 대기)
   - [ ] Task 5 Vercel 배포
