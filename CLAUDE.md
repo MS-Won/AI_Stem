@@ -45,9 +45,12 @@ MS Audio(가칭). 합창이 있는 곡에서 합창 구간까지 꽉 찬 MR(반�
 - 큰 작업 단위(계획서 하나, 또는 하루 작업)가 끝나면: `auditor` 점검 → 대표 보고서 → `decisions.md`·STATE.md·todo.md 갱신 → 커밋 → **push** (평일 아침 예약 알림이 GitHub main을 읽는다).
 - 오래 걸리는 작업이 끝나거나 대표 결정이 필요해지면 푸시 알림을 보낸다.
 
-## Progress (2026-12-03)
-- **완료(이번 세션, 12-02~03):** Phase 1 2단계(Supabase 원격 적용·Google 로그인·업로드, Vercel 배포 https://ai-stem.vercel.app), 다른 PC의 11-29 3박스 랜딩과 병합, 3단계(대표 PC 워커 `engine/src/mrengine/worker/`, `engine/run_worker.bat`, 실패 환불·재처리·24시간 삭제, 리뷰 Important 6개 반영), 4단계(작업 화면·결과 A/B 화면, 리뷰 Important 4개 반영, 대표 확인). main 최신은 `cf6a718` 이후. 로드맵 `docs/company/roadmap.md`.
-- **진행 중:** 5단계 QA. 웹 테스트 43·빌드·린트, 엔진 82, 배포 응답, anon 접근 차단 모두 통과. 남은 것: 대표가 올린 "13 낡은 침대를 타고"(job `0f8103af-8d42-4ddf-8d3d-db59974e69b4`, 12-03 00:29 시작)의 결과 파일 형식 확인(길이·채널 원본과 같음, WAV 44.1k 16-bit, MP3 320k, 피크 -1dBFS 이하)과 **대표 청취 판정** → 통과하면 Phase 1 완료 보고서·감사·push → 무료 Beta 출시.
-- **남은 일:** 대표 결정 대기 4건(`docs/company/reports/2026-12-03-stage3.md`: 사업자등록 시작, Beta 사용자 유입처 1곳, 랜딩 A/B 데모 보류, 테스트 크레딧 100 되돌리기 시점). 출시 후 Phase 2: 결제 → 볼륨 밸런싱 → 악기 분리. 미룬 Minor는 `todo.md`.
-- **확정된 결정(다시 묻지 말 것):** 무료 Beta 먼저·결제는 직후 / 품질·속도 연구는 상시 트랙이지만 12-10 QA 전 엔진 코드 금지 / 모델 라이선스 불명 → Beta는 현재 모델, 결제 전 확정 / 50MB 넘는 WAV는 FLAC, FLAC도 넘으면 MP3만 / mute 재설계는 QA 후 / /stem·/balance는 12-10까지 동결 / 한 번에 한 PC 작업, 시작 시 git fetch / 테스트 곡은 `engine/scripts/enqueue_test.py`로 직접 넣기(레미제라블 폴더) / 답변은 한국어만.
-- **운영 메모:** 워커는 이 세션 백그라운드 또는 `engine/run_worker.bat`으로 실행(단일 실행 잠금). `npm run verify:rls`는 워커를 끄고 1분 뒤에만. DB 조회는 PowerShell에서 `npx.cmd supabase db query --remote --read-only "..."`. Windows에서는 `npx.cmd`/`npm.cmd`.
+## Progress (2026-12-03 새벽)
+- **완료:** Phase 1 웹 MVP 0~5단계(대표 청취 통과). **Beta 운영 중** https://ai-stem.vercel.app : 로그인 없이 익명 사용, 크레딧 무제한(동시 대기 3곡), 결과 A/B·다운로드, 품질 피드백, 대표용 `/admin`, Vercel Analytics(대시보드에서 Enable 필요), 새 랜딩 문구. 만료 파일 삭제는 PC 워커 + 서버 예약(pg_cron → Edge Function `cleanup-expired`, 매시 17분) 둘 다. 파일 삭제 시 원래 이름 삭제, 기록 1년 보관. 법무팀(`legal`) 신설. main 최신 `7562309` 이후(브랜치 `beta-mode`).
+- **대표 결정 대기(다음 세션에 먼저 물을 것):**
+  1. 모델 교체 청취 판정: 앱으로 보낸 A 지금/B 새 모델(Kim Mel-Band RoFormer + UVR-MDX-NET-Inst_HQ_4, MIT)/C Gaudio — B가 A 이상이면 `engine/src/mrengine/separate.py` `DEFAULT_MODELS` 교체 → 테스트 → 워커 재시작 → `engine/MODELS.md`·화면 출처 표기 갱신. 새 조합은 약 5배 빠름(낡은 침대 639초→118초). 근거 `docs/company/research/2026-12-03-licensed-models.md`.
+  2. Beta 문서 3종 게시(`docs/company/legal/beta-docs/`): 자리표시자 `{{CONTACT_EMAIL}}`, `{{OWNER_NAME}}`, `{{CONTACT_PHONE}}`, `{{POSTAL_ADDRESS}}` 채울 값(업무용 주소·번호는 사업자등록 때, 우선 이메일만 넣을지), Supabase 리전, 만 14세 미만 금지 문구. 게시는 `/terms` `/privacy` `/copyright` 페이지 + 하단 링크로.
+  3. Gaudio API 영업 문의/무료 크레딧 시험 여부(3일 보관 문제) — `docs/company/legal/2026-12-03-gaudio-api-terms.md`.
+- **남은 작은 일:** 워커 로그에 원래 파일 이름이 남음(문서 약속과 어긋남 → 로그에서 이름 빼기), 익명 계정 정리 정책, 권리자 요청 삭제 표시. Minor 목록은 `todo.md`. 나중에: 다국어(언어 선택).
+- **확정된 결정(다시 묻지 말 것):** 이미 출시로 간주, Beta는 무제한·로그인 불필요 / 음원은 24시간만 보관 / 연구용 기록은 파일 이름 없이 1년 / Beta 공지는 대표가 직접(추적 안 함) / 사업자등록 빠르게 시작 / 라이선스 분명한 모델로 교체(지출은 대표와 함께) / 랜딩 문구는 비교 주장 없이 / 품질·속도 연구 상시 / 한 번에 한 PC, 시작 시 git fetch / 테스트 곡은 `engine/scripts/enqueue_test.py` / **답변은 한국어만**.
+- **운영 메모:** 워커 `engine/run_worker.bat`(단일 실행 잠금, 지금 이 PC 백그라운드에서 실행 중 — 세션을 닫아도 계속 도는지 확인하고 아니면 bat 실행). `npm run verify:rls`는 워커를 끄고 1분 뒤에만(Beta 스위치를 잠시 껐다 되돌림). DB 조회는 PowerShell `npx.cmd supabase db query --remote --read-only "..."`. Edge Function 배포는 `--use-api --yes`.
