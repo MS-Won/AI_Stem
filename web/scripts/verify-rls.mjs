@@ -102,11 +102,70 @@ try {
   check("8 세 번째 거절(no_credits)", r5.error?.message?.includes("no_credits"), r5.error?.message);
   check("8 크레딧 여전히 0", (await credits(A)) === 0);
 
+  // 9. 워커 전용 RPC는 일반 사용자가 못 부름
+  const w1 = await A.client.rpc("claim_next_job");
+  const w2 = await A.client.rpc("fail_job", { p_job_id: job1, p_error: "x" });
+  const w3 = await A.client.rpc("requeue_stale_jobs");
+  check("9 사용자 claim/fail/requeue 거절", !!w1.error && !!w2.error && !!w3.error, [w1, w2, w3].map((r) => r.error?.message).join(" | "));
+
+  // 10. service role이 가져옴. 실제 대기 작업이 더 오래됐을 수 있으므로 A의 작업이 나올 때까지 가져오고,
+  //     끝에서 requeue_stale_jobs로 전부 되돌린다.
+  const claimA = async () => {
+    for (let i = 0; i < 50; i++) {
+      const { data, error } = await admin.rpc("claim_next_job");
+      if (error) throw new Error(`claim: ${error.message}`);
+      if (!data?.length) return null;
+      if (data[0].user_id === A.id) return data[0];
+    }
+    return null;
+  };
+  const c1 = await claimA();
+  check("10 claim이 A의 가장 오래된 작업을 processing으로", c1?.id === job1 && c1?.status === "processing", JSON.stringify(c1));
+  const stA = async (id) => (await A.client.from("jobs").select("status, output_paths, error").eq("id", id).single()).data;
+  check("10 A가 보는 상태 processing", (await stA(job1))?.status === "processing");
+
+  // 11. 실패 → 환불 1번만
+  const f1 = await admin.rpc("fail_job", { p_job_id: job1, p_error: "테스트 실패" });
+  check("11 fail_job 성공", !f1.error, f1.error?.message);
+  const s11 = await stA(job1);
+  check("11 status failed, error 기록", s11?.status === "failed" && s11?.error === "테스트 실패", JSON.stringify(s11));
+  check("11 크레딧 +1 (0→1)", (await credits(A)) === 1, `got ${await credits(A)}`);
+  const { data: refunds } = await A.client.from("credit_ledger").select("reason").eq("reason", "job_refund");
+  check("11 원장 job_refund 1행", refunds?.length === 1, JSON.stringify(refunds));
+  await admin.rpc("fail_job", { p_job_id: job1, p_error: "again" });
+  check("11 두 번째 fail_job은 환불 안 함", (await credits(A)) === 1);
+
+  // 12. 끊긴 작업 재대기
+  const c2 = await claimA();
+  check("12 두 번째 작업 claim", c2?.id === job3, JSON.stringify(c2));
+  const rq = await admin.rpc("requeue_stale_jobs");
+  check("12 requeue_stale_jobs ≥ 1", !rq.error && rq.data >= 1, rq.error?.message ?? String(rq.data));
+  check("12 다시 queued", (await stA(job3))?.status === "queued");
+
+  // 13. 완료
+  const c3 = await claimA();
+  const paths = { mr_restored_mp3: `${A.id}/${job3}/mr_restored.mp3` };
+  const cp = await admin.rpc("complete_job", { p_job_id: c3?.id, p_output_paths: paths, p_report: { ok: true } });
+  const s13 = await stA(job3);
+  check("13 complete_job → done, output_paths 일치", !cp.error && s13?.status === "done" && s13?.output_paths?.mr_restored_mp3 === paths.mr_restored_mp3, cp.error?.message ?? JSON.stringify(s13));
+
+  // 14. 없는 작업은 조용히 무시, worker_status는 읽기만
+  const ghost = randomUUID();
+  const g1 = await admin.rpc("complete_job", { p_job_id: ghost, p_output_paths: {}, p_report: {} });
+  const g2 = await admin.rpc("fail_job", { p_job_id: ghost, p_error: "x" });
+  check("14 없는 작업 complete/fail 오류 없음", !g1.error && !g2.error, [g1, g2].map((r) => r.error?.message).join(" | "));
+  const ws = await A.client.from("worker_status").select("id, last_seen");
+  check("14 사용자 worker_status 읽기", !ws.error && ws.data?.length === 1, ws.error?.message);
+  await A.client.from("worker_status").update({ last_seen: "2000-01-01T00:00:00Z" }).eq("id", 1);
+  const ws2 = await A.client.from("worker_status").select("last_seen").single();
+  check("14 사용자 worker_status 수정 불가", !ws2.data?.last_seen?.startsWith("2000"), JSON.stringify(ws2.data));
+
   await admin.storage.from("uploads").remove([path1]);
 } catch (e) {
   console.error(e);
   failed++;
 } finally {
+  await admin.rpc("requeue_stale_jobs"); // 10·12에서 잡았던 실제 대기 작업을 되돌린다
   for (const u of users) await admin.auth.admin.deleteUser(u.id);
 }
 
