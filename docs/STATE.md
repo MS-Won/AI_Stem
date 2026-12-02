@@ -2,6 +2,7 @@
 
 ## 대표 확인
 - 최신 보고서: `docs/company/reports/2026-12-02-stage2.md`
+- 로드맵: `docs/company/roadmap.md` (12-10 무료 Beta → 결제 → 볼륨 밸런싱 → 악기 분리, 품질 연구 상시). 사업자등록 없음 → Beta 기간에 진행 권고.
 - **2단계 완료(2026-12-02). 다음: 3단계 계획서 작성**(대표 PC 워커가 `jobs` queued를 service role로 읽어 엔진 실행, 결과 업로드, 24시간 삭제, 모델 라이선스 확인).
 - 배포: https://ai-stem.vercel.app (Vercel, GitHub main 자동 배포, Root `web`). 세션 시작 시 `git fetch`로 다른 PC 커밋부터 확인.
 - 그 밖의 대기: ① GitHub 연결(`/web-setup`, 아침 알림용, 대표 '나중에') ② 스튜디오 2곡이 Gaudio보다 확실히 더 꽉 찬가

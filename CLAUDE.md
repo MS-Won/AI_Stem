@@ -11,6 +11,7 @@ MS Audio(가칭). 합창이 있는 곡에서 합창 구간까지 꽉 찬 MR(반�
 ## 문서 지도
 - 설계: `docs/superpowers/specs/2026-11-24-choir-mr-mvp-design.md`
 - 계획: `docs/superpowers/plans/2026-11-24-phase0-mr-engine.md`
+- 로드맵: `docs/company/roadmap.md`
 - 현재 상태: `docs/STATE.md`
 - 할 일: `todo.md`
 - 운영 체계 설계: `docs/superpowers/specs/2026-11-26-ms-audio-org-design.md`, 조직·흐름 요약: `docs/company/README.md`
