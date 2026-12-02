@@ -9,6 +9,14 @@ SDR은 목록이 보고하는 값이며 곡 품질 판정이 아니다(Task 9 �
 | `htdemucs_ft.yaml` | Demucs v4 (htdemucs_ft) | 4-stem, 반주 = drums+bass+other (DEFAULT) | vocals 10.8 / drums 10.0 / bass 12.0 | Meta `facebookresearch/demucs` | MIT (demucs 저장소 코드 라이선스. 가중치도 같은 저장소 배포이나 출시 전 재확인) | 가능으로 알려짐, 출시 전 재확인 |
 | `mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt` | Mel-RoFormer (MDXC) | karaoke 비교 후보 (DEFAULT 아님) | vocals 8.4 / inst 14.7 | aufr33 + Viperx (audio-separator 모델 목록) | unknown — verify before commercial launch | unknown — verify before commercial launch |
 
+## 상업 이용 판단 (2026-12-02, 1차 출처만)
+| 모델 | 확인한 1차 출처 | 문구 | 판단 |
+|---|---|---|---|
+| `htdemucs_ft.yaml` | github.com/facebookresearch/demucs README·LICENSE, huggingface.co/adefossez/HTDemucs-ft | README: "Demucs is released under the MIT license as found in the LICENSE file." LICENSE는 "this software and associated documentation files"만 다룸. HF 카드: "Weights for the `htdemucs_ft` pretrained model of Demucs ..." (라이선스 문구 없음). 저장소는 2025-01-01 보관(archived) | **불명** (코드는 MIT, 가중치 문구 없음) |
+| `model_bs_roformer_ep_317_sdr_12.9755.ckpt` | github.com/TRvlvr/model_repo(README·릴리스, LICENSE 없음), nomadkaraoke/python-audio-separator LICENSE·README, Anjok07/ultimatevocalremovergui README | UVR README: "For all third-party application developers who wish to use our models, please honor the MIT license by providing credit to UVR and its developers." (UVR 자체 학습 모델에 대한 요청. viperx 모델은 언급 없음). TRvlvr 저장소에는 라이선스 문구 없음 | **불명** |
+- 2차 출처(HF 미러)에는 MIT라는 말과 CC BY-NC라는 말이 섞여 있어 근거로 쓰지 않는다.
+- 결정(대표, 2026-12-02 D1): 무료 Beta는 현재 모델 그대로. 결제 시작(Phase 2) 전에 확정하고, 안 되면 상업 가능 모델로 바꿔 재청취한다. 화면 하단에 UVR·Demucs 크레딧 표기를 4단계에서 넣는다.
+
 ## 선정 이유
 - BS-RoFormer Viperx 1297: 목록의 RoFormer 중 SDR이 검증되어 있고(inst 16.5) 널리 쓰이는 표준 모델이다. Gabox/unwa 계열은 SDR이 "Unknown"이라 근거가 부족해 제외했다. (inst 16.1의 unwa Inst V2, 16.1의 InstVoc Duality는 후보로 남음.)
 - htdemucs_ft: RoFormer와 구조가 달라 앙상블 다양성이 크고, 라이선스가 가장 명확하다.
