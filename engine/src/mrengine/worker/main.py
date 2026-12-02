@@ -14,6 +14,25 @@ log = logging.getLogger("mrengine.worker")
 ENGINE_DIR = Path(__file__).resolve().parents[3]
 
 
+class WorkerAlreadyRunning(RuntimeError):
+    """이 PC에서 워커가 이미 돌고 있다."""
+
+
+def acquire_single_instance(lock_path: Path):
+    """워커는 하나만 돈다는 전제(재대기 RPC, GPU 메모리)를 지키기 위한 잠금. 반환한 파일을 열어 두는 동안 유지된다."""
+    import msvcrt
+
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    f = open(lock_path, "a+b")
+    try:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        f.close()
+        raise WorkerAlreadyRunning(f"워커가 이미 실행 중입니다 ({lock_path})")
+    return f
+
+
 def cleanup_expired(store: JobStore, limit: int = 100) -> int:
     done = 0
     for job in store.expired(limit):
@@ -36,7 +55,13 @@ def run_loop(
     max_iterations: int | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> None:
-    n = store.requeue_stale()
+    while True:  # 부팅 직후 네트워크가 아직 없을 수 있다
+        try:
+            n = store.requeue_stale()
+            break
+        except Exception:
+            log.exception("시작 준비(끊긴 작업 되돌리기) 실패, %.0f초 뒤 다시 시도", poll_s)
+            sleep(poll_s)
     if n:
         log.info("끊긴 작업 %d개를 다시 대기열로", n)
     last_cleanup: float | None = None
@@ -51,7 +76,7 @@ def run_loop(
                 if deleted:
                     log.info("만료 작업 %d개 파일 삭제", deleted)
                 last_cleanup = now
-            if process_one(store, engine, tmp_root) is None:
+            if process_one(store, engine, tmp_root, sleep=sleep) is None:
                 sleep(poll_s)
         except Exception:  # 네트워크 끊김 등: 잠시 쉬고 다시
             log.exception("대기열 처리 오류, %.0f초 뒤 다시 시도", poll_s)
@@ -89,6 +114,11 @@ def main() -> int:
     if not url or not key:
         log.error("engine/.env에 SUPABASE_URL과 SUPABASE_SERVICE_ROLE_KEY가 필요합니다.")
         return 1
+    try:
+        lock = acquire_single_instance(tmp_root / "worker.lock")
+    except WorkerAlreadyRunning as e:
+        log.error("%s. 이 창은 닫아도 됩니다.", e)
+        return 1
     store = SupabaseJobStore(url, key)
     engine = build_engine(tmp_root)
     log.info("워커 시작. 대기열을 기다립니다 (Ctrl+C로 종료)")
@@ -96,6 +126,8 @@ def main() -> int:
         run_loop(store, engine, tmp_root)
     except KeyboardInterrupt:
         log.info("워커 종료")
+    finally:
+        lock.close()
     return 0
 
 

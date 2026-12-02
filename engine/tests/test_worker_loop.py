@@ -56,3 +56,25 @@ def test_loop_runs_cleanup_on_schedule(tmp_path):
     store = FakeStore()
     run_loop(store, ok_engine, tmp_path, max_iterations=3, sleep=Sleeps(), cleanup_every_s=0)
     assert store.count("expired") == 3
+
+
+def test_loop_retries_requeue_at_start(tmp_path):
+    store = FakeStore([job(1)])
+    store.requeue_errors = [ConnectionError("no wifi yet")]
+    sleeps = Sleeps()
+    run_loop(store, ok_engine, tmp_path, max_iterations=1, sleep=sleeps, cleanup_every_s=1e9)
+    assert store.count("requeue_stale") == 2
+    assert "j-1" in store.completed
+
+
+def test_single_instance_lock(tmp_path):
+    from mrengine.worker.main import WorkerAlreadyRunning, acquire_single_instance
+
+    first = acquire_single_instance(tmp_path / "worker.lock")
+    try:
+        import pytest
+
+        with pytest.raises(WorkerAlreadyRunning):
+            acquire_single_instance(tmp_path / "worker.lock")
+    finally:
+        first.close()

@@ -34,6 +34,20 @@ async function makeUser(tag) {
 const credits = async (u) => (await u.client.from("profiles").select("credits").eq("id", u.id).single()).data?.credits;
 const tiny = new Blob([new Uint8Array([0x49, 0x44, 0x33, 0x04])], { type: "audio/mpeg" });
 
+// 운영 DB를 건드리므로 워커가 꺼져 있고 실제 대기 작업이 없을 때만 돈다 (워커의 작업을 되돌리지 않도록)
+{
+  const { data: ws } = await admin.from("worker_status").select("last_seen").single();
+  if (ws && Date.now() - new Date(ws.last_seen).getTime() < 60_000) {
+    console.error("워커가 실행 중입니다(1분 안에 생존 신호). 워커를 끄고 1분 뒤 다시 실행하세요.");
+    process.exit(1);
+  }
+  const { data: busy, error } = await admin.from("jobs").select("id").in("status", ["queued", "processing"]);
+  if (error || busy.length) {
+    console.error(error ? `jobs 조회 실패: ${error.message}` : `처리 대기·처리 중 작업 ${busy.length}개가 있습니다. 비운 뒤 실행하세요.`);
+    process.exit(1);
+  }
+}
+
 const users = [];
 try {
   const A = await makeUser("a");
@@ -148,6 +162,20 @@ try {
   const cp = await admin.rpc("complete_job", { p_job_id: c3?.id, p_output_paths: paths, p_report: { ok: true } });
   const s13 = await stA(job3);
   check("13 complete_job → done, output_paths 일치", !cp.error && s13?.status === "done" && s13?.output_paths?.mr_restored_mp3 === paths.mr_restored_mp3, cp.error?.message ?? JSON.stringify(s13));
+
+  // 15. 같은 작업이 두 번 끊기면(워커를 죽이는 파일) 대기열을 막지 않도록 실패+환불
+  const before15 = await credits(A);
+  const job5 = randomUUID();
+  const r15 = await A.client.rpc("create_job", { p_job_id: job5, p_input_path: `${A.id}/${job5}/input.mp3`, p_original_name: "crash.mp3" });
+  check("15 작업 생성", !r15.error, r15.error?.message);
+  await claimA();
+  await admin.rpc("requeue_stale_jobs");
+  check("15 첫 번째 끊김은 다시 queued", (await stA(job5))?.status === "queued");
+  await claimA();
+  await admin.rpc("requeue_stale_jobs");
+  const s15 = await stA(job5);
+  check("15 두 번째 끊김은 failed", s15?.status === "failed" && !!s15?.error, JSON.stringify(s15));
+  check("15 크레딧은 생성 전과 같음(차감 후 환불)", (await credits(A)) === before15, `got ${await credits(A)} want ${before15}`);
 
   // 14. 없는 작업은 조용히 무시, worker_status는 읽기만
   const ghost = randomUUID();

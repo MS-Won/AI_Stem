@@ -75,7 +75,7 @@ def test_process_one_download_error_fails(tmp_path):
 
 
 def test_upload_large_wav_as_flac(tmp_path, monkeypatch):
-    monkeypatch.setattr(process_mod, "MAX_UPLOAD_BYTES", 1000)
+    monkeypatch.setattr(process_mod, "MAX_UPLOAD_BYTES", 5000)  # WAV(약 8.8KB)는 넘고 FLAC은 안 넘는 값
     store = FakeStore([make_job()])
     process_one(store, fake_engine(wav_seconds=0.1), tmp_path)
     paths, _ = store.completed["j-1"]
@@ -90,3 +90,43 @@ def test_process_one_unicode_name_uses_ascii_tmp(tmp_path):
     process_one(store, fake_engine(seen), tmp_path)
     assert seen[0].name == "input.mp3"
     assert str(seen[0]).isascii() or "낡은" not in str(seen[0])
+
+
+def no_sleep(s):
+    pass
+
+
+def test_complete_retried_after_network_error(tmp_path):
+    store = FakeStore([make_job()])
+    store.complete_errors = [ConnectionError("blip"), ConnectionError("blip")]
+    process_one(store, fake_engine(), tmp_path, sleep=no_sleep)
+    assert store.count("complete") == 3
+    assert "j-1" in store.completed
+    assert store.count("fail") == 0
+
+
+def test_fail_retried_after_network_error(tmp_path):
+    store = FakeStore([make_job()])
+    store.download_error = OSError("x")
+    store.fail_errors = [ConnectionError("blip")]
+    process_one(store, fake_engine(), tmp_path, sleep=no_sleep)
+    assert store.count("fail") == 2
+    assert "j-1" in store.failed
+
+
+def test_lossless_omitted_when_flac_still_too_big(tmp_path, monkeypatch):
+    monkeypatch.setattr(process_mod, "MAX_UPLOAD_BYTES", 100)
+    store = FakeStore([make_job()])
+    process_one(store, fake_engine(wav_seconds=0.1), tmp_path)
+    paths, report = store.completed["j-1"]
+    assert set(paths) == {"mr_restored_mp3", "mr_baseline_mp3", "report"}
+    assert report["lossless_omitted"] is True
+    assert not any(p.endswith((".wav", ".flac")) for p in store.uploads)
+
+
+def test_unknown_extension_fails_without_running_engine(tmp_path):
+    seen = []
+    store = FakeStore([make_job(ext="txt")])
+    process_one(store, fake_engine(seen), tmp_path)
+    assert seen == []
+    assert store.failed["j-1"].startswith("오디오 파일을 읽을 수 없습니다")

@@ -17,6 +17,9 @@ class FakeStore:
         self.download_error: Exception | None = None
         self.heartbeat_errors: list[Exception] = []
         self.delete_errors: dict[str, Exception] = {}
+        self.complete_errors: list[Exception] = []
+        self.fail_errors: list[Exception] = []
+        self.requeue_errors: list[Exception] = []
 
     def claim(self):
         self.calls.append(("claim",))
@@ -24,14 +27,20 @@ class FakeStore:
 
     def complete(self, job_id, output_paths, report):
         self.calls.append(("complete", job_id))
+        if self.complete_errors:
+            raise self.complete_errors.pop(0)
         self.completed[job_id] = (output_paths, report)
 
     def fail(self, job_id, error):
         self.calls.append(("fail", job_id))
+        if self.fail_errors:
+            raise self.fail_errors.pop(0)
         self.failed[job_id] = error
 
     def requeue_stale(self):
         self.calls.append(("requeue_stale",))
+        if self.requeue_errors:
+            raise self.requeue_errors.pop(0)
         return 0
 
     def heartbeat(self):

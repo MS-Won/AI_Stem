@@ -24,14 +24,23 @@ def _run(cmd: list[str]) -> bytes:
         raise AudioDecodeError(err[-500:] or f"{cmd[0]} 실패 (코드 {e.returncode})") from e
 
 
+# 사용자가 올린 파일만 연다. 다른 파일·URL을 끌어오는 컨테이너(재생목록, concat 등)는 거절한다.
+_PROTOCOLS = ["-protocol_whitelist", "file,pipe"]
+_ALLOWED_FORMATS = {"mp3", "wav", "flac", "mov,mp4,m4a,3gp,3g2,mj2"}
+
+
 def _channels(path: Path) -> int:
     out = _run(
-        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
-         "stream=channels", "-of", "csv=p=0", str(path)]
-    ).decode().strip()
-    if not out:
+        ["ffprobe", "-v", "error", *_PROTOCOLS, "-select_streams", "a:0", "-show_entries",
+         "stream=channels:format=format_name", "-of", "default=nw=1", str(path)]
+    ).decode()
+    info = dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+    fmt = info.get("format_name", "").strip()
+    if fmt not in _ALLOWED_FORMATS:
+        raise AudioDecodeError(f"허용하지 않는 형식: {fmt or '알 수 없음'}")
+    if not info.get("channels", "").strip():
         raise AudioDecodeError(f"오디오 스트림이 없다: {path.name}")
-    return int(out)
+    return int(info["channels"])
 
 
 def _resample(x: np.ndarray, sr: int) -> np.ndarray:
@@ -51,7 +60,7 @@ def load_audio(path: str | Path) -> np.ndarray:
         return x if sr == SR else _resample(x, sr)
     ch = _channels(path)
     raw = _run(
-        ["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le",
+        ["ffmpeg", "-v", "error", *_PROTOCOLS, "-i", str(path), "-f", "f32le",
          "-ac", str(ch), "-ar", str(SR), "-"]
     )
     return np.frombuffer(raw, dtype="<f4").reshape(-1, ch).T.copy()

@@ -49,3 +49,15 @@ def test_load_audio_garbage_mp3_raises_decode_error(tmp_path):
     with pytest.raises(AudioDecodeError) as e:
         load_audio(p)
     assert str(e.value)  # ffmpeg/ffprobe가 남긴 메시지가 비어 있지 않다
+
+
+def test_load_audio_rejects_playlist_disguised_as_mp3(tmp_path, tone):
+    from mrengine.audio_io import AudioDecodeError
+
+    seg = tmp_path / "seg.wav"
+    write_wav(seg, tone(440, 1.0))
+    p = tmp_path / "input.mp3"
+    # 다른 파일(또는 URL)을 끌어오는 컨테이너. 내용으로 형식을 판별하는 ffmpeg는 이름이 .mp3여도 따라간다
+    p.write_text(f"ffconcat version 1.0\nfile {seg.name}\n", encoding="utf-8")
+    with pytest.raises(AudioDecodeError):
+        load_audio(p)
