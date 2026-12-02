@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   barCount,
+  addMark,
   choirZones,
   driftFix,
   signedUrlTtl,
@@ -134,5 +135,16 @@ describe("플레이어 보조 함수", () => {
   it("서명 URL은 파일이 지워질 때까지 유효", () => {
     expect(signedUrlTtl(new Date(now.getTime() + 20 * 3600_000).toISOString(), now)).toBe(72000);
     expect(signedUrlTtl(ago(5), now)).toBe(60);
+  });
+});
+
+describe("addMark", () => {
+  it("0.1초 단위로 반올림해 정렬하고 중복은 하나로", () => {
+    expect(addMark([30], 12.34)).toEqual([12.3, 30]);
+    expect(addMark([12.3], 12.31)).toEqual([12.3]);
+  });
+  it("최대 20개", () => {
+    const many = Array.from({ length: 20 }, (_, i) => i);
+    expect(addMark(many, 99)).toHaveLength(20);
   });
 });

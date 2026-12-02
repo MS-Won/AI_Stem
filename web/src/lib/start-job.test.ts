@@ -35,6 +35,15 @@ describe("startJob", () => {
     expect(d.remove).toHaveBeenCalledExactlyOnceWith("u1/j1/input.mp3");
   });
 
+  it("동시 대기가 3곡이면 올린 파일을 지우고 안내한다", async () => {
+    const d = deps({ createJob: vi.fn(async () => ({ error: { message: "too_many_active" } })) });
+    expect(await startJob(mp3, d)).toEqual({
+      ok: false,
+      message: "동시에 3곡까지 처리할 수 있어요. 앞의 곡이 끝나면 다시 올려 주세요.",
+    });
+    expect(d.remove).toHaveBeenCalledExactlyOnceWith("u1/j1/input.mp3");
+  });
+
   it("다른 작업 생성 오류도 파일을 지우고 다시 시도하라고 안내한다", async () => {
     const d = deps({ createJob: vi.fn(async () => ({ error: { message: "boom" } })) });
     expect(await startJob(mp3, d)).toEqual({ ok: false, message: "작업을 만들지 못했습니다. 다시 시도해 주세요." });

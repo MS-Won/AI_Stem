@@ -12,6 +12,14 @@ export function LogoMark({ size = 24 }: { size?: number }) {
   );
 }
 
+export function BetaBadge() {
+  return (
+    <span className="rounded-full border border-accent px-2 py-0.5 font-mono text-[11px] tracking-wide text-accent">
+      Beta
+    </span>
+  );
+}
+
 /** 시안 v1 상단 줄: 로고(→ 랜딩)와 오른쪽 영역. */
 export function SiteHeader({ children }: { children?: ReactNode }) {
   return (
@@ -19,6 +27,7 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
       <Link href="/" className="flex items-center gap-2.5 text-text no-underline">
         <LogoMark />
         <span className="text-lg font-extrabold tracking-tight">MS Audio</span>
+        <BetaBadge />
       </Link>
       <div className="flex items-center gap-4 text-sm">{children}</div>
     </header>

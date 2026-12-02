@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MAX_BARS, barCount, downsamplePeaks, driftFix } from "@/lib/job-view";
+import { FeedbackBox } from "./feedback-box";
 
 const PEAK_RATE = 3000; // 파형용 디코딩 샘플레이트. 폰 메모리를 아끼려고 낮춘다 (44.1k 대비 약 15분의 1)
 
 type Props = {
+  jobId: string;
   restoredUrl: string;
   baselineUrl: string;
   zones: { leftPct: number; widthPct: number }[];
@@ -22,7 +24,7 @@ function mmss(s: number): string {
  * 같은 시각으로 맞춘 오디오 두 개를 함께 재생하고, 토글은 어느 쪽을 들을지(음소거)만 바꾼다.
  * 그래서 A/B를 바꿔도 재생 위치가 끊기지 않는다.
  */
-export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: Props) {
+export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durationS }: Props) {
   const restored = useRef<HTMLAudioElement>(null);
   const baseline = useRef<HTMLAudioElement>(null);
   const [mode, setMode] = useState<"restored" | "baseline">("restored");
@@ -220,6 +222,7 @@ export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: 
           보컬이 남았을 수 있는 곳
         </span>
       </div>
+      <FeedbackBox jobId={jobId} currentTime={time} />
     </section>
   );
 }

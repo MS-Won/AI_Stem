@@ -26,11 +26,14 @@ export async function startJob(file: File, deps: StartJobDeps): Promise<StartJob
   const created = await deps.createJob(jobId, path, file.name);
   if (created.error) {
     await deps.remove(path);
+    const m = created.error.message;
     return {
       ok: false,
-      message: created.error.message.includes("no_credits")
+      message: m.includes("no_credits")
         ? "무료 사용 횟수를 다 썼습니다."
-        : "작업을 만들지 못했습니다. 다시 시도해 주세요.",
+        : m.includes("too_many_active")
+          ? "동시에 3곡까지 처리할 수 있어요. 앞의 곡이 끝나면 다시 올려 주세요."
+          : "작업을 만들지 못했습니다. 다시 시도해 주세요.",
     };
   }
   return { ok: true, jobId };

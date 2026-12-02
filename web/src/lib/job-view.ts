@@ -140,3 +140,10 @@ export function driftFix(
 export function signedUrlTtl(expiresAtIso: string, now: Date): number {
   return Math.max(60, Math.floor((new Date(expiresAtIso).getTime() - now.getTime()) / 1000));
 }
+
+/** 피드백의 문제 구간 표시: 0.1초 단위, 정렬, 중복 제거, 최대 20개. */
+export function addMark(marks: number[], t: number): number[] {
+  const r = Math.round(t * 10) / 10;
+  if (marks.includes(r) || marks.length >= 20) return marks;
+  return [...marks, r].sort((a, b) => a - b);
+}

@@ -65,7 +65,7 @@ async function Result({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
   const { id } = await params;
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect(`/login?next=/app/jobs/${id}`);
+  if (!auth.user) redirect("/app");
 
   const { data: job } = await supabase
     .from("jobs")
@@ -123,6 +123,7 @@ async function Result({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
 
       {restoredUrl && baselineUrl ? (
         <ABPlayer
+          jobId={job.id}
           restoredUrl={restoredUrl}
           baselineUrl={baselineUrl}
           zones={zones}

@@ -9,13 +9,14 @@ import { pickDroppedFile } from "@/lib/job-view";
 const NO_CREDITS = "무료 사용 횟수를 다 썼습니다.";
 
 /** 시안 v1 업로드 영역: 끌어다 놓거나 눌러서 고르면 바로 올린다. */
-export function DropZone({ userId, credits }: { userId: string; credits: number }) {
+export function DropZone({ userId, credits, unlimited }: { userId: string; credits: number; unlimited: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
-  const [message, setMessage] = useState<string | null>(credits < 1 ? NO_CREDITS : null);
-  const disabled = busy || credits < 1;
+  const noCredits = !unlimited && credits < 1;
+  const [message, setMessage] = useState<string | null>(noCredits ? NO_CREDITS : null);
+  const disabled = busy || noCredits;
 
   async function send(file: File | null) {
     if (!file || disabled) return;
