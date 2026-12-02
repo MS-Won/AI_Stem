@@ -1,0 +1,58 @@
+from mrengine.worker.main import cleanup_expired, run_loop
+from mrengine.worker.store import Job
+from worker_fakes import FakeStore
+
+
+def job(i):
+    return Job(id=f"j-{i}", user_id="u", input_path=f"u/j-{i}/input.mp3", original_name="a.mp3")
+
+
+def ok_engine(inp, out):
+    out.mkdir(parents=True, exist_ok=True)
+    for n in ["mr_restored.mp3", "mr_restored.wav", "mr_baseline.mp3", "report.json"]:
+        (out / n).write_bytes(b"x")
+    return {}
+
+
+class Sleeps:
+    def __init__(self):
+        self.n = 0
+
+    def __call__(self, s):
+        self.n += 1
+
+
+def test_loop_requeues_stale_once_at_start(tmp_path):
+    store = FakeStore()
+    run_loop(store, ok_engine, tmp_path, max_iterations=3, sleep=Sleeps(), cleanup_every_s=1e9)
+    assert store.count("requeue_stale") == 1
+    assert store.count("heartbeat") == 3
+
+
+def test_loop_sleeps_only_when_idle(tmp_path):
+    store = FakeStore([job(1), job(2)])
+    sleeps = Sleeps()
+    run_loop(store, ok_engine, tmp_path, max_iterations=3, sleep=sleeps, cleanup_every_s=1e9)
+    assert sleeps.n == 1
+    assert set(store.completed) == {"j-1", "j-2"}
+
+
+def test_loop_survives_store_error(tmp_path):
+    store = FakeStore([job(1)])
+    store.heartbeat_errors = [ConnectionError("offline")]
+    run_loop(store, ok_engine, tmp_path, max_iterations=2, sleep=Sleeps(), cleanup_every_s=1e9)
+    assert "j-1" in store.completed
+
+
+def test_cleanup_expired_continues_after_failure():
+    store = FakeStore(expired=[job(1), job(2)])
+    store.delete_errors["j-1"] = OSError("x")
+    assert cleanup_expired(store) == 1
+    assert ("mark_files_deleted", "j-2") in store.calls
+    assert ("mark_files_deleted", "j-1") not in store.calls
+
+
+def test_loop_runs_cleanup_on_schedule(tmp_path):
+    store = FakeStore()
+    run_loop(store, ok_engine, tmp_path, max_iterations=3, sleep=Sleeps(), cleanup_every_s=0)
+    assert store.count("expired") == 3

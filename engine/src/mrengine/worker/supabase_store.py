@@ -1,0 +1,57 @@
+"""JobStore의 실제 구현 (supabase-py 2.34). service role 키로만 쓴다."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+
+from supabase import create_client
+
+from mrengine.worker.store import Job
+
+
+def _job(row: dict) -> Job:
+    return Job(id=row["id"], user_id=row["user_id"], input_path=row["input_path"], original_name=row["original_name"])
+
+
+class SupabaseJobStore:
+    def __init__(self, url: str, service_key: str):
+        self.c = create_client(url, service_key)
+
+    def claim(self) -> Job | None:
+        rows = self.c.rpc("claim_next_job").execute().data or []
+        return _job(rows[0]) if rows else None
+
+    def complete(self, job_id: str, output_paths: dict[str, str], report: dict) -> None:
+        self.c.rpc("complete_job", {"p_job_id": job_id, "p_output_paths": output_paths, "p_report": report}).execute()
+
+    def fail(self, job_id: str, error: str) -> None:
+        self.c.rpc("fail_job", {"p_job_id": job_id, "p_error": error}).execute()
+
+    def requeue_stale(self) -> int:
+        return int(self.c.rpc("requeue_stale_jobs").execute().data or 0)
+
+    def heartbeat(self) -> None:
+        now = datetime.now(timezone.utc).isoformat()
+        self.c.table("worker_status").update({"last_seen": now}).eq("id", 1).execute()
+
+    def download_input(self, path: str, dest: Path) -> None:
+        Path(dest).write_bytes(self.c.storage.from_("uploads").download(path))
+
+    def upload_result(self, path: str, src: Path, content_type: str) -> None:
+        self.c.storage.from_("results").upload(
+            path, Path(src), {"content-type": content_type, "upsert": "true"}
+        )
+
+    def expired(self, limit: int) -> list[Job]:
+        rows = self.c.rpc("expired_jobs", {"p_limit": limit}).execute().data or []
+        return [_job(r) for r in rows]
+
+    def delete_files(self, job: Job) -> None:
+        self.c.storage.from_("uploads").remove([job.input_path])
+        prefix = f"{job.user_id}/{job.id}"
+        names = [f"{prefix}/{f['name']}" for f in self.c.storage.from_("results").list(prefix)]
+        if names:
+            self.c.storage.from_("results").remove(names)
+
+    def mark_files_deleted(self, job_id: str) -> None:
+        self.c.rpc("mark_files_deleted", {"p_job_id": job_id}).execute()
