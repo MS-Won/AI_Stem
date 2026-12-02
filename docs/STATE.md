@@ -3,7 +3,11 @@
 ## 대표 확인
 - 최신 보고서: `docs/company/reports/2026-12-02-stage2.md`
 - 로드맵: `docs/company/roadmap.md` (12-10 무료 Beta → 결제 → 볼륨 밸런싱 → 악기 분리, 품질 연구 상시). 사업자등록 없음 → Beta 기간에 진행 권고.
-- **2단계 완료(2026-12-02). 다음: 3단계 계획서 작성**(대표 PC 워커가 `jobs` queued를 service role로 읽어 엔진 실행, 결과 업로드, 24시간 삭제, 모델 라이선스 확인).
+- **3단계 완료(2026-12-03, 브랜치 `phase1-stage3-worker`). 다음: 4단계 화면 구현**(결과 재생·다운로드, 드래그 업로드, 워커 꺼짐 표시, 모델 크레딧).
+- 워커 실행: `engine/run_worker.bat` 더블클릭(또는 `engine/.venv/Scripts/python -m mrengine.worker.main`). 설정 `engine/.env`(git 제외), 로그 `engine/out/worker/worker.log`. 창을 닫으면 멈추고, 다시 켜면 끊긴 작업을 재처리한다.
+- 테스트 곡 넣기: `engine/scripts/enqueue_test.py [파일]` (기본: 레미제라블 25주년 폴더에서 무작위, 테스트 계정 worker-test@example.com).
+- 실측(RTX 3060): Proud Mary 3:18 → 7분 47초(분리 255초, 잔여 스캔 189초), 길을 가자 2:51 → 6분 30초, Stars #2 0:30 → 67초.
+- 주의: service_role에는 jobs 표 직접 읽기 권한이 없다(워커는 RPC만 씀). 조회는 `npx.cmd supabase db query --remote --read-only`.
 - 배포: https://ai-stem.vercel.app (Vercel, GitHub main 자동 배포, Root `web`). 세션 시작 시 `git fetch`로 다른 PC 커밋부터 확인.
 - 그 밖의 대기: ① GitHub 연결(`/web-setup`, 아침 알림용, 대표 '나중에') ② 스튜디오 2곡이 Gaudio보다 확실히 더 꽉 찬가
 - **Phase 1 기간: 2026-11-26(main 병합) ~ 2026-12-10**
