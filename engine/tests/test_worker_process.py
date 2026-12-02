@@ -1,0 +1,92 @@
+import numpy as np
+import pytest
+
+from mrengine.audio_io import AudioDecodeError, write_wav
+from mrengine.worker import process as process_mod
+from mrengine.worker.process import process_one
+from mrengine.worker.store import Job
+from worker_fakes import FakeStore
+
+USER = "u-1"
+
+
+def make_job(job_id="j-1", name="song.mp3", ext="mp3"):
+    return Job(id=job_id, user_id=USER, input_path=f"{USER}/{job_id}/input.{ext}", original_name=name)
+
+
+def fake_engine(seen: list | None = None, wav_seconds: float = 0.0):
+    def run(inp, out):
+        if seen is not None:
+            seen.append(inp)
+        out.mkdir(parents=True, exist_ok=True)
+        for name in ["mr_restored.mp3", "mr_baseline.mp3", "mr_baseline.wav", "report.json"]:
+            (out / name).write_bytes(b"x")
+        if wav_seconds:
+            t = np.arange(int(44100 * wav_seconds)) / 44100
+            write_wav(out / "mr_restored.wav", (0.5 * np.sin(2 * np.pi * 440 * t)).astype(np.float32)[None, :])
+        else:
+            (out / "mr_restored.wav").write_bytes(b"x")
+        return {"ok": True}
+
+    return run
+
+
+def failing_engine(exc):
+    def run(inp, out):
+        raise exc
+
+    return run
+
+
+def test_process_one_no_job_returns_none(tmp_path):
+    store = FakeStore()
+    assert process_one(store, fake_engine(), tmp_path) is None
+    assert store.calls == [("claim",)]
+
+
+def test_process_one_success_uploads_and_completes(tmp_path):
+    store = FakeStore([make_job()])
+    assert process_one(store, fake_engine(), tmp_path) == "j-1"
+    assert len(store.uploads) == 4
+    assert all(p.startswith(f"{USER}/j-1/") for p in store.uploads)
+    paths, report = store.completed["j-1"]
+    assert set(paths) == {"mr_restored_mp3", "mr_restored_wav", "mr_baseline_mp3", "report"}
+    assert set(paths.values()) == set(store.uploads)
+    assert report == {"ok": True}
+    assert store.count("fail") == 0
+    assert not (tmp_path / "j-1").exists()
+
+
+def test_process_one_engine_error_fails_and_refunds(tmp_path):
+    store = FakeStore([make_job()])
+    assert process_one(store, failing_engine(AudioDecodeError("x")), tmp_path) == "j-1"
+    assert store.count("fail") == 1
+    assert store.failed["j-1"].startswith("오디오 파일을 읽을 수 없습니다")
+    assert store.count("complete") == 0
+    assert not (tmp_path / "j-1").exists()
+
+
+def test_process_one_download_error_fails(tmp_path):
+    store = FakeStore([make_job()])
+    store.download_error = OSError("network")
+    assert process_one(store, fake_engine(), tmp_path) == "j-1"
+    assert store.failed["j-1"] == "처리 중 오류가 발생했습니다. 크레딧은 돌려드렸습니다."
+    assert store.count("complete") == 0
+
+
+def test_upload_large_wav_as_flac(tmp_path, monkeypatch):
+    monkeypatch.setattr(process_mod, "MAX_UPLOAD_BYTES", 1000)
+    store = FakeStore([make_job()])
+    process_one(store, fake_engine(wav_seconds=0.1), tmp_path)
+    paths, _ = store.completed["j-1"]
+    assert "mr_restored_wav" not in paths
+    assert paths["mr_restored_flac"] == f"{USER}/j-1/mr_restored.flac"
+    assert f"{USER}/j-1/mr_restored.flac" in store.uploads
+
+
+def test_process_one_unicode_name_uses_ascii_tmp(tmp_path):
+    seen = []
+    store = FakeStore([make_job(name="#13 낡은 침대.mp3")])
+    process_one(store, fake_engine(seen), tmp_path)
+    assert seen[0].name == "input.mp3"
+    assert str(seen[0]).isascii() or "낡은" not in str(seen[0])
