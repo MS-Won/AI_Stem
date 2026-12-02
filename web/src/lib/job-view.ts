@@ -93,3 +93,14 @@ export function downsamplePeaks(samples: Float32Array, bars: number): number[] {
   const top = Math.max(...out);
   return top > 0 ? out.map((v) => v / top) : out;
 }
+
+export type ResultState = "ready" | "deleted" | "not_done";
+
+export function resultState(
+  job: { status: JobStatus; files_deleted_at: string | null; expires_at: string },
+  now: Date,
+): ResultState {
+  if (job.status !== "done") return "not_done";
+  if (job.files_deleted_at || new Date(job.expires_at).getTime() <= now.getTime()) return "deleted";
+  return "ready";
+}

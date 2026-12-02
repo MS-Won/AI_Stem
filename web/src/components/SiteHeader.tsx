@@ -1,0 +1,26 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+export function LogoMark({ size = 24 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="2" y="10" width="3" height="8" rx="1.5" fill="var(--text)" />
+      <rect x="8" y="5" width="3" height="18" rx="1.5" fill="var(--text)" />
+      <rect x="14" y="2" width="3" height="24" rx="1.5" fill="var(--accent)" />
+      <rect x="20" y="7" width="3" height="14" rx="1.5" fill="var(--text)" />
+    </svg>
+  );
+}
+
+/** 시안 v1 상단 줄: 로고(→ 랜딩)와 오른쪽 영역. */
+export function SiteHeader({ children }: { children?: ReactNode }) {
+  return (
+    <header className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-b border-line px-4 py-5 sm:px-8">
+      <Link href="/" className="flex items-center gap-2.5 text-text no-underline">
+        <LogoMark />
+        <span className="text-lg font-extrabold tracking-tight">MS Audio</span>
+      </Link>
+      <div className="flex items-center gap-4 text-sm">{children}</div>
+    </header>
+  );
+}

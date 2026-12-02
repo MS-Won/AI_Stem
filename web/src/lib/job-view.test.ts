@@ -7,6 +7,7 @@ import {
   processingMinutes,
   residualMarks,
   resultDownloads,
+  resultState,
   type Report,
 } from "./job-view";
 
@@ -87,4 +88,17 @@ describe("downsamplePeaks", () => {
   it("무음은 0", () => {
     expect(downsamplePeaks(new Float32Array(8), 4)).toEqual([0, 0, 0, 0]);
   });
+});
+
+describe("resultState", () => {
+  const later = new Date(now.getTime() + 3600_000).toISOString();
+  const earlier = ago(60);
+  it("삭제 시각이 있으면 deleted", () =>
+    expect(resultState({ status: "done", files_deleted_at: earlier, expires_at: later }, now)).toBe("deleted"));
+  it("만료가 지났으면 deleted", () =>
+    expect(resultState({ status: "done", files_deleted_at: null, expires_at: earlier }, now)).toBe("deleted"));
+  it("만료 전 완료는 ready", () =>
+    expect(resultState({ status: "done", files_deleted_at: null, expires_at: later }, now)).toBe("ready"));
+  it("처리 중은 not_done", () =>
+    expect(resultState({ status: "processing", files_deleted_at: null, expires_at: later }, now)).toBe("not_done"));
 });

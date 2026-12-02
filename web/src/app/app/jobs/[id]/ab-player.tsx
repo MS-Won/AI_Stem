@@ -1,0 +1,200 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { downsamplePeaks } from "@/lib/job-view";
+
+const BARS = 120;
+
+type Props = {
+  restoredUrl: string;
+  baselineUrl: string;
+  zones: { leftPct: number; widthPct: number }[];
+  marks: { leftPct: number }[];
+  durationS: number;
+};
+
+function mmss(s: number): string {
+  const t = Math.max(0, Math.floor(s));
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+
+/**
+ * 같은 시각으로 맞춘 오디오 두 개를 함께 재생하고, 토글은 어느 쪽을 들을지(음소거)만 바꾼다.
+ * 그래서 A/B를 바꿔도 재생 위치가 끊기지 않는다.
+ */
+export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: Props) {
+  const restored = useRef<HTMLAudioElement>(null);
+  const baseline = useRef<HTMLAudioElement>(null);
+  const [mode, setMode] = useState<"restored" | "baseline">("restored");
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [peaks, setPeaks] = useState<number[] | null>(null);
+
+  // 파형: 복구본 mp3를 한 번 받아 막대 120개로 줄인다
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const buf = await (await fetch(restoredUrl)).arrayBuffer();
+        const ctx = new AudioContext();
+        const audio = await ctx.decodeAudioData(buf);
+        void ctx.close();
+        if (!cancelled) setPeaks(downsamplePeaks(audio.getChannelData(0), BARS));
+      } catch {
+        // 파형 없이도 재생은 된다
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [restoredUrl]);
+
+  useEffect(() => {
+    const r = restored.current;
+    const b = baseline.current;
+    if (!r || !b) return;
+    r.muted = mode !== "restored";
+    b.muted = mode !== "baseline";
+  }, [mode]);
+
+  function both(fn: (a: HTMLAudioElement) => void) {
+    if (restored.current) fn(restored.current);
+    if (baseline.current) fn(baseline.current);
+  }
+
+  async function toggle() {
+    if (playing) {
+      both((a) => a.pause());
+      setPlaying(false);
+      return;
+    }
+    const t = restored.current?.currentTime ?? 0;
+    both((a) => {
+      a.currentTime = t;
+    });
+    await Promise.all([restored.current?.play(), baseline.current?.play()]);
+    setPlaying(true);
+  }
+
+  function seek(fraction: number) {
+    const t = fraction * durationS;
+    both((a) => {
+      a.currentTime = t;
+    });
+    setTime(t);
+  }
+
+  function onTime() {
+    const r = restored.current;
+    const b = baseline.current;
+    if (!r || !b) return;
+    if (Math.abs(r.currentTime - b.currentTime) > 0.05) b.currentTime = r.currentTime; // 두 재생의 어긋남 보정
+    setTime(r.currentTime);
+  }
+
+  const isRestored = mode === "restored";
+  const played = durationS > 0 ? time / durationS : 0;
+  const inZone = (f: number) => zones.some((z) => f * 100 >= z.leftPct && f * 100 < z.leftPct + z.widthPct);
+  const bars = peaks ?? new Array<number>(BARS).fill(0.25);
+
+  return (
+    <section className="flex flex-col gap-6 rounded-3xl border border-line bg-surface p-5 sm:p-7">
+      <audio ref={restored} src={restoredUrl} preload="auto" onTimeUpdate={onTime} onEnded={() => setPlaying(false)} />
+      <audio ref={baseline} src={baselineUrl} preload="auto" muted />
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={playing ? "일시정지" : "재생"}
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-text text-bg"
+          >
+            {playing ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path d="M7 4.5v15l13-7.5z" />
+              </svg>
+            )}
+          </button>
+          <span className="font-mono text-sm text-text-sub">
+            {mmss(time)} / {mmss(durationS)}
+          </span>
+        </div>
+        <div role="group" aria-label="비교할 MR 고르기" className="flex rounded-full border border-line bg-bg p-1">
+          <button
+            type="button"
+            aria-pressed={!isRestored}
+            onClick={() => setMode("baseline")}
+            className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${!isRestored ? "bg-text text-bg" : "text-text"}`}
+          >
+            일반 분리
+          </button>
+          <button
+            type="button"
+            aria-pressed={isRestored}
+            onClick={() => setMode("restored")}
+            className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${isRestored ? "bg-accent text-on-accent" : "text-text"}`}
+          >
+            MS Audio 복구
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        aria-label="파형을 눌러 재생 위치 이동"
+        onClick={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          seek(Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1));
+        }}
+        className="relative flex h-[140px] w-full cursor-pointer items-center gap-[2px] sm:h-[180px]"
+      >
+        {zones.map((z, i) => (
+          <span
+            key={`z${i}`}
+            aria-hidden="true"
+            className="absolute top-0 bottom-0 rounded bg-accent/10"
+            style={{ left: `${z.leftPct}%`, width: `${z.widthPct}%` }}
+          />
+        ))}
+        {marks.map((m, i) => (
+          <span
+            key={`m${i}`}
+            aria-hidden="true"
+            className="absolute -bottom-3.5 h-2.5 w-2.5 -ml-[5px] rotate-45 bg-text"
+            style={{ left: `${m.leftPct}%` }}
+          />
+        ))}
+        <span aria-hidden="true" className="absolute -top-1.5 -bottom-1.5 w-0.5 bg-text" style={{ left: `${played * 100}%` }} />
+        {bars.map((p, i) => {
+          const f = (i + 0.5) / BARS;
+          const choir = inZone(f);
+          const color = choir ? (isRestored ? "bg-accent" : "bg-wave-plain") : f < played ? "bg-text" : "bg-wave-plain-2";
+          return (
+            <span
+              key={i}
+              aria-hidden="true"
+              className={`relative min-w-px flex-1 rounded-sm ${color}`}
+              style={{ height: `${Math.max(4, Math.round(p * 100))}%` }}
+            />
+          );
+        })}
+      </button>
+
+      <div className="flex flex-wrap gap-6 pt-2 text-sm text-text-sub">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-3.5 w-3.5 rounded-[3px] bg-accent/35" />
+          합창 구간 (복구한 곳)
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="h-[9px] w-[9px] rotate-45 bg-text" />
+          보컬이 남았을 수 있는 곳
+        </span>
+      </div>
+    </section>
+  );
+}
