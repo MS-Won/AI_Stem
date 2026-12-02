@@ -48,6 +48,19 @@ const tiny = new Blob([new Uint8Array([0x49, 0x44, 0x33, 0x04])], { type: "audio
   }
 }
 
+// Beta(크레딧 무제한) 스위치: 1~16은 크레딧 규칙을 보려고 끄고 돌린 뒤, 17~19에서 켜고, 끝에서 원래대로 되돌린다.
+const { data: flag, error: flagErr } = await admin.from("app_flags").select("beta").eq("id", 1).single();
+if (flagErr) {
+  console.error(`app_flags 조회 실패: ${flagErr.message}`);
+  process.exit(1);
+}
+const betaBefore = flag.beta;
+const setBeta = async (v) => {
+  const { error } = await admin.from("app_flags").update({ beta: v }).eq("id", 1);
+  if (error) throw new Error(`app_flags 수정 실패: ${error.message}`);
+};
+await setBeta(false);
+
 const users = [];
 try {
   const A = await makeUser("a");
@@ -190,6 +203,49 @@ try {
   const pn = await anon.rpc("queue_position", { p_job_id: qb2 });
   check("16 anon 거절", !!pn.error);
 
+  // 17. Beta: 차감 없음, 동시 대기 3개 제한
+  await setBeta(true);
+  const C = await makeUser("c");
+  users.push(C);
+  const cJobs = [];
+  for (let i = 0; i < 3; i++) {
+    const id = randomUUID();
+    const r = await C.client.rpc("create_job", { p_job_id: id, p_input_path: `${C.id}/${id}/input.mp3`, p_original_name: `b${i}.mp3` });
+    if (!r.error) cJobs.push(id);
+  }
+  check("17 Beta 3곡 생성", cJobs.length === 3);
+  check("17 Beta 크레딧 차감 없음(2 유지)", (await credits(C)) === 2, `got ${await credits(C)}`);
+  const id4 = randomUUID();
+  const r4b = await C.client.rpc("create_job", { p_job_id: id4, p_input_path: `${C.id}/${id4}/input.mp3`, p_original_name: "b3.mp3" });
+  check("17 Beta 4곡째 거절(too_many_active)", r4b.error?.message?.includes("too_many_active"), r4b.error?.message);
+  const { data: cl } = await C.client.from("credit_ledger").select("reason").eq("reason", "job_charge");
+  check("17 Beta 차감 기록 없음", (cl ?? []).length === 0);
+  // Beta 작업이 실패해도 환불(크레딧 증가) 없음
+  let cc = null;
+  for (let i = 0; i < 50 && !cc; i++) {
+    const { data } = await admin.rpc("claim_next_job");
+    if (!data?.length) break;
+    if (data[0].user_id === C.id) cc = data[0];
+  }
+  await admin.rpc("fail_job", { p_job_id: cc?.id, p_error: "x" });
+  check("17 차감 없던 작업은 환불 없음", (await credits(C)) === 2, `got ${await credits(C)}`);
+
+  // 18. 피드백: 본인 작업만, 남의 피드백은 안 보임
+  const fb = await C.client.rpc("submit_feedback", { p_job_id: cJobs[1], p_rating: "bad", p_comment: "1:23에 먹먹함", p_marks: [83.2] });
+  check("18 본인 작업 피드백 저장", !fb.error, fb.error?.message);
+  const fbOther = await B.client.rpc("submit_feedback", { p_job_id: cJobs[1], p_rating: "good", p_comment: "", p_marks: [] });
+  check("18 남의 작업 피드백 거절", !!fbOther.error);
+  const { data: fbB } = await B.client.from("feedback").select("id");
+  check("18 남의 피드백 안 보임", (fbB ?? []).length === 0, JSON.stringify(fbB));
+  const fbBad = await C.client.rpc("submit_feedback", { p_job_id: cJobs[1], p_rating: "meh", p_comment: "", p_marks: [] });
+  check("18 잘못된 평가값 거절", !!fbBad.error);
+
+  // 19. 관리 RPC는 관리자만
+  const ad = await C.client.rpc("admin_jobs", { p_limit: 5 });
+  check("19 일반 사용자 admin_jobs 거절", !!ad.error);
+  const ad2 = await anon.rpc("admin_jobs", { p_limit: 5 });
+  check("19 anon admin_jobs 거절", !!ad2.error);
+
   // 14. 없는 작업은 조용히 무시, worker_status는 읽기만
   const ghost = randomUUID();
   const g1 = await admin.rpc("complete_job", { p_job_id: ghost, p_output_paths: {}, p_report: {} });
@@ -206,7 +262,8 @@ try {
   console.error(e);
   failed++;
 } finally {
-  await admin.rpc("requeue_stale_jobs"); // 10·12에서 잡았던 실제 대기 작업을 되돌린다
+  await admin.rpc("requeue_stale_jobs");
+  await setBeta(betaBefore).catch((e) => console.error(e.message)); // 10·12에서 잡았던 실제 대기 작업을 되돌린다
   for (const u of users) await admin.auth.admin.deleteUser(u.id);
 }
 
