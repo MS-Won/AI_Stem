@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { downsamplePeaks } from "@/lib/job-view";
+import { MAX_BARS, barCount, downsamplePeaks, driftFix } from "@/lib/job-view";
 
-const BARS = 120;
+const PEAK_RATE = 3000; // 파형용 디코딩 샘플레이트. 폰 메모리를 아끼려고 낮춘다 (44.1k 대비 약 15분의 1)
 
 type Props = {
   restoredUrl: string;
@@ -28,18 +28,20 @@ export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: 
   const [mode, setMode] = useState<"restored" | "baseline">("restored");
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
-  const [peaks, setPeaks] = useState<number[] | null>(null);
+  const [samples, setSamples] = useState<Float32Array | null>(null);
+  const [bars, setBars] = useState(MAX_BARS);
+  const [loadError, setLoadError] = useState(false);
+  const wave = useRef<HTMLButtonElement>(null);
 
-  // 파형: 복구본 mp3를 한 번 받아 막대 120개로 줄인다
+  // 파형: 복구본 mp3를 낮은 샘플레이트로 한 번 디코딩한다
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const buf = await (await fetch(restoredUrl)).arrayBuffer();
-        const ctx = new AudioContext();
+        const ctx = new OfflineAudioContext(1, 1, PEAK_RATE);
         const audio = await ctx.decodeAudioData(buf);
-        void ctx.close();
-        if (!cancelled) setPeaks(downsamplePeaks(audio.getChannelData(0), BARS));
+        if (!cancelled) setSamples(audio.getChannelData(0));
       } catch {
         // 파형 없이도 재생은 된다
       }
@@ -48,6 +50,15 @@ export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: 
       cancelled = true;
     };
   }, [restoredUrl]);
+
+  // 파형 폭에 맞춰 막대 수를 정한다 (390px 폰에서 넘치지 않게)
+  useEffect(() => {
+    const el = wave.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setBars(barCount(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const r = restored.current;
@@ -72,8 +83,13 @@ export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: 
     both((a) => {
       a.currentTime = t;
     });
-    await Promise.all([restored.current?.play(), baseline.current?.play()]);
-    setPlaying(true);
+    try {
+      await Promise.all([restored.current?.play(), baseline.current?.play()]);
+      setPlaying(true);
+    } catch {
+      both((a) => a.pause());
+      setLoadError(true);
+    }
   }
 
   function seek(fraction: number) {
@@ -88,19 +104,20 @@ export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: 
     const r = restored.current;
     const b = baseline.current;
     if (!r || !b) return;
-    if (Math.abs(r.currentTime - b.currentTime) > 0.05) b.currentTime = r.currentTime; // 두 재생의 어긋남 보정
-    setTime(r.currentTime);
+    const fix = driftFix(r.currentTime, b.currentTime, mode); // 듣지 않는 쪽만 맞춰 들리는 쪽이 끊기지 않게
+    if (fix) (fix.target === "baseline" ? b : r).currentTime = fix.to;
+    setTime(mode === "restored" ? r.currentTime : b.currentTime);
   }
 
   const isRestored = mode === "restored";
   const played = durationS > 0 ? time / durationS : 0;
   const inZone = (f: number) => zones.some((z) => f * 100 >= z.leftPct && f * 100 < z.leftPct + z.widthPct);
-  const bars = peaks ?? new Array<number>(BARS).fill(0.25);
+  const heights = samples ? downsamplePeaks(samples, bars) : new Array<number>(bars).fill(0.25);
 
   return (
     <section className="flex flex-col gap-6 rounded-3xl border border-line bg-surface p-5 sm:p-7">
-      <audio ref={restored} src={restoredUrl} preload="auto" onTimeUpdate={onTime} onEnded={() => setPlaying(false)} />
-      <audio ref={baseline} src={baselineUrl} preload="auto" muted />
+      <audio ref={restored} src={restoredUrl} preload="auto" onTimeUpdate={onTime} onEnded={() => setPlaying(false)} onError={() => setLoadError(true)} />
+      <audio ref={baseline} src={baselineUrl} preload="auto" muted onError={() => setLoadError(true)} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -145,13 +162,15 @@ export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: 
       </div>
 
       <button
+        ref={wave}
         type="button"
         aria-label="파형을 눌러 재생 위치 이동"
         onClick={(e) => {
+          if (e.detail === 0) return; // 키보드(Enter/Space) 클릭은 위치가 없어 처음으로 튀므로 무시
           const rect = e.currentTarget.getBoundingClientRect();
           seek(Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1));
         }}
-        className="relative flex h-[140px] w-full cursor-pointer items-center gap-[2px] sm:h-[180px]"
+        className="relative flex h-[140px] w-full cursor-pointer items-center gap-[2px] overflow-hidden sm:h-[180px]"
       >
         {zones.map((z, i) => (
           <span
@@ -170,8 +189,8 @@ export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: 
           />
         ))}
         <span aria-hidden="true" className="absolute -top-1.5 -bottom-1.5 w-0.5 bg-text" style={{ left: `${played * 100}%` }} />
-        {bars.map((p, i) => {
-          const f = (i + 0.5) / BARS;
+        {heights.map((p, i) => {
+          const f = (i + 0.5) / heights.length;
           const choir = inZone(f);
           const color = choir ? (isRestored ? "bg-accent" : "bg-wave-plain") : f < played ? "bg-text" : "bg-wave-plain-2";
           return (
@@ -184,6 +203,12 @@ export function ABPlayer({ restoredUrl, baselineUrl, zones, marks, durationS }: 
           );
         })}
       </button>
+
+      {loadError && (
+        <p role="alert" className="m-0 text-sm text-accent">
+          재생 파일을 불러오지 못했습니다. 새로고침해 주세요.
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-6 pt-2 text-sm text-text-sub">
         <span className="inline-flex items-center gap-2">

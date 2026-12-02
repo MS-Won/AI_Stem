@@ -114,3 +114,29 @@ export function pickDroppedFile(files: ArrayLike<File>): File | null {
 export function shouldPoll(statuses: JobStatus[]): boolean {
   return statuses.some((s) => s === "queued" || s === "processing");
 }
+
+export const MAX_BARS = 120;
+const BAR_MIN_PX = 1;
+const BAR_GAP_PX = 2;
+
+/** 파형 폭(px) 안에 들어가는 막대 수. 좁은 폰에서 가로로 넘치지 않게 한다. */
+export function barCount(widthPx: number): number {
+  const n = Math.floor((widthPx + BAR_GAP_PX) / (BAR_MIN_PX + BAR_GAP_PX));
+  return Math.min(MAX_BARS, Math.max(1, n));
+}
+
+/** 두 재생의 어긋남 보정: 지금 듣지 않는(음소거된) 쪽만, 0.2초 넘게 어긋났을 때만 맞춘다. */
+export const DRIFT_S = 0.2;
+export function driftFix(
+  restoredT: number,
+  baselineT: number,
+  mode: "restored" | "baseline",
+): { target: "restored" | "baseline"; to: number } | null {
+  if (Math.abs(restoredT - baselineT) <= DRIFT_S) return null;
+  return mode === "restored" ? { target: "baseline", to: restoredT } : { target: "restored", to: baselineT };
+}
+
+/** 서명 URL 유효 시간(초): 파일이 지워질 때까지. 페이지를 오래 열어 두어도 받기가 된다. */
+export function signedUrlTtl(expiresAtIso: string, now: Date): number {
+  return Math.max(60, Math.floor((new Date(expiresAtIso).getTime() - now.getTime()) / 1000));
+}

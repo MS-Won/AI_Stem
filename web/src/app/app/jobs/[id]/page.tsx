@@ -10,6 +10,7 @@ import {
   residualMarks,
   resultDownloads,
   resultState,
+  signedUrlTtl,
   type JobStatus,
   type Report,
 } from "@/lib/job-view";
@@ -98,8 +99,9 @@ async function Result({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
   const paths = job.output_paths;
   const report = job.report;
   const results = supabase.storage.from("results");
+  const ttl = signedUrlTtl(job.expires_at, now); // 파일이 지워질 때까지 유효
   const sign = async (path: string, download?: string) =>
-    (await results.createSignedUrl(path, 3600, download ? { download } : undefined)).data?.signedUrl ?? null;
+    (await results.createSignedUrl(path, ttl, download ? { download } : undefined)).data?.signedUrl ?? null;
 
   const [restoredUrl, baselineUrl] = await Promise.all([sign(paths.mr_restored_mp3), sign(paths.mr_baseline_mp3)]);
   const downloads = await Promise.all(

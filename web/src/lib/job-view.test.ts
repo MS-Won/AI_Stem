@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  barCount,
   choirZones,
+  driftFix,
+  signedUrlTtl,
   downsamplePeaks,
   estimateProgress,
   isWorkerAsleep,
@@ -114,4 +117,22 @@ describe("pickDroppedFile / shouldPoll", () => {
   });
   it("모두 끝났으면 새로고침 안 함", () => expect(shouldPoll(["done", "failed"])).toBe(false));
   it("대기·처리 중이 있으면 새로고침", () => expect(shouldPoll(["done", "queued"])).toBe(true));
+});
+
+describe("플레이어 보조 함수", () => {
+  it("막대 수는 폭 안에 들어간다 (390px 폰의 파형 폭 316px)", () => {
+    const n = barCount(316);
+    expect(n * 1 + (n - 1) * 2).toBeLessThanOrEqual(316);
+    expect(barCount(2000)).toBe(120);
+    expect(barCount(0)).toBeGreaterThan(0);
+  });
+  it("어긋남 보정은 음소거된 쪽만, 0.2초 넘을 때만", () => {
+    expect(driftFix(10, 10.1, "restored")).toBeNull();
+    expect(driftFix(10, 10.3, "restored")).toEqual({ target: "baseline", to: 10 });
+    expect(driftFix(10, 10.3, "baseline")).toEqual({ target: "restored", to: 10.3 });
+  });
+  it("서명 URL은 파일이 지워질 때까지 유효", () => {
+    expect(signedUrlTtl(new Date(now.getTime() + 20 * 3600_000).toISOString(), now)).toBe(72000);
+    expect(signedUrlTtl(ago(5), now)).toBe(60);
+  });
 });
