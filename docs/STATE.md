@@ -1,19 +1,21 @@
 # 현재 상태
 
 ## 대표 확인
-- 최신 보고서: `docs/company/reports/2026-11-26-stage0.md`
-- **대기 중: Task 5 Vercel 프로젝트 생성** (대표 계정: GitHub `MS-Won/AI_Stem` 가져오기, Root `web`, 환경 변수 2개). 배포 URL을 받으면 Supabase URL 설정 → 배포 URL에서 로그인·업로드 확인.
+- 최신 보고서: `docs/company/reports/2026-12-02-stage2.md`
+- **2단계 완료(2026-12-02). 다음: 3단계 계획서 작성**(대표 PC 워커가 `jobs` queued를 service role로 읽어 엔진 실행, 결과 업로드, 24시간 삭제, 모델 라이선스 확인).
+- 배포: https://ai-stem.vercel.app (Vercel, GitHub main 자동 배포, Root `web`). 세션 시작 시 `git fetch`로 다른 PC 커밋부터 확인.
 - 그 밖의 대기: ① GitHub 연결(`/web-setup`, 아침 알림용, 대표 '나중에') ② 스튜디오 2곡이 Gaudio보다 확실히 더 꽉 찬가
 - **Phase 1 기간: 2026-11-26(main 병합) ~ 2026-12-10**
 
-## Phase 1 진행 (2026-11-30)
+## Phase 1 진행 (2026-12-02)
 - 1단계 디자인: 시안 v1 **승인**(2026-11-30). 4단계 구현은 이 시안대로.
 - 2단계 웹 뼈대: 브랜치 `phase1-stage2-web`. 진행 기록(ledger) `.superpowers/sdd/2026-11-30-phase1-stage2-web-skeleton/progress.md`(git 제외).
   - Task 1 완료: `web/` Next.js 16.4 + React 19.3 + Tailwind 4.3 + Vitest 5, 디자인 토큰, `checkAudioFile`/`buildInputPath`.
   - Task 2 완료(2026-12-02): `supabase/migrations/20261130124830_init_schema.sql`(profiles·credit_ledger·jobs, 가입 2크레딧 트리거, `create_job` RPC, RLS 읽기만, 버킷 uploads/results), `web/scripts/verify-rls.mjs`. 원격 프로젝트 AI_Stem에 `db push --remote` 적용, `npm run verify:rls` 22개 모두 통과. Windows PowerShell에서는 `npx.cmd`/`npm.cmd`, db 명령은 저장소 루트에서 `--remote`.
   - Task 3 완료(2026-12-02): Google 로그인(`/login`, `/auth/callback`, `src/proxy.ts`), `/app` 크레딧 표시. 대표가 localhost에서 실제 로그인, 크레딧 2 확인.
   - Task 4 완료(2026-12-02): 업로드 폼·작업 목록(`startJob`). 대표가 localhost에서 mp3 업로드 → '대기' 1행, 크레딧 1 확인.
-  - Task 5(Vercel 배포)는 아직.
+  - 11-29 재포지셔닝(다른 PC에서 main에 push, 3박스 랜딩 /voice-cut·/stem·/balance)과 합침(69331e7). /voice-cut 업로드 → /app.
+  - Task 5 완료(2026-12-02): https://ai-stem.vercel.app 에서 대표가 로그인·업로드·크레딧 차감 확인. Supabase Site URL을 배포 주소로 변경.
   - 단위 테스트 14/14, `npm run build` 통과. Docker 없음 → 로컬 Supabase 안 씀.
 
 ## Phase 0 기록
