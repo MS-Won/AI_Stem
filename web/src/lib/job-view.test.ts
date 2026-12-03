@@ -16,6 +16,7 @@ import {
   residualMarks,
   resultDownloads,
   resultState,
+  trackGains,
   type Report,
 } from "./job-view";
 
@@ -63,6 +64,11 @@ describe("resultDownloads", () => {
   });
   it("FLAC", () => {
     expect(resultDownloads({ mr_restored_flac: "a", mr_restored_mp3: "b" })[0].label).toBe("복구 MR · FLAC");
+  });
+  it("보컬 MP3가 있으면 맨 끝에", () => {
+    const d = resultDownloads({ mr_restored_mp3: "b", mr_baseline_mp3: "c", vocals_mp3: "v" });
+    expect(d.map((x) => x.key)).toEqual(["mr_restored_mp3", "mr_baseline_mp3", "vocals_mp3"]);
+    expect(d[2].label).toBe("보컬 · MP3");
   });
   it("무손실이 없으면 MP3가 주 버튼", () => {
     const d = resultDownloads({ mr_restored_mp3: "b", mr_baseline_mp3: "c" });
@@ -180,5 +186,31 @@ describe("고른 파일 크기 표시", () => {
   it("MB 소수 한 자리", () => {
     expect(formatSize(12_345_678)).toBe("11.8 MB");
     expect(formatSize(500_000)).toBe("0.5 MB");
+  });
+});
+
+describe("믹서 (보컬/MR 볼륨·솔로·뮤트)", () => {
+  const ch = (volume = 1, mute = false, solo = false) => ({ volume, mute, solo });
+
+  it("기본은 둘 다 그대로", () => {
+    expect(trackGains({ vocals: ch(), mr: ch() })).toEqual({ vocals: 1, mr: 1 });
+  });
+  it("볼륨은 그대로 곱한다", () => {
+    expect(trackGains({ vocals: ch(0.3), mr: ch(0.8) })).toEqual({ vocals: 0.3, mr: 0.8 });
+  });
+  it("뮤트하면 0", () => {
+    expect(trackGains({ vocals: ch(1, true), mr: ch() })).toEqual({ vocals: 0, mr: 1 });
+  });
+  it("솔로가 하나라도 있으면 솔로 아닌 트랙은 0", () => {
+    expect(trackGains({ vocals: ch(0.5, false, true), mr: ch() })).toEqual({ vocals: 0.5, mr: 0 });
+  });
+  it("둘 다 솔로면 둘 다 들린다", () => {
+    expect(trackGains({ vocals: ch(1, false, true), mr: ch(1, false, true) })).toEqual({ vocals: 1, mr: 1 });
+  });
+  it("솔로여도 뮤트가 이긴다", () => {
+    expect(trackGains({ vocals: ch(1, true, true), mr: ch() })).toEqual({ vocals: 0, mr: 0 });
+  });
+  it("볼륨은 0~1로 자른다", () => {
+    expect(trackGains({ vocals: ch(-1), mr: ch(3) })).toEqual({ vocals: 0, mr: 1 });
   });
 });

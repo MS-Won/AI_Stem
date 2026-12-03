@@ -28,6 +28,7 @@ OUTPUTS: dict[str, tuple[str, str]] = {
     "mr_restored_mp3": ("mr_restored.mp3", "audio/mpeg"),
     "mr_restored_wav": ("mr_restored.wav", "audio/wav"),
     "mr_baseline_mp3": ("mr_baseline.mp3", "audio/mpeg"),
+    "vocals_mp3": ("vocals.mp3", "audio/mpeg"),  # 결과 화면 믹서(보컬/MR)용
     "report": ("report.json", "application/json"),
 }
 

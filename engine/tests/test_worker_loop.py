@@ -9,7 +9,7 @@ def job(i):
 
 def ok_engine(inp, out, should_stop=lambda: False):
     out.mkdir(parents=True, exist_ok=True)
-    for n in ["mr_restored.mp3", "mr_restored.wav", "mr_baseline.mp3", "report.json"]:
+    for n in ["mr_restored.mp3", "mr_restored.wav", "mr_baseline.mp3", "vocals.mp3", "report.json"]:
         (out / n).write_bytes(b"x")
     return {}
 

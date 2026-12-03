@@ -19,7 +19,7 @@ def fake_engine(seen: list | None = None, wav_seconds: float = 0.0):
         if seen is not None:
             seen.append(inp)
         out.mkdir(parents=True, exist_ok=True)
-        for name in ["mr_restored.mp3", "mr_baseline.mp3", "mr_baseline.wav", "report.json"]:
+        for name in ["mr_restored.mp3", "mr_baseline.mp3", "mr_baseline.wav", "vocals.mp3", "report.json"]:
             (out / name).write_bytes(b"x")
         if wav_seconds:
             t = np.arange(int(44100 * wav_seconds)) / 44100
@@ -47,10 +47,10 @@ def test_process_one_no_job_returns_none(tmp_path):
 def test_process_one_success_uploads_and_completes(tmp_path):
     store = FakeStore([make_job()])
     assert process_one(store, fake_engine(), tmp_path) == "j-1"
-    assert len(store.uploads) == 4
+    assert len(store.uploads) == 5
     assert all(p.startswith(f"{USER}/j-1/") for p in store.uploads)
     paths, report = store.completed["j-1"]
-    assert set(paths) == {"mr_restored_mp3", "mr_restored_wav", "mr_baseline_mp3", "report"}
+    assert set(paths) == {"mr_restored_mp3", "mr_restored_wav", "mr_baseline_mp3", "vocals_mp3", "report"}
     assert set(paths.values()) == set(store.uploads)
     assert report == {"ok": True}
     assert store.count("fail") == 0
@@ -119,7 +119,7 @@ def test_lossless_omitted_when_flac_still_too_big(tmp_path, monkeypatch):
     store = FakeStore([make_job()])
     process_one(store, fake_engine(wav_seconds=0.1), tmp_path)
     paths, report = store.completed["j-1"]
-    assert set(paths) == {"mr_restored_mp3", "mr_baseline_mp3", "report"}
+    assert set(paths) == {"mr_restored_mp3", "mr_baseline_mp3", "vocals_mp3", "report"}
     assert report["lossless_omitted"] is True
     assert not any(p.endswith((".wav", ".flac")) for p in store.uploads)
 

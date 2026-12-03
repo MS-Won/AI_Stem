@@ -66,11 +66,12 @@ const EXT: Record<string, string> = {
   mr_restored_flac: "flac",
   mr_restored_mp3: "mp3",
   mr_baseline_mp3: "mp3",
+  vocals_mp3: "mp3",
 };
 
 function downloadName(original: string, key: string, t: Dict["result"]): string {
   const stem = original.replace(/\.[^.]+$/, "");
-  const kind = key === "mr_baseline_mp3" ? t.fileBaseline : t.fileMr;
+  const kind = key === "mr_baseline_mp3" ? t.fileBaseline : key === "vocals_mp3" ? t.fileVocals : t.fileMr;
   return `${stem} (${kind}).${EXT[key]}`;
 }
 
@@ -119,7 +120,11 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
   const sign = async (path: string, download?: string) =>
     (await results.createSignedUrl(path, ttl, download ? { download } : undefined)).data?.signedUrl ?? null;
 
-  const [restoredUrl, baselineUrl] = await Promise.all([sign(paths.mr_restored_mp3), sign(paths.mr_baseline_mp3)]);
+  const [restoredUrl, baselineUrl, vocalsUrl] = await Promise.all([
+    sign(paths.mr_restored_mp3),
+    sign(paths.mr_baseline_mp3),
+    paths.vocals_mp3 ? sign(paths.vocals_mp3) : null,
+  ]);
   const downloads = await Promise.all(
     resultDownloads(paths, lang).map(async (d) => ({
       ...d,
@@ -142,6 +147,7 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
           jobId={job.id}
           restoredUrl={restoredUrl}
           baselineUrl={baselineUrl}
+          vocalsUrl={vocalsUrl}
           zones={zones}
           marks={marks}
           durationS={report.duration_s}
@@ -188,7 +194,7 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
 function downloadClass(key: string, primary: boolean): string {
   const base = "inline-flex min-h-[52px] items-center gap-2.5 rounded-full px-[26px] no-underline";
   if (primary) return `${base} bg-accent font-bold text-on-accent`;
-  if (key === "mr_baseline_mp3") return `${base} border border-line text-text-sub`;
+  if (key === "mr_baseline_mp3" || key === "vocals_mp3") return `${base} border border-line text-text-sub`;
   return `${base} border border-text font-semibold text-text`;
 }
 

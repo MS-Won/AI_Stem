@@ -61,6 +61,7 @@ const DOWNLOAD_ORDER = [
   ["mr_restored_flac", "dlRestoredFlac"],
   ["mr_restored_mp3", "dlRestoredMp3"],
   ["mr_baseline_mp3", "dlBaselineMp3"],
+  ["vocals_mp3", "dlVocalsMp3"],
 ] as const;
 
 export function resultDownloads(outputPaths: Record<string, string>, lang: Lang = "ko"): Download[] {
@@ -160,4 +161,15 @@ export function addMark(marks: number[], t: number): number[] {
   const r = Math.round(t * 10) / 10;
   if (marks.includes(r) || marks.length >= 20) return marks;
   return [...marks, r].sort((a, b) => a - b);
+}
+
+/** 믹서 한 줄(트랙)의 상태. volume은 0~1. */
+export type Channel = { volume: number; mute: boolean; solo: boolean };
+export type Track = "vocals" | "mr";
+
+/** 실제로 낼 음량: 뮤트가 가장 세고, 솔로가 하나라도 있으면 솔로 아닌 트랙은 끈다. */
+export function trackGains(ch: Record<Track, Channel>): Record<Track, number> {
+  const anySolo = ch.vocals.solo || ch.mr.solo;
+  const gain = (c: Channel) => (c.mute || (anySolo && !c.solo) ? 0 : Math.min(1, Math.max(0, c.volume)));
+  return { vocals: gain(ch.vocals), mr: gain(ch.mr) };
 }

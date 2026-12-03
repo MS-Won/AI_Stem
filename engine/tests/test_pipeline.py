@@ -38,7 +38,7 @@ def test_pipeline_writes_all_outputs(tmp_path, song):
     path, seps = song()
     out = tmp_path / "out"
     rep = run_pipeline(path, out, seps)
-    for f in ["mr_baseline.wav", "mr_restored.wav", "mr_baseline.mp3", "mr_restored.mp3", "report.json"]:
+    for f in ["mr_baseline.wav", "mr_restored.wav", "mr_baseline.mp3", "mr_restored.mp3", "vocals.wav", "vocals.mp3", "report.json"]:
         assert (out / f).exists()
     assert json.loads((out / "report.json").read_text(encoding="utf-8")) == rep
 
@@ -132,3 +132,16 @@ def test_pipeline_stops_when_canceled(tmp_path, song):
         run_pipeline(path, tmp_path / "o", seps, PipelineConfig(write_mp3=False), should_stop=lambda: True)
     assert [s.calls for s in seps] == [0, 0]  # 불러온 직후 멈춰 분리를 돌리지 않는다
     assert not (tmp_path / "o" / "mr_restored.wav").exists()
+
+
+@pytest.mark.parametrize("channels", [1, 2])
+def test_vocals_plus_restored_is_the_mix(tmp_path, song, channels):
+    """결과 화면 믹서: 보컬과 MR을 둘 다 켜면 원곡(같은 배율)이 된다."""
+    path, seps = song(channels)
+    rep = run_pipeline(path, tmp_path / "o", seps, PipelineConfig(write_mp3=False))
+    mix = load_audio(path)
+    voc = load_audio(tmp_path / "o" / "vocals.wav")
+    mr = load_audio(tmp_path / "o" / "mr_restored.wav")
+    assert voc.shape == mix.shape
+    g = 10 ** (rep["final_gain_db"] / 20)
+    np.testing.assert_allclose(voc + mr, mix * g, atol=2e-3)

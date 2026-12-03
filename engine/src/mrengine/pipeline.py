@@ -130,15 +130,21 @@ def run_pipeline(
         spans = []
     lap("residual")
 
+    # 결과 화면 믹서용 보컬 트랙: 원곡에서 복구 MR을 뺀 나머지. 둘을 같이 켜면 원곡이 된다.
+    vocals_out = mix.astype(np.float32) - restored
     peak_before = max(float(np.max(np.abs(baseline))), float(np.max(np.abs(restored))))
     baseline, restored = finalize_pair(baseline, restored)
     peak_after = max(float(np.max(np.abs(baseline))), float(np.max(np.abs(restored))))
-    final_gain_db = 20 * np.log10(peak_after / peak_before) if peak_before > 0 and peak_after > 0 else 0.0
+    gain = peak_after / peak_before if peak_before > 0 and peak_after > 0 else 1.0
+    final_gain_db = 20 * np.log10(gain)
+    vocals_out = finalize(vocals_out * np.float32(gain))  # MR과 같은 배율, 그래도 넘치면 더 낮춘다
     write_wav(out_dir / "mr_baseline.wav", baseline)
     write_wav(out_dir / "mr_restored.wav", restored)
+    write_wav(out_dir / "vocals.wav", vocals_out)
     if config.write_mp3:
         write_mp3(out_dir / "mr_baseline.mp3", baseline)
         write_mp3(out_dir / "mr_restored.mp3", restored)
+        write_mp3(out_dir / "vocals.mp3", vocals_out)
     lap("write")
 
     report = {

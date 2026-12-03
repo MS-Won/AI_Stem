@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MAX_BARS, barCount, downsamplePeaks, driftFix } from "@/lib/job-view";
+import { DRIFT_S, MAX_BARS, barCount, downsamplePeaks, driftFix, trackGains, type Channel, type Track } from "@/lib/job-view";
 import { FeedbackBox } from "./feedback-box";
-import { dict } from "@/lib/dict";
+import { dict, fill } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
 
 const PEAK_RATE = 3000; // 파형용 디코딩 샘플레이트. 폰 메모리를 아끼려고 낮춘다 (44.1k 대비 약 15분의 1)
@@ -12,6 +12,8 @@ type Props = {
   jobId: string;
   restoredUrl: string;
   baselineUrl: string;
+  /** 보컬 트랙. 믹서가 생기기 전에 만든 작업에는 없다. */
+  vocalsUrl: string | null;
   zones: { leftPct: number; widthPct: number }[];
   marks: { leftPct: number }[];
   durationS: number;
@@ -23,14 +25,34 @@ function mmss(s: number): string {
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 }
 
+const FULL: Channel = { volume: 1, mute: false, solo: false };
+
+/** 폰(iOS)은 audio.volume을 무시하므로 Web Audio 게인으로 음량을 바꾼다. 못 쓰는 환경이면 audio.volume으로 대신한다. */
+type Graph = { ctx: AudioContext; gains: Map<HTMLAudioElement, GainNode> };
+
+function setGain(el: HTMLAudioElement, gain: number, graph: Graph | null) {
+  const node = graph?.gains.get(el);
+  if (node) {
+    el.muted = false;
+    node.gain.value = gain;
+  } else {
+    el.muted = gain === 0;
+    el.volume = gain;
+  }
+}
+
 /**
- * 같은 시각으로 맞춘 오디오 두 개를 함께 재생하고, 토글은 어느 쪽을 들을지(음소거)만 바꾼다.
- * 그래서 A/B를 바꿔도 재생 위치가 끊기지 않는다.
+ * 같은 시각으로 맞춘 오디오(복구 MR, 일반 분리 MR, 보컬)를 함께 재생하고,
+ * A/B 토글과 믹서는 각 트랙의 음량만 바꾼다. 그래서 바꿔도 재생 위치가 끊기지 않는다.
  */
-export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durationS, lang }: Props) {
+export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, marks, durationS, lang }: Props) {
   const t = dict(lang).player;
   const restored = useRef<HTMLAudioElement>(null);
   const baseline = useRef<HTMLAudioElement>(null);
+  const vocals = useRef<HTMLAudioElement>(null);
+  const graph = useRef<Graph | null>(null);
+  const [graphReady, setGraphReady] = useState(false);
+  const [ch, setCh] = useState<Record<Track, Channel>>({ vocals: FULL, mr: FULL });
   const [mode, setMode] = useState<"restored" | "baseline">("restored");
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -66,41 +88,61 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
     return () => ro.disconnect();
   }, []);
 
+  // A/B 선택과 믹서 상태를 각 트랙 음량으로 옮긴다
   useEffect(() => {
-    const r = restored.current;
-    const b = baseline.current;
-    if (!r || !b) return;
-    r.muted = mode !== "restored";
-    b.muted = mode !== "baseline";
-  }, [mode]);
+    const g = trackGains(vocalsUrl ? ch : { vocals: FULL, mr: FULL });
+    if (restored.current) setGain(restored.current, mode === "restored" ? g.mr : 0, graph.current);
+    if (baseline.current) setGain(baseline.current, mode === "baseline" ? g.mr : 0, graph.current);
+    if (vocals.current) setGain(vocals.current, g.vocals, graph.current);
+  }, [mode, ch, vocalsUrl, graphReady]);
 
-  function both(fn: (a: HTMLAudioElement) => void) {
-    if (restored.current) fn(restored.current);
-    if (baseline.current) fn(baseline.current);
+  function each(fn: (a: HTMLAudioElement) => void) {
+    for (const r of [restored, baseline, vocals]) if (r.current) fn(r.current);
+  }
+
+  /** 첫 재생(사용자 터치) 때 한 번 Web Audio 연결을 만든다. 보컬 트랙이 있을 때만 필요하다. */
+  function ensureGraph() {
+    if (!vocalsUrl || graph.current) return;
+    try {
+      const ctx = new AudioContext();
+      const gains = new Map<HTMLAudioElement, GainNode>();
+      each((el) => {
+        const node = ctx.createGain();
+        ctx.createMediaElementSource(el).connect(node).connect(ctx.destination);
+        el.volume = 1;
+        gains.set(el, node);
+      });
+      graph.current = { ctx, gains };
+      setGraphReady(true);
+    } catch {
+      // Web Audio를 못 쓰면 audio.volume으로 대신한다
+    }
   }
 
   async function toggle() {
     if (playing) {
-      both((a) => a.pause());
+      each((a) => a.pause());
       setPlaying(false);
       return;
     }
+    ensureGraph();
+    void graph.current?.ctx.resume();
     const t = restored.current?.currentTime ?? 0;
-    both((a) => {
+    each((a) => {
       a.currentTime = t;
     });
     try {
-      await Promise.all([restored.current?.play(), baseline.current?.play()]);
+      await Promise.all([restored.current?.play(), baseline.current?.play(), vocals.current?.play()]);
       setPlaying(true);
     } catch {
-      both((a) => a.pause());
+      each((a) => a.pause());
       setLoadError(true);
     }
   }
 
   function seek(fraction: number) {
     const t = fraction * durationS;
-    both((a) => {
+    each((a) => {
       a.currentTime = t;
     });
     setTime(t);
@@ -112,7 +154,10 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
     if (!r || !b) return;
     const fix = driftFix(r.currentTime, b.currentTime, mode); // 듣지 않는 쪽만 맞춰 들리는 쪽이 끊기지 않게
     if (fix) (fix.target === "baseline" ? b : r).currentTime = fix.to;
-    setTime(mode === "restored" ? r.currentTime : b.currentTime);
+    const now = mode === "restored" ? r.currentTime : b.currentTime;
+    const v = vocals.current;
+    if (v && Math.abs(v.currentTime - now) > DRIFT_S) v.currentTime = now; // 보컬도 듣는 MR에 맞춘다
+    setTime(now);
   }
 
   const isRestored = mode === "restored";
@@ -122,8 +167,10 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
 
   return (
     <section className="flex flex-col gap-6 rounded-3xl border border-line bg-surface p-5 sm:p-7">
-      <audio ref={restored} src={restoredUrl} preload="auto" onTimeUpdate={onTime} onEnded={() => setPlaying(false)} onError={() => setLoadError(true)} />
-      <audio ref={baseline} src={baselineUrl} preload="auto" muted onError={() => setLoadError(true)} />
+      {/* crossOrigin: Web Audio로 음량을 바꾸려면 필요하다(없으면 소리가 막힌다) */}
+      <audio ref={restored} src={restoredUrl} crossOrigin="anonymous" preload="auto" onTimeUpdate={onTime} onEnded={() => setPlaying(false)} onError={() => setLoadError(true)} />
+      <audio ref={baseline} src={baselineUrl} crossOrigin="anonymous" preload="auto" muted onError={() => setLoadError(true)} />
+      {vocalsUrl && <audio ref={vocals} src={vocalsUrl} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -209,6 +256,52 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
           );
         })}
       </button>
+
+      {vocalsUrl && (
+        <div role="group" aria-label={t.mixer} className="flex flex-col gap-3 border-t border-line pt-5">
+          <span className="text-sm font-semibold text-text-sub">{t.mixer}</span>
+          {(["vocals", "mr"] as const).map((k) => {
+            const name = t[k];
+            const c = ch[k];
+            const set = (p: Partial<Channel>) => setCh((prev) => ({ ...prev, [k]: { ...prev[k], ...p } }));
+            return (
+              <div key={k} className="flex items-center gap-2 sm:gap-3">
+                <span className="w-16 shrink-0 text-[15px] font-semibold sm:w-24">{name}</span>
+                <button
+                  type="button"
+                  aria-pressed={c.solo}
+                  aria-label={`${name} ${t.solo}`}
+                  title={t.solo}
+                  onClick={() => set({ solo: !c.solo })}
+                  className={`min-h-11 min-w-11 shrink-0 rounded-lg border font-mono text-sm font-bold ${c.solo ? "border-accent bg-accent text-on-accent" : "border-line text-text"}`}
+                >
+                  S
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={c.mute}
+                  aria-label={`${name} ${t.mute}`}
+                  title={t.mute}
+                  onClick={() => set({ mute: !c.mute })}
+                  className={`min-h-11 min-w-11 shrink-0 rounded-lg border font-mono text-sm font-bold ${c.mute ? "border-text bg-text text-bg" : "border-line text-text"}`}
+                >
+                  M
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(c.volume * 100)}
+                  aria-label={fill(t.volume, { name })}
+                  onChange={(e) => set({ volume: Number(e.target.value) / 100 })}
+                  className="h-11 min-w-0 flex-1 accent-accent"
+                />
+                <span className="w-10 shrink-0 text-right font-mono text-xs text-text-sub">{Math.round(c.volume * 100)}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {loadError && (
         <p role="alert" className="m-0 text-sm text-accent">
