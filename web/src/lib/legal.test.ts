@@ -10,10 +10,12 @@ describe("Beta 문서", () => {
     const md = await readLegalDoc(slug);
     expect(md).toMatch(/^# MS Audio\(Beta\)/);
     expect(md).not.toContain("{{");
-    expect(md).toContain("xellos0303@gmail.com");
+    expect(md).toContain("xellos0304@gmail.com");
   });
 
-  it("대표 결정대로 나이 제한 문구가 없다", async () => {
-    for (const d of LEGAL_DOCS) expect(await readLegalDoc(d.slug)).not.toContain("14세");
+  it("만 14세 미만 이용 제한은 약관과 처리방침에 근거로만 둔다", async () => {
+    expect(await readLegalDoc("terms")).toContain("만 14세 미만은 서비스를 이용할 수 없습니다.");
+    expect(await readLegalDoc("privacy")).toContain("## 13. 만 14세 미만 아동");
+    expect(await readLegalDoc("copyright")).not.toContain("14세");
   });
 });

@@ -27,6 +27,7 @@
 
 ## 나중에 할 일
 - [ ] 상단 언어 선택, 접속 국가 언어로 페이지 운영(다국어) — 대표 요청 2026-12-03
+- [ ] Supabase 리전을 도쿄(ap-northeast-1)에서 서울(ap-northeast-2)로 이전 — 결제(Phase 2) 전, 대표 2026-12-03. 리전은 제자리 변경 불가 → 새 프로젝트로 옮김(DB 구조·구글 로그인·키·예약 삭제 다시 설정). 옮기면 `web/content/legal/privacy.md` 8항 국가도 바꿀 것. 대표는 대전
 
 ## Phase 2 (Beta 직후, `docs/company/roadmap.md`)
 - [ ] 결제 연결(크레딧 구매)
