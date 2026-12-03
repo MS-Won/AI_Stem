@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from mrengine import loudness as loudness_mod
+from mrengine.analyze import analyze
 from mrengine import residual as residual_mod
 from mrengine import restore as restore_mod
 from mrengine import sections as sections_mod
@@ -164,4 +165,11 @@ def run_pipeline(
     (out_dir / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    return json.loads(json.dumps(report))
+    result = json.loads(json.dumps(report))
+    # 품질 분석: 결과 파일을 다 쓴 뒤 수치만 뽑는다. report.json(사용자 결과 폴더)에는 넣지 않고,
+    # 워커가 사용자와 끊어 따로 저장한다(대표 결정 2026-12-04). analyze는 예외를 내지 않는다.
+    t_an = time.perf_counter()
+    analysis = analyze(input_path, mix, restored, result)
+    analysis["elapsed_s"] = round(time.perf_counter() - t_an, 1)
+    result["analysis"] = analysis
+    return result

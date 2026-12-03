@@ -161,3 +161,39 @@ def test_engine_canceled_midway_is_not_failed(tmp_path):
     store.canceled.add("j-1")
     assert process_one(store, run, tmp_path) == "j-1"
     assert store.failed == {} and store.completed == {}
+
+
+ANALYSIS = {"schema_version": 1, "file_info": {"format": "mp3"}, "quality": {"choir_ratio": 0.1}}
+
+
+def engine_with_analysis(base=None):
+    base = base or fake_engine()
+
+    def run(inp, out, should_stop=lambda: False):
+        rep = base(inp, out, should_stop)
+        return {**rep, "analysis": dict(ANALYSIS)}
+
+    return run
+
+
+def test_analysis_saved_separately_and_not_in_job_report(tmp_path):
+    store = FakeStore([make_job()])
+    process_one(store, engine_with_analysis(), tmp_path)
+    _, report = store.completed["j-1"]
+    assert "analysis" not in report
+    assert store.analyses == [ANALYSIS]
+    assert ("save_analysis",) in store.calls  # 작업 번호 없이 저장
+
+
+def test_analysis_save_failure_keeps_job_done(tmp_path):
+    store = FakeStore([make_job()])
+    store.analysis_errors = [RuntimeError("db down")]
+    process_one(store, engine_with_analysis(), tmp_path, sleep=lambda s: None)
+    assert "j-1" in store.completed
+    assert store.count("fail") == 0
+
+
+def test_no_analysis_key_skips_save(tmp_path):
+    store = FakeStore([make_job()])
+    process_one(store, fake_engine(), tmp_path)
+    assert store.count("save_analysis") == 0

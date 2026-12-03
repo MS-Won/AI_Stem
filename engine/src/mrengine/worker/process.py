@@ -102,9 +102,20 @@ def process_one(
         shutil.rmtree(work, ignore_errors=True)
         _retry(lambda: store.fail(job.id, msg), sleep)
         return job.id
+    analysis = report.pop("analysis", None)  # 사용자 작업 기록(jobs.report)에는 넣지 않는다
     try:
         _retry(lambda: store.complete(job.id, paths, report), sleep)
         log.info("완료 %s", job.id)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    if analysis is not None:
+        _save_analysis(store, analysis)
     return job.id
+
+
+def _save_analysis(store: JobStore, analysis: dict) -> None:
+    """분석 수치를 작업 번호 없이 저장한다. 실패해도 작업은 이미 완료다(분석 한 건만 빠짐)."""
+    try:
+        store.save_analysis(analysis)
+    except Exception:
+        log.warning("분석 저장 실패(작업은 완료됨)", exc_info=True)

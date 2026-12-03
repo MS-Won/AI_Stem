@@ -21,6 +21,8 @@ class FakeStore:
         self.fail_errors: list[Exception] = []
         self.requeue_errors: list[Exception] = []
         self.canceled: set[str] = set()
+        self.analyses: list[dict] = []
+        self.analysis_errors: list[Exception] = []
 
     def claim(self):
         self.calls.append(("claim",))
@@ -75,6 +77,12 @@ class FakeStore:
     def is_canceled(self, job_id):
         self.calls.append(("is_canceled", job_id))
         return job_id in self.canceled
+
+    def save_analysis(self, analysis):
+        self.calls.append(("save_analysis",))  # 작업 번호를 넘기지 않는다(사용자와 끊기)
+        if self.analysis_errors:
+            raise self.analysis_errors.pop(0)
+        self.analyses.append(analysis)
 
     def count(self, name: str) -> int:
         return sum(1 for c in self.calls if c[0] == name)
