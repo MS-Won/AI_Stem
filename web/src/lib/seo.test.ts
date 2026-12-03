@@ -4,8 +4,8 @@ import sitemap from "@/app/sitemap";
 import { PUBLIC_PATHS, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 
 describe("검색 노출 기본", () => {
-  it("사이트 주소는 환경변수가 없으면 지금 배포 주소", () => {
-    expect(siteUrl({})).toBe("https://ai-stem.vercel.app");
+  it("사이트 주소는 환경변수가 없으면 ladidalab.com", () => {
+    expect(siteUrl({})).toBe("https://ladidalab.com");
     expect(siteUrl({ NEXT_PUBLIC_SITE_URL: "https://example.com/" })).toBe("https://example.com");
   });
 
@@ -22,7 +22,7 @@ describe("검색 노출 기본", () => {
 
   it("sitemap은 공개 페이지만 절대 주소로 담는다", () => {
     const urls = sitemap().map((e) => e.url);
-    expect(urls).toEqual(PUBLIC_PATHS.map((p) => `https://ai-stem.vercel.app${p}`));
+    expect(urls).toEqual(PUBLIC_PATHS.map((p) => `https://ladidalab.com${p}`));
     expect(urls.some((u) => u.includes("/app") || u.includes("/admin"))).toBe(false);
   });
 
@@ -31,6 +31,6 @@ describe("검색 노출 기본", () => {
     const rule = Array.isArray(r.rules) ? r.rules[0] : r.rules;
     expect(rule.allow).toBe("/");
     expect(rule.disallow).toEqual(expect.arrayContaining(["/app/", "/admin", "/auth/"]));
-    expect(r.sitemap).toBe("https://ai-stem.vercel.app/sitemap.xml");
+    expect(r.sitemap).toBe("https://ladidalab.com/sitemap.xml");
   });
 });

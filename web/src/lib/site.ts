@@ -1,6 +1,6 @@
 /** 검색 노출(SEO) 기본값. 도메인을 사면 Vercel 환경변수 NEXT_PUBLIC_SITE_URL만 바꾼다. */
 export function siteUrl(env: Record<string, string | undefined> = process.env): string {
-  return (env.NEXT_PUBLIC_SITE_URL || "https://ai-stem.vercel.app").replace(/\/+$/, "");
+  return (env.NEXT_PUBLIC_SITE_URL || "https://ladidalab.com").replace(/\/+$/, "");
 }
 
 export const SITE_NAME = "Ladida Lab";

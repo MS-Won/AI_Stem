@@ -7,7 +7,7 @@
 
 ## 제2조 (운영자)
 1. 서비스명: Ladida Lab(Beta)
-2. 주소: https://ai-stem.vercel.app
+2. 주소: https://ladidalab.com
 3. 운영자: 개인 운영(사업자등록 준비 중)
 4. 연락처: xellos0304@gmail.com
 

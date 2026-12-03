@@ -11,6 +11,7 @@ describe("Beta 문서", () => {
     expect(md).toMatch(/^# Ladida Lab\(Beta\)/);
     expect(md).not.toContain("{{");
     expect(md).toContain("xellos0304@gmail.com");
+    expect(md).not.toContain("vercel.app");
   });
 
   it("만 14세 미만 이용 제한은 약관과 처리방침에 근거로만 둔다", async () => {
