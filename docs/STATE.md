@@ -6,6 +6,8 @@
 - **Beta 문서 3종 게시(2026-12-03)**: `/terms` `/privacy` `/copyright` + 모든 화면 하단 링크. 원문 `web/content/legal/`. 연락처 원문섭·xellos0304@gmail.com, Supabase 리전 도쿄(ap-northeast-1), 만 14세 미만 금지는 약관·처리방침에만, 전화·주소는 사업자등록 후.
 - **검색 노출 기본 정비·마케팅팀 신설(2026-12-03)**: robots·sitemap·공유 미리보기·구조화 데이터·페이지별 제목/설명(키워드: 보컬제거 메인, 합창 MR 서브, `web/src/lib/site.ts`). 대표 할 일: 도메인(.com) 구입, 구글·네이버 등록, Vercel Analytics 켜기. 이름은 대표 고민 중.
 - **이름 확정: Ladida Lab(2026-12-03)**. 사이트·문서 3종 교체 완료.
+- **영어 페이지 추가(2026-12-03 밤)**: 공개 페이지 `/en/...`, 작업 화면은 쿠키 언어. 첫 언어는 고른 언어 → 접속 국가(KR=한국어, 그 밖=영어), 로봇은 이동 안 함. 문구 `web/src/lib/dict.ts`, 규칙 `web/src/lib/i18n.ts`, 영어 약관 `web/content/legal/en/`(한국어본 우선). 언어를 늘릴 때는 `LANGS`와 사전만 추가.
+- **마케팅 2단계 보고**: `docs/company/marketing/2026-12-03-keywords-communities.md`. 대표 결정 6건 대기(네이버 검색광고 가입, 블로그 채널, 유입 집계 방법, GeekNews 게시, 1:1 연락, 유튜브 데모 저작권).
 - **도메인 연결 완료(2026-12-03 저녁): https://ladidalab.com** (www → 308, 기존 ai-stem.vercel.app도 동작). 검색엔진 대표 주소·sitemap·문서 주소 교체. 구글 Search Console 등록·sitemap 제출 완료(페이지 7개 발견). 네이버 소유확인·sitemap 제출 완료. 노출까지 며칠~2주.
 - **대표 결정 대기 없음.** Gaudio는 쓰지 않고 우리 모델을 발전시킨다(Gaudio는 비교 기준·연구 양분). 문서 연락처는 xellos0304@gmail.com, 만 14세 미만 금지는 약관·처리방침에만(화면에 크게 넣지 않음). 서울 리전 이전은 결제 전(todo).
 - 이전 보고서: `docs/company/reports/2026-12-03-phase1-complete.md`
