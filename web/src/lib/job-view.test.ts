@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   barCount,
+  canCancel,
+  formatSize,
   addMark,
   choirZones,
   driftFix,
@@ -153,5 +155,30 @@ describe("resultDownloads 영어", () => {
   it("영어 화면에서는 영어 이름", () => {
     const list = resultDownloads({ mr_restored_mp3: "a", mr_baseline_mp3: "b" }, "en");
     expect(list.map((d) => d.label)).toEqual(["Restored · MP3 320k", "Plain separation · MP3"]);
+  });
+});
+
+describe("작업 취소", () => {
+  it("대기·처리 중만 취소할 수 있다", () => {
+    expect(canCancel("queued")).toBe(true);
+    expect(canCancel("processing")).toBe(true);
+    expect(canCancel("done")).toBe(false);
+    expect(canCancel("failed")).toBe(false);
+    expect(canCancel("canceled")).toBe(false);
+  });
+
+  it("취소한 작업은 화면을 새로 고칠 이유가 없다", () => {
+    expect(shouldPoll(["canceled", "done"])).toBe(false);
+  });
+
+  it("취소한 작업의 결과 화면은 처리 안 됨으로 본다", () => {
+    expect(resultState({ status: "canceled", files_deleted_at: null, expires_at: "2099-01-01T00:00:00Z" }, new Date())).toBe("not_done");
+  });
+});
+
+describe("고른 파일 크기 표시", () => {
+  it("MB 소수 한 자리", () => {
+    expect(formatSize(12_345_678)).toBe("11.8 MB");
+    expect(formatSize(500_000)).toBe("0.5 MB");
   });
 });

@@ -122,3 +122,13 @@ def test_finalize_pair_uses_one_scale_for_both():
     assert np.abs(r).max() <= 10 ** (-1 / 20) + 1e-6
     np.testing.assert_allclose(r[:, :50], b[:, :50])  # 보정 밖은 그대로 같다
     np.testing.assert_allclose(r[:, 50:] / b[:, 50:], 4.0, rtol=1e-6)
+
+
+def test_pipeline_stops_when_canceled(tmp_path, song):
+    from mrengine.pipeline import JobCanceled
+
+    path, seps = song()
+    with pytest.raises(JobCanceled):
+        run_pipeline(path, tmp_path / "o", seps, PipelineConfig(write_mp3=False), should_stop=lambda: True)
+    assert [s.calls for s in seps] == [0, 0]  # 불러온 직후 멈춰 분리를 돌리지 않는다
+    assert not (tmp_path / "o" / "mr_restored.wav").exists()

@@ -19,7 +19,7 @@ type Row = {
   feedback: { rating: "good" | "bad"; comment: string; marks: number[]; at: string }[] | null;
 };
 
-const STATUS: Record<string, string> = { queued: "대기", processing: "처리 중", done: "완료", failed: "실패" };
+const STATUS: Record<string, string> = { queued: "대기", processing: "처리 중", done: "완료", failed: "실패", canceled: "취소" };
 
 function kst(iso: string): string {
   return new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });

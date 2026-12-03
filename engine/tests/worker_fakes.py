@@ -20,6 +20,7 @@ class FakeStore:
         self.complete_errors: list[Exception] = []
         self.fail_errors: list[Exception] = []
         self.requeue_errors: list[Exception] = []
+        self.canceled: set[str] = set()
 
     def claim(self):
         self.calls.append(("claim",))
@@ -70,6 +71,10 @@ class FakeStore:
 
     def mark_files_deleted(self, job_id):
         self.calls.append(("mark_files_deleted", job_id))
+
+    def is_canceled(self, job_id):
+        self.calls.append(("is_canceled", job_id))
+        return job_id in self.canceled
 
     def count(self, name: str) -> int:
         return sum(1 for c in self.calls if c[0] == name)

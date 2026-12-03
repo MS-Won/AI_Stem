@@ -10,11 +10,12 @@ from typing import Callable
 import soundfile as sf
 
 from mrengine.audio_io import AudioDecodeError
+from mrengine.pipeline import JobCanceled
 from mrengine.worker.store import MAX_UPLOAD_BYTES, JobStore
 
 log = logging.getLogger("mrengine.worker")
 
-EngineFn = Callable[[Path, Path], dict]
+EngineFn = Callable[[Path, Path, Callable[[], bool]], dict]  # (입력, 출력 폴더, 취소 여부) → report
 
 ALLOWED_EXTS = {".mp3", ".wav", ".flac", ".m4a"}  # web/src/lib/audio-file.ts의 ALLOWED_EXTS와 같게
 RETRY_DELAYS_S = (5, 10, 20, 40, 60)  # 완료/실패 기록이 네트워크 오류로 막혔을 때 약 2분 동안 다시 시도
@@ -63,6 +64,14 @@ def _upload_outputs(store: JobStore, out: Path, prefix: str, report: dict) -> di
     return paths
 
 
+def _canceled(store: JobStore, job_id: str) -> bool:
+    try:
+        return store.is_canceled(job_id)
+    except Exception:  # 확인 실패는 '취소 아님'으로 보고 계속한다
+        log.warning("취소 확인 실패 %s", job_id, exc_info=True)
+        return False
+
+
 def process_one(
     store: JobStore, engine: EngineFn, tmp_root: Path, sleep: Callable[[float], None] = time.sleep
 ) -> str | None:
@@ -78,8 +87,14 @@ def process_one(
         inp = work / f"input{ext}"
         store.download_input(job.input_path, inp)
         log.info("처리 시작 %s", job.id)  # 원래 파일 이름은 로그에 남기지 않는다(처리방침 24시간 약속)
-        report = engine(inp, work / "out")
+        report = engine(inp, work / "out", lambda: _canceled(store, job.id))
+        if _canceled(store, job.id):
+            raise JobCanceled()
         paths = _upload_outputs(store, work / "out", f"{job.user_id}/{job.id}", report)
+    except JobCanceled:  # 사용자가 취소함: 결과를 올리지 않고 끝낸다(상태·환불은 cancel_job이 이미 처리)
+        log.info("취소됨 %s", job.id)
+        shutil.rmtree(work, ignore_errors=True)
+        return job.id
     except Exception as e:  # 어떤 실패든 작업을 failed로 돌리고 워커는 계속 돈다
         log.exception("실패 %s", job.id)
         msg = MSG_DECODE if isinstance(e, AudioDecodeError) else MSG_OTHER

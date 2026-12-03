@@ -15,7 +15,7 @@ def make_job(job_id="j-1", name="song.mp3", ext="mp3"):
 
 
 def fake_engine(seen: list | None = None, wav_seconds: float = 0.0):
-    def run(inp, out):
+    def run(inp, out, should_stop=lambda: False):
         if seen is not None:
             seen.append(inp)
         out.mkdir(parents=True, exist_ok=True)
@@ -32,7 +32,7 @@ def fake_engine(seen: list | None = None, wav_seconds: float = 0.0):
 
 
 def failing_engine(exc):
-    def run(inp, out):
+    def run(inp, out, should_stop=lambda: False):
         raise exc
 
     return run
@@ -140,3 +140,24 @@ def test_process_one_logs_do_not_contain_original_name(tmp_path, caplog):
     process_one(store, failing_engine(RuntimeError("boom")), tmp_path)
     assert "낡은 침대" not in caplog.text and "비밀곡" not in caplog.text
     assert "j-1" in caplog.text
+
+
+def test_canceled_job_is_not_uploaded_or_completed(tmp_path):
+    store = FakeStore([make_job()])
+    store.canceled.add("j-1")  # 처리 중에 사용자가 취소함
+    assert process_one(store, fake_engine(), tmp_path) == "j-1"
+    assert store.uploads == {} and store.completed == {} and store.failed == {}
+    assert not (tmp_path / "j-1").exists()
+
+
+def test_engine_canceled_midway_is_not_failed(tmp_path):
+    from mrengine.pipeline import JobCanceled
+
+    def run(inp, out, should_stop):
+        assert should_stop() is True  # 워커가 저장소의 취소 상태를 엔진에 넘긴다
+        raise JobCanceled()
+
+    store = FakeStore([make_job()])
+    store.canceled.add("j-1")
+    assert process_one(store, run, tmp_path) == "j-1"
+    assert store.failed == {} and store.completed == {}

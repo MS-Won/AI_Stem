@@ -53,5 +53,8 @@ class SupabaseJobStore:
         if names:
             self.c.storage.from_("results").remove(names)
 
+    def is_canceled(self, job_id: str) -> bool:
+        return bool(self.c.rpc("job_is_canceled", {"p_job_id": job_id}).execute().data)
+
     def mark_files_deleted(self, job_id: str) -> None:
         self.c.rpc("mark_files_deleted", {"p_job_id": job_id}).execute()

@@ -7,7 +7,7 @@ def job(i):
     return Job(id=f"j-{i}", user_id="u", input_path=f"u/j-{i}/input.mp3", original_name="a.mp3")
 
 
-def ok_engine(inp, out):
+def ok_engine(inp, out, should_stop=lambda: False):
     out.mkdir(parents=True, exist_ok=True)
     for n in ["mr_restored.mp3", "mr_restored.wav", "mr_baseline.mp3", "report.json"]:
         (out / n).write_bytes(b"x")

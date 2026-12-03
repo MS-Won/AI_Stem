@@ -4,11 +4,12 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { startJob } from "@/lib/start-job";
-import { pickDroppedFile } from "@/lib/job-view";
+import { checkAudioFile } from "@/lib/audio-file";
+import { formatSize, pickDroppedFile } from "@/lib/job-view";
 import { dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
 
-/** 시안 v1 업로드 영역: 끌어다 놓거나 눌러서 고르면 바로 올린다. */
+/** 업로드 영역: 끌어다 놓거나 눌러서 곡을 고르고, "MR 만들기 시작"을 눌러야 올린다(대표 요청 2026-12-03). */
 export function DropZone({
   userId,
   credits,
@@ -25,9 +26,24 @@ export function DropZone({
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
+  const [picked, setPicked] = useState<File | null>(null);
   const noCredits = !unlimited && credits < 1;
   const [message, setMessage] = useState<string | null>(noCredits ? t.errors.noCredits : null);
   const disabled = busy || noCredits;
+
+  /** 고르기만 한다. 형식·크기가 틀리면 바로 알려 주고 고르지 않은 것으로 둔다. */
+  function pick(file: File | null) {
+    if (!file || disabled) return;
+    const check = checkAudioFile(file.name, file.size, lang);
+    if (input.current) input.current.value = "";
+    if (!check.ok) {
+      setPicked(null);
+      setMessage(check.reason);
+      return;
+    }
+    setMessage(null);
+    setPicked(file);
+  }
 
   async function send(file: File | null) {
     if (!file || disabled) return;
@@ -45,8 +61,10 @@ export function DropZone({
         await supabase.rpc("create_job", { p_job_id: jobId, p_input_path: inputPath, p_original_name: originalName }),
     }, lang);
     setBusy(false);
-    if (input.current) input.current.value = "";
-    if (result.ok) router.refresh();
+    if (result.ok) {
+      setPicked(null);
+      router.refresh();
+    }
     else setMessage(result.message);
   }
 
@@ -62,7 +80,7 @@ export function DropZone({
         onDrop={(e) => {
           e.preventDefault();
           setOver(false);
-          void send(pickDroppedFile(e.dataTransfer.files));
+          pick(pickDroppedFile(e.dataTransfer.files));
         }}
         className={`relative flex min-h-[240px] flex-col items-center justify-center gap-4 rounded-3xl border-[1.5px] border-dashed bg-surface p-8 text-center sm:min-h-[280px] ${
           over ? "border-accent" : "border-wave-plain"
@@ -82,10 +100,37 @@ export function DropZone({
           type="file"
           accept=".mp3,.wav,.flac,.m4a,audio/*"
           disabled={disabled}
-          onChange={(e) => void send(e.target.files?.[0] ?? null)}
+          onChange={(e) => pick(e.target.files?.[0] ?? null)}
           className="sr-only"
         />
       </label>
+      {picked && (
+        <div className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="font-mono text-xs text-ink-dimmer">{t.drop.picked}</span>
+            <span className="text-lg font-bold break-all">{picked.name}</span>
+            <span className="font-mono text-[13px] text-ink-dimmer">{formatSize(picked.size)}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setPicked(null)}
+              disabled={busy}
+              className="min-h-11 rounded-full border border-line px-5 text-text disabled:opacity-60"
+            >
+              {t.drop.other}
+            </button>
+            <button
+              type="button"
+              onClick={() => void send(picked)}
+              disabled={disabled}
+              className="min-h-12 rounded-full bg-accent px-7 font-bold text-on-accent disabled:opacity-60"
+            >
+              {busy ? t.drop.uploading : t.drop.start}
+            </button>
+          </div>
+        </div>
+      )}
       {message && (
         <p role="alert" className="text-accent">
           {message}

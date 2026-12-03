@@ -96,7 +96,9 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
     const msg =
       state === "deleted"
         ? t.deleted
-        : job.status === "failed"
+        : job.status === "canceled"
+          ? t.canceled
+          : job.status === "failed"
           ? (job.error ?? dict(lang).jobs.failedDefault)
           : t.notDone;
     return (

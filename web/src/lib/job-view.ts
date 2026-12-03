@@ -3,7 +3,17 @@ import type { Lang } from "@/lib/i18n";
 
 // 작업·결과 화면의 판단 로직. 화면 컴포넌트는 이 함수들의 결과를 그리기만 한다.
 
-export type JobStatus = "queued" | "processing" | "done" | "failed";
+export type JobStatus = "queued" | "processing" | "done" | "failed" | "canceled";
+
+/** 대기·처리 중인 작업만 사용자가 취소할 수 있다(cancel_job RPC와 같은 규칙). */
+export function canCancel(status: JobStatus): boolean {
+  return status === "queued" || status === "processing";
+}
+
+/** 고른 파일 크기: MB 소수 한 자리. */
+export function formatSize(bytes: number): string {
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
 
 export type Report = {
   duration_s: number;
@@ -34,7 +44,7 @@ export function estimateProgress(
   expectedS: number = DEFAULT_PROCESS_S,
 ): Progress {
   if (status === "done") return { fraction: 1, step: 4, remainingMin: 0 };
-  if (status === "failed") return { fraction: 0, step: 0, remainingMin: 0 };
+  if (status === "failed" || status === "canceled") return { fraction: 0, step: 0, remainingMin: 0 };
   if (status === "queued" || !startedAtIso) return { fraction: 0, step: 0, remainingMin: Math.ceil(expectedS / 60) };
   const elapsed = (now.getTime() - new Date(startedAtIso).getTime()) / 1000;
   const fraction = Math.min(Math.max(elapsed / expectedS, 0), 0.95);

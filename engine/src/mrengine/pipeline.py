@@ -1,6 +1,7 @@
 """전체 흐름: 분리 -> 앙상블 -> 구간 검출 -> 합창 복구 -> 음량 복구 -> 잔여 스캔 -> 저장."""
 from __future__ import annotations
 
+from typing import Callable
 import json
 import time
 from dataclasses import asdict, dataclass
@@ -71,12 +72,17 @@ def _section_amounts(sections, amount: np.ndarray) -> list[float]:
     return out
 
 
+class JobCanceled(Exception):
+    """사용자가 작업을 취소했다. 단계 사이에서만 멈춘다(분리 도중에는 끝까지 간다)."""
+
+
 def run_pipeline(
     input_path: Path,
     out_dir: Path,
     separators: list[Separator],
     config: PipelineConfig | None = None,
     stems: list[Stems] | None = None,
+    should_stop: Callable[[], bool] | None = None,
 ) -> dict:
     config = config or PipelineConfig()
     timings: dict[str, float] = {}
@@ -87,6 +93,8 @@ def run_pipeline(
         now = time.perf_counter()
         timings[name] = now - t0
         t0 = now
+        if should_stop is not None and should_stop():
+            raise JobCanceled()
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

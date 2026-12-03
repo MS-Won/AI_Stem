@@ -91,8 +91,8 @@ def build_engine(tmp_root: Path) -> EngineFn:
     cfg = PipelineConfig(strength=1.0, ensemble_method="avg")
     log.info("모델 로드 완료: %s", ", ".join(DEFAULT_MODELS))
 
-    def run(inp: Path, out: Path) -> dict:
-        return run_pipeline(inp, out, separators, cfg)
+    def run(inp: Path, out: Path, should_stop) -> dict:
+        return run_pipeline(inp, out, separators, cfg, should_stop=should_stop)
 
     return run
 

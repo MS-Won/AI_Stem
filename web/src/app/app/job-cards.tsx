@@ -2,6 +2,7 @@ import Link from "next/link";
 import { estimateProgress, type JobStatus } from "@/lib/job-view";
 import { dict, fill, type Dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
+import { CancelButton } from "./cancel-button";
 
 export type JobCard = {
   id: string;
@@ -62,11 +63,14 @@ function ActiveCard({ job, now, workerAsleep, t }: { job: JobCard; now: Date; wo
           );
         })}
       </ol>
-      <p className="m-0 text-sm leading-relaxed text-ink-dimmer">
-        {job.status === "queued" && workerAsleep
-          ? t.asleep
-          : t.canClose}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="m-0 text-sm leading-relaxed text-ink-dimmer">
+          {job.status === "queued" && workerAsleep
+            ? t.asleep
+            : t.canClose}
+        </p>
+        <CancelButton jobId={job.id} t={t} />
+      </div>
     </div>
   );
 }
@@ -104,6 +108,13 @@ export function JobCards({
                 </svg>
               </span>
             </Link>
+          );
+        if (job.status === "canceled")
+          return (
+            <div key={job.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line px-5 py-5 opacity-70 sm:px-7">
+              <span className="text-[17px] font-semibold break-all text-text-sub">{job.original_name}</span>
+              <span className="text-sm text-ink-dimmer">{t.canceled}</span>
+            </div>
           );
         return (
           <div key={job.id} className="flex flex-col gap-1 rounded-[20px] border border-line px-5 py-5 sm:px-7">
