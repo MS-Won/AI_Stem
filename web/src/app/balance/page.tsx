@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "볼륨 밸런싱 — 준비 중",
+  description: "여러 오디오 파일의 음량을 하나로 맞추는 볼륨 밸런싱. 지금은 준비 중.",
+  alternates: { canonical: "/balance" },
+};
 
 export default function BalancePage() {
   return (

@@ -4,6 +4,7 @@
 - **Beta 운영 중(2026-12-03, main 2fbf0cc)**: 로그인 없이 익명 사용, 크레딧 무제한(사용자당 동시 대기 3곡), 결과 화면 품질 피드백, 대표용 이용 현황 `/admin`(대표 계정만), Vercel Analytics(대시보드에서 켜야 함), 새 랜딩 문구. 계획서 `docs/superpowers/plans/2026-12-03-beta-mode.md`. 법무팀(`legal`) 신설.
 - **모델 교체 완료(2026-12-03 아침)**: 대표 청취 판정으로 Kim Mel-Band RoFormer + UVR-MDX-NET-Inst_HQ_4(둘 다 MIT)로 교체, 워커 재시작, 화면 출처 표기 갱신. 약 5배 빠름. 55초경 잡음은 세 후보 공통 → 연구 과제(`docs/company/research/2026-12-03-phase1-listening-feedback.md`).
 - **Beta 문서 3종 게시(2026-12-03)**: `/terms` `/privacy` `/copyright` + 모든 화면 하단 링크. 원문 `web/content/legal/`. 연락처 원문섭·xellos0304@gmail.com, Supabase 리전 도쿄(ap-northeast-1), 만 14세 미만 금지는 약관·처리방침에만, 전화·주소는 사업자등록 후.
+- **검색 노출 기본 정비·마케팅팀 신설(2026-12-03)**: robots·sitemap·공유 미리보기·구조화 데이터·페이지별 제목/설명(키워드: 보컬제거 메인, 합창 MR 서브, `web/src/lib/site.ts`). 대표 할 일: 도메인(.com) 구입, 구글·네이버 등록, Vercel Analytics 켜기. 이름은 대표 고민 중.
 - **대표 결정 대기 없음.** Gaudio는 쓰지 않고 우리 모델을 발전시킨다(Gaudio는 비교 기준·연구 양분). 문서 연락처는 xellos0304@gmail.com, 만 14세 미만 금지는 약관·처리방침에만(화면에 크게 넣지 않음). 서울 리전 이전은 결제 전(todo).
 - 이전 보고서: `docs/company/reports/2026-12-03-phase1-complete.md`
 - 로드맵: `docs/company/roadmap.md` (12-10 무료 Beta → 결제 → 볼륨 밸런싱 → 악기 분리, 품질 연구 상시). 사업자등록 없음 → Beta 기간에 진행 권고.

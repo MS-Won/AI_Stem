@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "보컬제거 · MR 만들기 (무료 Beta)",
+  description:
+    "노래 파일을 올리면 AI가 보컬을 지우고 MR을 만듭니다. 보컬과 함께 비어 버린 반주는 원곡에서 복구해 합창곡도 꽉 찬 MR로. 로그인 없이 무료 Beta.",
+  alternates: { canonical: "/voice-cut" },
+};
 
 export default function VoiceCutPage() {
   return (
@@ -9,11 +17,11 @@ export default function VoiceCutPage() {
         </Link>
 
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold">보컬 제거</h1>
+          <h1 className="text-2xl font-semibold">보컬제거 · MR 만들기</h1>
           <p className="text-sm text-ink-dim leading-relaxed">
-            곡 하나를 올리면 반주만 남은 MR을 만들어 드립니다.
+            노래 파일 하나를 올리면 AI가 보컬을 지우고 반주만 남은 MR을 만들어 드립니다.
             <br />
-            합창 구간에서도 반주가 비어 들리지 않도록 자동으로 복구합니다.
+            보컬을 지울 때 함께 비어 버린 반주는 원곡에서 다시 복구합니다. 그래서 합창곡도 꽉 찬 MR이 됩니다.
           </p>
         </div>
 
@@ -27,7 +35,7 @@ export default function VoiceCutPage() {
           </Link>
         </div>
 
-        <p className="font-mono text-xs text-ink-dimmer">무료로 2곡까지 사용할 수 있습니다.</p>
+        <p className="font-mono text-xs text-ink-dimmer">지금은 Beta — 로그인 없이 무료로 쓸 수 있습니다. 결과 파일은 24시간 뒤 지워집니다.</p>
 
         <div className="flex items-start gap-2 rounded-lg border border-line px-4 py-3">
           <span aria-hidden className="text-accent">⚠</span>

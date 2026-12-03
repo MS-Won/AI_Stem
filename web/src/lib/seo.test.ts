@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
+import { PUBLIC_PATHS, SITE_KEYWORDS, siteUrl } from "@/lib/site";
+
+describe("검색 노출 기본", () => {
+  it("사이트 주소는 환경변수가 없으면 지금 배포 주소", () => {
+    expect(siteUrl({})).toBe("https://ai-stem.vercel.app");
+    expect(siteUrl({ NEXT_PUBLIC_SITE_URL: "https://example.com/" })).toBe("https://example.com");
+  });
+
+  it("메인 키워드는 보컬제거, 서브로 합창 MR", () => {
+    expect(SITE_KEYWORDS[0]).toBe("보컬제거");
+    expect(SITE_KEYWORDS).toContain("합창 MR");
+  });
+
+  it("sitemap은 공개 페이지만 절대 주소로 담는다", () => {
+    const urls = sitemap().map((e) => e.url);
+    expect(urls).toEqual(PUBLIC_PATHS.map((p) => `https://ai-stem.vercel.app${p}`));
+    expect(urls.some((u) => u.includes("/app") || u.includes("/admin"))).toBe(false);
+  });
+
+  it("robots는 개인 작업·관리 화면을 막고 sitemap을 알린다", () => {
+    const r = robots();
+    const rule = Array.isArray(r.rules) ? r.rules[0] : r.rules;
+    expect(rule.allow).toBe("/");
+    expect(rule.disallow).toEqual(expect.arrayContaining(["/app/", "/admin", "/auth/"]));
+    expect(r.sitemap).toBe("https://ai-stem.vercel.app/sitemap.xml");
+  });
+});

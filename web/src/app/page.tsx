@@ -1,10 +1,25 @@
 import { FeatureBox } from "@/components/FeatureBox";
 import { ModelCredits } from "@/components/ModelCredits";
 import { BetaBadge } from "@/components/SiteHeader";
+import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
+
+// 검색엔진용 구조화 데이터(무료 웹 앱)
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: siteUrl(),
+  description: SITE_DESCRIPTION,
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Web",
+  inLanguage: "ko",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+};
 
 export default function Home() {
   return (
     <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <main className="flex-1 flex flex-col items-center px-6 py-16 gap-16">
       <div className="flex flex-col items-center gap-6 text-center max-w-2xl">
         <div className="flex items-center gap-2 font-mono text-sm text-ink-dim">
@@ -18,6 +33,7 @@ export default function Home() {
           <BetaBadge />
         </div>
         <p className="m-0 font-mono text-xs tracking-[0.14em] text-accent">AI VOICE REMOVAL · RECOVERY · STEM</p>
+        <p className="m-0 -mt-3 text-sm text-ink-dim">보컬제거 · 반주 복구 · 음원 분리(Stem)</p>
         <h1 className="text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
           AI Voice Removal,
           <br />

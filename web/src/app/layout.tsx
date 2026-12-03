@@ -1,14 +1,28 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, TASA_Orbiter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const orbiter = TASA_Orbiter({ variable: "--font-orbiter", subsets: ["latin"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "MS Audio Beta — AI Voice Removal",
-  description: "AI Voice Removal, 더 강력하게. 보컬은 지우고 비어 버린 반주는 원곡에서 되살립니다. 지금은 Beta — 로그인 없이 무료.",
+  metadataBase: new URL(siteUrl()),
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "악기 분리 (Stem) — 준비 중",
+  description: "보컬·드럼·베이스·그 밖의 악기로 나누는 AI 음원 분리(Stem). 분리하며 손상된 소리는 MS Audio 복구 엔진으로 다듬습니다. 지금은 준비 중.",
+  alternates: { canonical: "/stem" },
+};
 
 export default function StemPage() {
   return (
