@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -62,7 +63,12 @@ async function Overview() {
 
   return (
     <>
-      <h1 className="m-0 text-3xl font-extrabold tracking-tight">이용 현황</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="m-0 text-3xl font-extrabold tracking-tight">이용 현황</h1>
+        <Link href="/admin/quality" className="text-sm text-text-sub">
+          품질 분석
+        </Link>
+      </div>
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         <Stat label="오늘 작업" value={today.length} />
         <Stat label="전체 작업(최근 500)" value={rows.length} />

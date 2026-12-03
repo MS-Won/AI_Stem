@@ -255,6 +255,18 @@ try {
   const puC = await C.client.rpc("purge_old_jobs");
   check("20 사용자 purge_old_jobs 거절", !!puC.error);
 
+  // 21. 품질 분석 기록(사용자와 끊긴 표): 사용자·익명은 읽기·쓰기 불가, 관리 RPC는 관리자만
+  const qa1 = await C.client.from("job_analysis").select("id");
+  check("21 사용자 job_analysis 읽기 0행 또는 거절", !!qa1.error || (qa1.data ?? []).length === 0, JSON.stringify(qa1.data));
+  const qa2 = await anon.from("job_analysis").select("id");
+  check("21 anon job_analysis 읽기 0행 또는 거절", !!qa2.error || (qa2.data ?? []).length === 0);
+  const qa3 = await C.client.rpc("save_analysis", { p_schema_version: 1, p_file_info: {}, p_quality: {} });
+  const qa4 = await anon.rpc("save_analysis", { p_schema_version: 1, p_file_info: {}, p_quality: {} });
+  check("21 사용자·anon save_analysis 거절", !!qa3.error && !!qa4.error, [qa3, qa4].map((r) => r.error?.message).join(" | "));
+  const qa5 = await C.client.rpc("admin_quality", { p_days: 7 });
+  const qa6 = await anon.rpc("admin_quality", { p_days: 7 });
+  check("21 사용자·anon admin_quality 거절", !!qa5.error && !!qa6.error);
+
   // 14. 없는 작업은 조용히 무시, worker_status는 읽기만
   const ghost = randomUUID();
   const g1 = await admin.rpc("complete_job", { p_job_id: ghost, p_output_paths: {}, p_report: {} });
