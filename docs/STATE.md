@@ -7,7 +7,6 @@
 - **검색 노출 기본 정비·마케팅팀 신설(2026-12-03)**: robots·sitemap·공유 미리보기·구조화 데이터·페이지별 제목/설명(키워드: 보컬제거 메인, 합창 MR 서브, `web/src/lib/site.ts`). 대표 할 일: 도메인(.com) 구입, 구글·네이버 등록, Vercel Analytics 켜기. 이름은 대표 고민 중.
 - **이름 확정: Ladida Lab(2026-12-03)**. 사이트·문서 3종 교체 완료.
 - **도메인 연결 완료(2026-12-03 저녁): https://ladidalab.com** (www → 308, 기존 ai-stem.vercel.app도 동작). 검색엔진 대표 주소·sitemap·문서 주소 교체. 구글 Search Console 등록·sitemap 제출 완료(페이지 7개 발견). 네이버 소유확인·sitemap 제출 완료. 노출까지 며칠~2주.
-- 55초 잡음 연구 완료(원곡 성분 가능성, 후처리 무관) → 후속은 대표가 미룸. 보고서 `docs/company/research/2026-12-03-55s-noise.md`.
 - **대표 결정 대기 없음.** Gaudio는 쓰지 않고 우리 모델을 발전시킨다(Gaudio는 비교 기준·연구 양분). 문서 연락처는 xellos0304@gmail.com, 만 14세 미만 금지는 약관·처리방침에만(화면에 크게 넣지 않음). 서울 리전 이전은 결제 전(todo).
 - 이전 보고서: `docs/company/reports/2026-12-03-phase1-complete.md`
 - 로드맵: `docs/company/roadmap.md` (12-10 무료 Beta → 결제 → 볼륨 밸런싱 → 악기 분리, 품질 연구 상시). 사업자등록 없음 → Beta 기간에 진행 권고.
