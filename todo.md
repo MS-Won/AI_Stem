@@ -30,7 +30,7 @@
 - [x] 도메인 `ladidalab.com` 연결 완료(2026-12-03): Cloudflare DNS(CNAME, DNS 전용) → Vercel, www는 308로 본 주소에. 코드 기본 주소·문서 3종 교체, Supabase Site URL·Redirect URL 추가
 - [ ] 55초 잡음 후속(대표가 미룸): 확인용 클립 청취 → 같은 소리면 앙상블 `min_mag` vs avg A/B. 곁가지: 음량 보정 뒤 A1 검사 없음(보고서 `docs/company/research/2026-12-03-55s-noise.md`)
 - [ ] 상표 조회 'Ladida Lab'(9·41·42류, 옛 앱 LaDiDa(Khush) 함께) — 사업자등록 때 변리사 상담
-- [ ] 구글 서치 콘솔·네이버 서치어드바이저 등록(대표 본인 확인 필요), sitemap 제출
+- [x] 구글 Search Console 등록(도메인 속성, Cloudflare TXT로 확인)·sitemap 제출 완료(12-03). 네이버: HTML 태그 배포 완료(`NAVER_SITE_VERIFICATION`), 대표가 소유확인·sitemap 제출
 - [ ] 상단 언어 선택, 접속 국가 언어로 페이지 운영(다국어) — 대표 요청 2026-12-03
 - [ ] Supabase 리전을 도쿄(ap-northeast-1)에서 서울(ap-northeast-2)로 이전 — 결제(Phase 2) 전, 대표 2026-12-03. 리전은 제자리 변경 불가 → 새 프로젝트로 옮김(DB 구조·구글 로그인·키·예약 삭제 다시 설정). 옮기면 `web/content/legal/privacy.md` 8항 국가도 바꿀 것. 대표는 대전
 
