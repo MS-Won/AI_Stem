@@ -1,12 +1,12 @@
-# MS Audio(Beta) 이용약관
+# Ladida Lab(Beta) 이용약관
 
 시행일: 2026년 12월 3일
 
 ## 제1조 (목적)
-이 약관은 MS Audio(Beta)(이하 "서비스")를 이용하는 조건과 절차, 운영자와 이용자의 권리·의무를 정합니다.
+이 약관은 Ladida Lab(Beta)(이하 "서비스")를 이용하는 조건과 절차, 운영자와 이용자의 권리·의무를 정합니다.
 
 ## 제2조 (운영자)
-1. 서비스명: MS Audio(Beta)
+1. 서비스명: Ladida Lab(Beta)
 2. 주소: https://ai-stem.vercel.app
 3. 운영자: 개인 운영(사업자등록 준비 중)
 4. 연락처: xellos0304@gmail.com

@@ -4,7 +4,7 @@ import { LoginButton } from "./login-button";
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 text-center">
-      <p className="font-mono text-sm text-text-sub">MS Audio</p>
+      <p className="font-mono text-sm text-text-sub">Ladida Lab</p>
       <h1 className="text-3xl font-semibold">로그인</h1>
       <p className="text-text-sub">가입하면 2곡을 무료로 만들 수 있습니다.</p>
       <Suspense fallback={null}>

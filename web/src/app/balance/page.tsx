@@ -12,7 +12,7 @@ export default function BalancePage() {
     <main className="flex-1 flex flex-col items-center px-6 py-16 gap-10">
       <div className="w-full max-w-xl flex flex-col gap-6">
         <Link href="/" className="font-mono text-xs text-ink-dim hover:text-accent">
-          ← MS Audio
+          ← Ladida Lab
         </Link>
         <h1 className="text-2xl font-semibold">볼륨 밸런싱</h1>
         <p className="text-sm text-ink-dim leading-relaxed">

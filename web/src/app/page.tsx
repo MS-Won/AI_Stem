@@ -29,7 +29,7 @@ export default function Home() {
             <rect x="11" y="0" width="3" height="16" fill="var(--accent)" />
             <rect x="16.5" y="4" width="3" height="8" fill="var(--wave-plain)" />
           </svg>
-          MS Audio
+          Ladida Lab
           <BetaBadge />
         </div>
         <p className="m-0 font-mono text-xs tracking-[0.14em] text-accent">AI VOICE REMOVAL · RECOVERY · STEM</p>

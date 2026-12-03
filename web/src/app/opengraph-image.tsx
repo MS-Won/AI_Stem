@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // 링크 공유 미리보기(카카오톡·SNS). 기본 글꼴에 한글이 없어 영문만 쓴다.
-export const alt = "MS Audio — AI Voice Removal & Stem Recovery";
+export const alt = "Ladida Lab — AI Voice Removal & Stem Recovery";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,7 +17,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.1 }}>AI Voice Removal,</div>
         <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.1, color: "#ff4a5f" }}>with Recovery.</div>
-        <div style={{ fontSize: 34, marginTop: 36, color: "#a8aeb8" }}>High-quality stems · Full choir MR · MS Audio Beta</div>
+        <div style={{ fontSize: 34, marginTop: 36, color: "#a8aeb8" }}>High-quality stems · Full choir MR · Ladida Lab Beta</div>
       </div>
     ),
     size,

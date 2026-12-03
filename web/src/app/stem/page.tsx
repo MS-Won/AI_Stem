@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "악기 분리 (Stem) — 준비 중",
-  description: "보컬·드럼·베이스·그 밖의 악기로 나누는 AI 음원 분리(Stem). 분리하며 손상된 소리는 MS Audio 복구 엔진으로 다듬습니다. 지금은 준비 중.",
+  description: "보컬·드럼·베이스·그 밖의 악기로 나누는 AI 음원 분리(Stem). 분리하며 손상된 소리는 Ladida Lab 복구 엔진으로 다듬습니다. 지금은 준비 중.",
   alternates: { canonical: "/stem" },
 };
 
@@ -12,7 +12,7 @@ export default function StemPage() {
     <main className="flex-1 flex flex-col items-center px-6 py-16 gap-10">
       <div className="w-full max-w-xl flex flex-col gap-6">
         <Link href="/" className="font-mono text-xs text-ink-dim hover:text-accent">
-          ← MS Audio
+          ← Ladida Lab
         </Link>
         <h1 className="text-2xl font-semibold">악기 분리 (Stem)</h1>
         <p className="text-sm text-ink-dim leading-relaxed">

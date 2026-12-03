@@ -26,7 +26,7 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
     <header className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-b border-line px-4 py-5 sm:px-8">
       <Link href="/" className="flex items-center gap-2.5 text-text no-underline">
         <LogoMark />
-        <span className="text-lg font-extrabold tracking-tight">MS Audio</span>
+        <span className="text-lg font-extrabold tracking-tight">Ladida Lab</span>
         <BetaBadge />
       </Link>
       <div className="flex items-center gap-4 text-sm">{children}</div>

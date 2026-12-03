@@ -3,7 +3,7 @@ export function siteUrl(env: Record<string, string | undefined> = process.env): 
   return (env.NEXT_PUBLIC_SITE_URL || "https://ai-stem.vercel.app").replace(/\/+$/, "");
 }
 
-export const SITE_NAME = "MS Audio";
+export const SITE_NAME = "Ladida Lab";
 
 /** 메인: 보컬제거·음원 분리(넓은 검색어). 서브: 합창·뮤지컬 MR(좁은 검색어). 대표 결정 2026-12-03 */
 export const SITE_KEYWORDS = [
@@ -19,9 +19,11 @@ export const SITE_KEYWORDS = [
   "합창 MR",
   "뮤지컬 MR",
   "찬양 MR",
+  "Ladida Lab",
+  "라디다랩",
 ];
 
-export const SITE_TITLE = "보컬제거 · AI 음원 분리 — 반주까지 복구하는 고퀄리티 Stem | MS Audio";
+export const SITE_TITLE = "보컬제거 · AI 음원 분리 — 반주까지 복구하는 고퀄리티 Stem | Ladida Lab";
 export const SITE_DESCRIPTION =
   "AI 보컬제거로 MR 만들기. 보컬과 함께 비어 버린 반주를 원곡에서 복구해 고퀄리티 Stem을 만듭니다. 그래서 합창곡도 꽉 찬 MR로. 지금은 Beta — 로그인 없이 무료.";
 

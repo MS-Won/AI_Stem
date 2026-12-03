@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { PUBLIC_PATHS, SITE_KEYWORDS, siteUrl } from "@/lib/site";
+import { PUBLIC_PATHS, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 
 describe("검색 노출 기본", () => {
   it("사이트 주소는 환경변수가 없으면 지금 배포 주소", () => {
     expect(siteUrl({})).toBe("https://ai-stem.vercel.app");
     expect(siteUrl({ NEXT_PUBLIC_SITE_URL: "https://example.com/" })).toBe("https://example.com");
+  });
+
+  it("서비스 이름은 Ladida Lab(대표 확정 2026-12-03)", () => {
+    expect(SITE_NAME).toBe("Ladida Lab");
+    expect(SITE_TITLE.endsWith("| Ladida Lab")).toBe(true);
+    expect(SITE_KEYWORDS).toContain("Ladida Lab");
   });
 
   it("메인 키워드는 보컬제거, 서브로 합창 MR", () => {

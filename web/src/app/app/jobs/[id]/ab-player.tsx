@@ -158,7 +158,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
             onClick={() => setMode("restored")}
             className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${isRestored ? "bg-accent text-on-accent" : "text-text"}`}
           >
-            MS Audio 복구
+            Ladida Lab 복구
           </button>
         </div>
       </div>

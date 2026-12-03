@@ -8,7 +8,7 @@ describe("Beta 문서", () => {
 
   it.each(LEGAL_DOCS.map((d) => d.slug))("%s 문서에 채우지 않은 자리표시자가 없다", async (slug) => {
     const md = await readLegalDoc(slug);
-    expect(md).toMatch(/^# MS Audio\(Beta\)/);
+    expect(md).toMatch(/^# Ladida Lab\(Beta\)/);
     expect(md).not.toContain("{{");
     expect(md).toContain("xellos0304@gmail.com");
   });

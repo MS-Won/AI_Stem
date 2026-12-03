@@ -13,7 +13,7 @@ export default function VoiceCutPage() {
     <main className="flex-1 flex flex-col items-center px-6 py-16 gap-10">
       <div className="w-full max-w-xl flex flex-col gap-8">
         <Link href="/" className="font-mono text-xs text-ink-dim hover:text-accent">
-          ← MS Audio
+          ← Ladida Lab
         </Link>
 
         <div className="flex flex-col gap-2">
