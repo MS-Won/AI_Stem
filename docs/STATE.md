@@ -1,6 +1,8 @@
 # 현재 상태
 
 ## 대표 확인
+- **2026-12-04 새벽 배포(main 714a630)**: ① 곡을 고른 뒤 [MR 만들기 시작]을 눌러야 처리 ② 내 작업에서 대기·처리 중 작업 취소(크레딧 환불, 처리 중이면 워커가 단계 사이에서 멈춤, DB 마이그레이션 `20261203150000_cancel_job.sql` 적용) ③ 결과 화면 믹서: 보컬/MR 볼륨·S/M(보컬 = 원곡 − 복구 MR, `vocals_mp3`), 보컬 MP3 받기. 예전 작업은 보컬 파일이 없어 A/B만. 로컬에서 실제 곡(The Docks 4)으로 업로드→시작→처리→믹서 재생·솔로·뮤트·볼륨 확인. 워커는 새 코드로 재시작함.
+- **법무 검토 대기 결정(급하지 않음)**: `docs/company/legal/2026-12-03-permanent-library-and-data.md` — 분석 2단계 공지 시점, 분석 기록과 사용자 ID 분리, 보관함 이름·용량, 해지 후 유예.
 - **Beta 운영 중(2026-12-03, main 2fbf0cc)**: 로그인 없이 익명 사용, 크레딧 무제한(사용자당 동시 대기 3곡), 결과 화면 품질 피드백, 대표용 이용 현황 `/admin`(대표 계정만), Vercel Analytics(대시보드에서 켜야 함), 새 랜딩 문구. 계획서 `docs/superpowers/plans/2026-12-03-beta-mode.md`. 법무팀(`legal`) 신설.
 - **모델 교체 완료(2026-12-03 아침)**: 대표 청취 판정으로 Kim Mel-Band RoFormer + UVR-MDX-NET-Inst_HQ_4(둘 다 MIT)로 교체, 워커 재시작, 화면 출처 표기 갱신. 약 5배 빠름. 55초경 잡음은 세 후보 공통 → 연구 과제(`docs/company/research/2026-12-03-phase1-listening-feedback.md`).
 - **Beta 문서 3종 게시(2026-12-03)**: `/terms` `/privacy` `/copyright` + 모든 화면 하단 링크. 원문 `web/content/legal/`. 연락처 원문섭·xellos0304@gmail.com, Supabase 리전 도쿄(ap-northeast-1), 만 14세 미만 금지는 약관·처리방침에만, 전화·주소는 사업자등록 후.
