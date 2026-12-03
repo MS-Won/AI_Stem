@@ -130,3 +130,13 @@ def test_unknown_extension_fails_without_running_engine(tmp_path):
     process_one(store, fake_engine(seen), tmp_path)
     assert seen == []
     assert store.failed["j-1"].startswith("오디오 파일을 읽을 수 없습니다")
+
+
+def test_process_one_logs_do_not_contain_original_name(tmp_path, caplog):
+    # 처리방침: 원래 파일 이름은 24시간 뒤 지운다 → 오래 남는 로그에는 쓰지 않는다
+    caplog.set_level("DEBUG")
+    store = FakeStore([make_job(name="#13 낡은 침대를 타고.mp3"), make_job("j-2", name="비밀곡.mp3")])
+    process_one(store, fake_engine(), tmp_path)
+    process_one(store, failing_engine(RuntimeError("boom")), tmp_path)
+    assert "낡은 침대" not in caplog.text and "비밀곡" not in caplog.text
+    assert "j-1" in caplog.text

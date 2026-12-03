@@ -77,7 +77,7 @@ def process_one(
             raise AudioDecodeError(f"허용하지 않는 확장자: {ext}")
         inp = work / f"input{ext}"
         store.download_input(job.input_path, inp)
-        log.info("처리 시작 %s (%s)", job.id, job.original_name)
+        log.info("처리 시작 %s", job.id)  # 원래 파일 이름은 로그에 남기지 않는다(처리방침 24시간 약속)
         report = engine(inp, work / "out")
         paths = _upload_outputs(store, work / "out", f"{job.user_id}/{job.id}", report)
     except Exception as e:  # 어떤 실패든 작업을 failed로 돌리고 워커는 계속 돈다
