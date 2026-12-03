@@ -156,6 +156,7 @@ const ko = {
     solo: "솔로 (이 트랙만 듣기)",
     mute: "음소거",
     volume: "{name} 볼륨",
+    master: "전체 볼륨",
   },
   feedback: {
     thanks: "고맙습니다. 연구소가 확인합니다.",
@@ -337,6 +338,7 @@ const en: Dict = {
     solo: "Solo (hear only this track)",
     mute: "Mute",
     volume: "{name} volume",
+    master: "Master volume",
   },
   feedback: {
     thanks: "Thank you. Our lab will take a look.",

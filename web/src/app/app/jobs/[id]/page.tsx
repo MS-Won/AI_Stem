@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ModelCredits } from "@/components/ModelCredits";
@@ -78,6 +79,8 @@ function downloadName(original: string, key: string, t: Dict["result"]): string 
 async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "params"> & { lang: Lang }) {
   const t = dict(lang).result;
   const { id } = await params;
+  // 요청 때만 렌더링한다. 미리 렌더링(prefetch) 단계에서 Supabase 세션 확인과 현재 시각이 Date.now()를 불러 콘솔 오류가 났다.
+  await connection();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/app");
