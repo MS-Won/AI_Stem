@@ -5,17 +5,28 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { startJob } from "@/lib/start-job";
 import { pickDroppedFile } from "@/lib/job-view";
-
-const NO_CREDITS = "무료 사용 횟수를 다 썼습니다.";
+import { dict } from "@/lib/dict";
+import type { Lang } from "@/lib/i18n";
 
 /** 시안 v1 업로드 영역: 끌어다 놓거나 눌러서 고르면 바로 올린다. */
-export function DropZone({ userId, credits, unlimited }: { userId: string; credits: number; unlimited: boolean }) {
+export function DropZone({
+  userId,
+  credits,
+  unlimited,
+  lang,
+}: {
+  userId: string;
+  credits: number;
+  unlimited: boolean;
+  lang: Lang;
+}) {
+  const t = dict(lang);
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
   const noCredits = !unlimited && credits < 1;
-  const [message, setMessage] = useState<string | null>(noCredits ? NO_CREDITS : null);
+  const [message, setMessage] = useState<string | null>(noCredits ? t.errors.noCredits : null);
   const disabled = busy || noCredits;
 
   async function send(file: File | null) {
@@ -32,7 +43,7 @@ export function DropZone({ userId, credits, unlimited }: { userId: string; credi
       remove: (path) => bucket.remove([path]),
       createJob: async (jobId, inputPath, originalName) =>
         await supabase.rpc("create_job", { p_job_id: jobId, p_input_path: inputPath, p_original_name: originalName }),
-    });
+    }, lang);
     setBusy(false);
     if (input.current) input.current.value = "";
     if (result.ok) router.refresh();
@@ -62,9 +73,9 @@ export function DropZone({ userId, credits, unlimited }: { userId: string; credi
           <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
         </svg>
         <span className="text-xl font-bold sm:text-[22px]">
-          {busy ? "올리는 중…" : "곡을 끌어다 놓거나 눌러서 고르세요"}
+          {busy ? t.drop.uploading : t.drop.prompt}
         </span>
-        <span className="font-mono text-[13px] text-ink-dimmer">MP3 · WAV · FLAC · M4A — 최대 50MB</span>
+        <span className="font-mono text-[13px] text-ink-dimmer">{t.drop.formats}</span>
         <input
           ref={input}
           id="file"

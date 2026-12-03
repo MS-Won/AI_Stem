@@ -25,3 +25,10 @@ describe("buildInputPath", () => {
     expect(buildInputPath("u1", "j1", "mp3")).toBe("u1/j1/input.mp3");
   });
 });
+
+describe("checkAudioFile 영어", () => {
+  it("영어 화면에서는 영어 안내", () => {
+    expect(checkAudioFile("a.ogg", 10, "en")).toEqual({ ok: false, reason: "Only mp3, wav, flac and m4a files can be uploaded." });
+    expect(checkAudioFile("a.mp3", 0, "en")).toEqual({ ok: false, reason: "The file is empty." });
+  });
+});

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { safeNextPath } from "@/lib/safe-next";
 
-export function LoginButton({ next }: { next: string | null }) {
+export function LoginButton({ next, label, busyLabel }: { next: string | null; label: string; busyLabel: string }) {
   const [busy, setBusy] = useState(false);
   async function signIn() {
     setBusy(true);
@@ -18,7 +18,7 @@ export function LoginButton({ next }: { next: string | null }) {
       disabled={busy}
       className="rounded-full bg-accent px-6 py-3 font-semibold text-on-accent disabled:opacity-60"
     >
-      {busy ? "이동 중…" : "Google로 계속하기"}
+      {busy ? busyLabel : label}
     </button>
   );
 }

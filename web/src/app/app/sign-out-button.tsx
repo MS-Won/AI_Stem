@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export function SignOutButton() {
+export function SignOutButton({ label }: { label: string }) {
   const router = useRouter();
   return (
     <button
@@ -14,7 +14,7 @@ export function SignOutButton() {
       }}
       className="text-sm text-text-sub underline"
     >
-      로그아웃
+      {label}
     </button>
   );
 }

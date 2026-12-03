@@ -20,10 +20,20 @@ describe("검색 노출 기본", () => {
     expect(SITE_KEYWORDS).toContain("합창 MR");
   });
 
-  it("sitemap은 공개 페이지만 절대 주소로 담는다", () => {
-    const urls = sitemap().map((e) => e.url);
-    expect(urls).toEqual(PUBLIC_PATHS.map((p) => `https://ladidalab.com${p}`));
+  it("sitemap은 공개 페이지를 한국어·영어 두 주소로 담는다", () => {
+    const entries = sitemap();
+    const urls = entries.map((e) => e.url);
+    expect(urls).toContain("https://ladidalab.com/");
+    expect(urls).toContain("https://ladidalab.com/en");
+    expect(urls).toContain("https://ladidalab.com/voice-cut");
+    expect(urls).toContain("https://ladidalab.com/en/voice-cut");
+    expect(urls).toHaveLength(PUBLIC_PATHS.length * 2);
     expect(urls.some((u) => u.includes("/app") || u.includes("/admin"))).toBe(false);
+    const vc = entries.find((e) => e.url === "https://ladidalab.com/voice-cut");
+    expect(vc?.alternates?.languages).toEqual({
+      ko: "https://ladidalab.com/voice-cut",
+      en: "https://ladidalab.com/en/voice-cut",
+    });
   });
 
   it("robots는 개인 작업·관리 화면을 막고 sitemap을 알린다", () => {

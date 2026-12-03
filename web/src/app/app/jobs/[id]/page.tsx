@@ -15,24 +15,37 @@ import {
   type Report,
 } from "@/lib/job-view";
 import { ABPlayer } from "./ab-player";
+import { dict, fill, type Dict } from "@/lib/dict";
+import type { Lang } from "@/lib/i18n";
+import { requestLang } from "@/lib/lang-server";
 
 export default function ResultPage({ params }: PageProps<"/app/jobs/[id]">) {
   return (
+    <Suspense fallback={<p className="p-8 text-text-sub">…</p>}>
+      <ResultShell params={params} />
+    </Suspense>
+  );
+}
+
+async function ResultShell({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
+  const lang = await requestLang();
+  const t = dict(lang);
+  return (
     <>
-      <SiteHeader>
+      <SiteHeader lang={lang}>
         <Link
           href="/app"
           className="inline-flex min-h-11 items-center rounded-full border border-line px-[18px] text-text no-underline"
         >
-          새 곡 만들기
+          {t.result.newSong}
         </Link>
       </SiteHeader>
-      <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-8 px-4 pt-12 pb-20 sm:px-8">
-        <Suspense fallback={<p className="text-text-sub">불러오는 중…</p>}>
-          <Result params={params} />
+      <main lang={lang} className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-8 px-4 pt-12 pb-20 sm:px-8">
+        <Suspense fallback={<p className="text-text-sub">{t.app.loading}</p>}>
+          <Result params={params} lang={lang} />
         </Suspense>
       </main>
-      <ModelCredits />
+      <ModelCredits lang={lang} />
     </>
   );
 }
@@ -55,13 +68,14 @@ const EXT: Record<string, string> = {
   mr_baseline_mp3: "mp3",
 };
 
-function downloadName(original: string, key: string): string {
+function downloadName(original: string, key: string, t: Dict["result"]): string {
   const stem = original.replace(/\.[^.]+$/, "");
-  const kind = key === "mr_baseline_mp3" ? "일반 분리 MR" : "MR";
+  const kind = key === "mr_baseline_mp3" ? t.fileBaseline : t.fileMr;
   return `${stem} (${kind}).${EXT[key]}`;
 }
 
-async function Result({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
+async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "params"> & { lang: Lang }) {
+  const t = dict(lang).result;
   const { id } = await params;
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -81,16 +95,16 @@ async function Result({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
   if (state !== "ready" || !job.output_paths || !job.report) {
     const msg =
       state === "deleted"
-        ? "24시간이 지나 파일이 삭제되었습니다. 곡을 다시 올려 주세요."
+        ? t.deleted
         : job.status === "failed"
-          ? (job.error ?? "처리하지 못했습니다.")
-          : "아직 처리 중입니다. 끝나면 이 화면에서 들을 수 있습니다.";
+          ? (job.error ?? dict(lang).jobs.failedDefault)
+          : t.notDone;
     return (
       <div className="flex flex-col gap-4">
         <h1 className="m-0 text-3xl font-extrabold tracking-tight break-words sm:text-[40px]">{title}</h1>
         <p className="text-text-sub">{msg}</p>
         <Link href="/app" className="text-accent">
-          작업 목록으로
+          {t.backToList}
         </Link>
       </div>
     );
@@ -105,9 +119,9 @@ async function Result({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
 
   const [restoredUrl, baselineUrl] = await Promise.all([sign(paths.mr_restored_mp3), sign(paths.mr_baseline_mp3)]);
   const downloads = await Promise.all(
-    resultDownloads(paths).map(async (d) => ({
+    resultDownloads(paths, lang).map(async (d) => ({
       ...d,
-      url: await sign(paths[d.key], downloadName(job.original_name, d.key)),
+      url: await sign(paths[d.key], downloadName(job.original_name, d.key, t)),
     })),
   );
   const hoursLeft = Math.max(1, Math.ceil((new Date(job.expires_at).getTime() - now.getTime()) / 3_600_000));
@@ -117,7 +131,7 @@ async function Result({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <span className="font-mono text-xs tracking-[0.14em] text-accent">완료 · {hoursLeft}시간 뒤 자동 삭제</span>
+        <span className="font-mono text-xs tracking-[0.14em] text-accent">{fill(t.doneBadge, { h: hoursLeft })}</span>
         <h1 className="m-0 text-3xl font-extrabold tracking-tight break-words sm:text-[40px]">{title}</h1>
       </div>
 
@@ -129,23 +143,24 @@ async function Result({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
           zones={zones}
           marks={marks}
           durationS={report.duration_s}
+          lang={lang}
         />
       ) : (
-        <p className="text-text-sub">재생 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>
+        <p className="text-text-sub">{t.playerFailed}</p>
       )}
 
       <p className="text-sm leading-relaxed text-text-sub">
-        일반 분리는 합창 구간에서 반주가 비어 들립니다. 복구본은 그 구간의 반주를 원곡 믹스에서 다시 채웠습니다.
+        {t.explain}
       </p>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label="합창 구간" value={`${zones.length}곳`} />
-        <Stat label="보컬 의심 구간" value={`${marks.length}곳`} />
-        <Stat label="처리 시간" value={`${processingMinutes(report)}분`} />
+        <Stat label={t.choirZones} value={fill(t.places, { n: zones.length })} />
+        <Stat label={t.residual} value={fill(t.places, { n: marks.length })} />
+        <Stat label={t.procTime} value={fill(t.minutes, { n: processingMinutes(report) })} />
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="m-0 text-[22px] font-bold">받기</h2>
+        <h2 className="m-0 text-[22px] font-bold">{t.download}</h2>
         <div className="flex flex-wrap gap-3">
           {downloads.map((d) =>
             d.url ? (
@@ -161,7 +176,7 @@ async function Result({ params }: Pick<PageProps<"/app/jobs/[id]">, "params">) {
           )}
         </div>
         {report.lossless_omitted && (
-          <p className="text-sm text-text-sub">곡이 길어 무손실 파일은 제공하지 않습니다. MP3 320k를 받아 주세요.</p>
+          <p className="text-sm text-text-sub">{t.losslessOmitted}</p>
         )}
       </section>
     </>

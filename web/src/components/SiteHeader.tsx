@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LangSwitch } from "@/components/LangSwitch";
+import { localePath, type Lang } from "@/lib/i18n";
 
 export function LogoMark({ size = 24 }: { size?: number }) {
   return (
@@ -21,15 +23,18 @@ export function BetaBadge() {
 }
 
 /** 시안 v1 상단 줄: 로고(→ 랜딩)와 오른쪽 영역. */
-export function SiteHeader({ children }: { children?: ReactNode }) {
+export function SiteHeader({ lang, children }: { lang: Lang; children?: ReactNode }) {
   return (
     <header className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-b border-line px-4 py-5 sm:px-8">
-      <Link href="/" className="flex items-center gap-2.5 text-text no-underline">
+      <Link href={localePath("/", lang)} className="flex items-center gap-2.5 text-text no-underline">
         <LogoMark />
         <span className="text-lg font-extrabold tracking-tight">Ladida Lab</span>
         <BetaBadge />
       </Link>
-      <div className="flex items-center gap-4 text-sm">{children}</div>
+      <div className="flex flex-wrap items-center gap-4 text-sm">
+        {children}
+        <LangSwitch lang={lang} />
+      </div>
     </header>
   );
 }

@@ -1,0 +1,200 @@
+import Link from "next/link";
+import { FeatureBox } from "@/components/FeatureBox";
+import { TopBar } from "@/components/LangSwitch";
+import { ModelCredits } from "@/components/ModelCredits";
+import { BetaBadge } from "@/components/SiteHeader";
+import { dict } from "@/lib/dict";
+import { localePath, type Lang } from "@/lib/i18n";
+import { SITE_NAME, siteUrl } from "@/lib/site";
+
+export function HomeView({ lang }: { lang: Lang }) {
+  const t = dict(lang);
+  const h = t.home;
+  const p = (path: string) => localePath(path, lang);
+  // 검색엔진용 구조화 데이터(무료 웹 앱)
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: SITE_NAME,
+    url: `${siteUrl()}${p("/") === "/" ? "" : p("/")}`,
+    description: t.meta.description,
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "Web",
+    inLanguage: lang,
+    offers: { "@type": "Offer", price: "0", priceCurrency: lang === "en" ? "USD" : "KRW" },
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <TopBar lang={lang} />
+      <main lang={lang} className="flex-1 flex flex-col items-center px-6 pt-10 pb-16 gap-16">
+        <div className="flex flex-col items-center gap-6 text-center max-w-2xl">
+          <div className="flex items-center gap-2 font-mono text-sm text-ink-dim">
+            <svg width="20" height="16" viewBox="0 0 20 16" fill="none">
+              <rect x="0" y="6" width="3" height="4" fill="var(--wave-plain)" />
+              <rect x="5.5" y="2" width="3" height="12" fill="var(--wave-plain-2)" />
+              <rect x="11" y="0" width="3" height="16" fill="var(--accent)" />
+              <rect x="16.5" y="4" width="3" height="8" fill="var(--wave-plain)" />
+            </svg>
+            Ladida Lab
+            <BetaBadge />
+          </div>
+          <p className="m-0 font-mono text-xs tracking-[0.14em] text-accent">AI VOICE REMOVAL · RECOVERY · STEM</p>
+          <p className="m-0 -mt-3 text-sm text-ink-dim">{h.keywords}</p>
+          <h1 className="text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
+            {h.h1a}
+            <br />
+            {h.h1b}
+          </h1>
+          <p className="text-ink-dim text-base sm:text-lg leading-relaxed">
+            {h.lead1}
+            <br />
+            {h.lead2}
+          </p>
+          <a
+            href="/app"
+            className="inline-flex min-h-12 items-center rounded-full bg-accent px-7 font-bold text-on-accent no-underline"
+          >
+            {h.cta}
+          </a>
+        </div>
+
+        <div className="w-full max-w-5xl flex flex-col sm:flex-row gap-5">
+          <FeatureBox
+            href={p("/voice-cut")}
+            badge={h.available}
+            available
+            variant="cut"
+            title={h.cutTitle}
+            subtitle="AI Voice Removal · Recovery"
+            description={h.cutDesc}
+            button={h.cutButton}
+          />
+          <FeatureBox
+            href={p("/stem")}
+            badge={h.soon}
+            available={false}
+            variant="stem"
+            title={h.stemTitle}
+            subtitle="Stem Separation"
+            description={h.stemDesc}
+            button={h.soon}
+          />
+          <FeatureBox
+            href={p("/balance")}
+            badge={h.soon}
+            available={false}
+            variant="balance"
+            title={h.balanceTitle}
+            subtitle="Volume Balancing"
+            description={h.balanceDesc}
+            button={h.soon}
+          />
+        </div>
+      </main>
+      <ModelCredits lang={lang} />
+    </>
+  );
+}
+
+function BackLink({ lang }: { lang: Lang }) {
+  return (
+    <Link href={localePath("/", lang)} className="font-mono text-xs text-ink-dim hover:text-accent">
+      ← Ladida Lab
+    </Link>
+  );
+}
+
+function GoVoiceCut({ lang, label }: { lang: Lang; label: string }) {
+  return (
+    <Link
+      href={localePath("/voice-cut", lang)}
+      className="self-start font-mono text-xs rounded-full px-4 py-2 border border-line text-ink hover:text-accent hover:border-accent/60"
+    >
+      [ {label} ]
+    </Link>
+  );
+}
+
+export function VoiceCutView({ lang }: { lang: Lang }) {
+  const v = dict(lang).voiceCut;
+  return (
+    <>
+      <TopBar lang={lang} />
+      <main lang={lang} className="flex-1 flex flex-col items-center px-6 pt-10 pb-16 gap-10">
+        <div className="w-full max-w-xl flex flex-col gap-8">
+          <BackLink lang={lang} />
+          <div className="flex flex-col gap-2">
+            <h1 className="text-2xl font-semibold">{v.h1}</h1>
+            <p className="text-sm text-ink-dim leading-relaxed">
+              {v.p1}
+              <br />
+              {v.p2}
+            </p>
+          </div>
+          <div className="rounded-xl border border-dashed border-line bg-surface px-6 py-14 flex flex-col items-center gap-3 text-center">
+            <span className="text-ink-dim text-sm">{v.drop}</span>
+            <Link href="/app" className="font-mono text-xs rounded-full px-4 py-2 bg-accent text-accent-ink font-semibold">
+              [ {v.upload} ]
+            </Link>
+          </div>
+          <p className="font-mono text-xs text-ink-dimmer">{v.beta}</p>
+          <div className="flex items-start gap-2 rounded-lg border border-line px-4 py-3">
+            <span aria-hidden className="text-accent">⚠</span>
+            <p className="text-sm text-ink-dim">{v.live}</p>
+          </div>
+        </div>
+      </main>
+      <ModelCredits lang={lang} />
+    </>
+  );
+}
+
+export function StemView({ lang }: { lang: Lang }) {
+  const v = dict(lang).stem;
+  return (
+    <>
+      <TopBar lang={lang} />
+      <main lang={lang} className="flex-1 flex flex-col items-center px-6 pt-10 pb-16 gap-10">
+        <div className="w-full max-w-xl flex flex-col gap-6">
+          <BackLink lang={lang} />
+          <h1 className="text-2xl font-semibold">{v.h1}</h1>
+          <p className="text-sm text-ink-dim leading-relaxed">
+            {v.p1}
+            <br />
+            {v.p2}
+          </p>
+          <GoVoiceCut lang={lang} label={v.go} />
+        </div>
+      </main>
+      <ModelCredits lang={lang} />
+    </>
+  );
+}
+
+export function BalanceView({ lang }: { lang: Lang }) {
+  const t = dict(lang);
+  const v = t.balance;
+  return (
+    <>
+      <TopBar lang={lang} />
+      <main lang={lang} className="flex-1 flex flex-col items-center px-6 pt-10 pb-16 gap-10">
+        <div className="w-full max-w-xl flex flex-col gap-6">
+          <BackLink lang={lang} />
+          <h1 className="text-2xl font-semibold">{v.h1}</h1>
+          <p className="text-sm text-ink-dim leading-relaxed">
+            {v.p1}
+            <br />
+            {v.p2}
+          </p>
+          <ul className="text-sm text-ink-dim leading-relaxed list-disc pl-5 flex flex-col gap-1">
+            <li>{v.li1}</li>
+            <li>{v.li2}</li>
+          </ul>
+          <GoVoiceCut lang={lang} label={t.stem.go} />
+        </div>
+      </main>
+      <ModelCredits lang={lang} />
+    </>
+  );
+}

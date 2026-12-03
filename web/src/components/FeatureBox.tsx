@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-type Badge = "사용 가능" | "준비 중";
-
 function Icon({ variant }: { variant: "cut" | "stem" | "balance" }) {
   if (variant === "cut") {
     return (
@@ -38,6 +36,7 @@ function Icon({ variant }: { variant: "cut" | "stem" | "balance" }) {
 export function FeatureBox({
   href,
   badge,
+  available,
   variant,
   title,
   subtitle,
@@ -45,7 +44,8 @@ export function FeatureBox({
   button,
 }: {
   href: string;
-  badge: Badge;
+  badge: string;
+  available: boolean;
   variant: "cut" | "stem" | "balance";
   title: string;
   subtitle: string;
@@ -61,7 +61,7 @@ export function FeatureBox({
         <Icon variant={variant} />
         <span
           className={`font-mono text-[11px] tracking-wide rounded-full px-2 py-1 ${
-            badge === "사용 가능"
+            available
               ? "bg-accent text-accent-ink"
               : "border border-line text-ink-dim"
           }`}

@@ -1,3 +1,6 @@
+import { dict } from "@/lib/dict";
+import type { Lang } from "@/lib/i18n";
+
 // 작업·결과 화면의 판단 로직. 화면 컴포넌트는 이 함수들의 결과를 그리기만 한다.
 
 export type JobStatus = "queued" | "processing" | "done" | "failed";
@@ -43,15 +46,16 @@ export function estimateProgress(
 
 export type Download = { key: string; label: string; primary: boolean };
 
-const DOWNLOAD_ORDER: [string, string][] = [
-  ["mr_restored_wav", "복구 MR · WAV"],
-  ["mr_restored_flac", "복구 MR · FLAC"],
-  ["mr_restored_mp3", "복구 MR · MP3 320k"],
-  ["mr_baseline_mp3", "일반 분리 MR · MP3"],
-];
+const DOWNLOAD_ORDER = [
+  ["mr_restored_wav", "dlRestoredWav"],
+  ["mr_restored_flac", "dlRestoredFlac"],
+  ["mr_restored_mp3", "dlRestoredMp3"],
+  ["mr_baseline_mp3", "dlBaselineMp3"],
+] as const;
 
-export function resultDownloads(outputPaths: Record<string, string>): Download[] {
-  const list = DOWNLOAD_ORDER.filter(([key]) => outputPaths[key]).map(([key, label]) => ({ key, label, primary: false }));
+export function resultDownloads(outputPaths: Record<string, string>, lang: Lang = "ko"): Download[] {
+  const t = dict(lang).result;
+  const list = DOWNLOAD_ORDER.filter(([key]) => outputPaths[key]).map(([key, label]) => ({ key, label: t[label], primary: false }));
   if (list.length) list[0].primary = true;
   return list;
 }

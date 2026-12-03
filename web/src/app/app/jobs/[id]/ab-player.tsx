@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { MAX_BARS, barCount, downsamplePeaks, driftFix } from "@/lib/job-view";
 import { FeedbackBox } from "./feedback-box";
+import { dict } from "@/lib/dict";
+import type { Lang } from "@/lib/i18n";
 
 const PEAK_RATE = 3000; // 파형용 디코딩 샘플레이트. 폰 메모리를 아끼려고 낮춘다 (44.1k 대비 약 15분의 1)
 
@@ -13,6 +15,7 @@ type Props = {
   zones: { leftPct: number; widthPct: number }[];
   marks: { leftPct: number }[];
   durationS: number;
+  lang: Lang;
 };
 
 function mmss(s: number): string {
@@ -24,7 +27,8 @@ function mmss(s: number): string {
  * 같은 시각으로 맞춘 오디오 두 개를 함께 재생하고, 토글은 어느 쪽을 들을지(음소거)만 바꾼다.
  * 그래서 A/B를 바꿔도 재생 위치가 끊기지 않는다.
  */
-export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durationS }: Props) {
+export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durationS, lang }: Props) {
+  const t = dict(lang).player;
   const restored = useRef<HTMLAudioElement>(null);
   const baseline = useRef<HTMLAudioElement>(null);
   const [mode, setMode] = useState<"restored" | "baseline">("restored");
@@ -126,7 +130,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
           <button
             type="button"
             onClick={toggle}
-            aria-label={playing ? "일시정지" : "재생"}
+            aria-label={playing ? t.pause : t.play}
             className="flex h-14 w-14 items-center justify-center rounded-full bg-text text-bg"
           >
             {playing ? (
@@ -143,14 +147,14 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
             {mmss(time)} / {mmss(durationS)}
           </span>
         </div>
-        <div role="group" aria-label="비교할 MR 고르기" className="flex rounded-full border border-line bg-bg p-1">
+        <div role="group" aria-label={t.pick} className="flex rounded-full border border-line bg-bg p-1">
           <button
             type="button"
             aria-pressed={!isRestored}
             onClick={() => setMode("baseline")}
             className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${!isRestored ? "bg-text text-bg" : "text-text"}`}
           >
-            일반 분리
+            {t.baseline}
           </button>
           <button
             type="button"
@@ -158,7 +162,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
             onClick={() => setMode("restored")}
             className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${isRestored ? "bg-accent text-on-accent" : "text-text"}`}
           >
-            Ladida Lab 복구
+            {t.restored}
           </button>
         </div>
       </div>
@@ -166,7 +170,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
       <button
         ref={wave}
         type="button"
-        aria-label="파형을 눌러 재생 위치 이동"
+        aria-label={t.seek}
         onClick={(e) => {
           if (e.detail === 0) return; // 키보드(Enter/Space) 클릭은 위치가 없어 처음으로 튀므로 무시
           const rect = e.currentTarget.getBoundingClientRect();
@@ -208,21 +212,21 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, zones, marks, durati
 
       {loadError && (
         <p role="alert" className="m-0 text-sm text-accent">
-          재생 파일을 불러오지 못했습니다. 새로고침해 주세요.
+          {dict(lang).result.playerFailed}
         </p>
       )}
 
       <div className="flex flex-wrap gap-6 pt-2 text-sm text-text-sub">
         <span className="inline-flex items-center gap-2">
           <span className="h-3.5 w-3.5 rounded-[3px] bg-accent/35" />
-          합창 구간 (복구한 곳)
+          {t.choirLegend}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-[9px] w-[9px] rotate-45 bg-text" />
-          보컬이 남았을 수 있는 곳
+          {t.residualLegend}
         </span>
       </div>
-      <FeedbackBox jobId={jobId} currentTime={time} />
+      <FeedbackBox jobId={jobId} currentTime={time} lang={lang} />
     </section>
   );
 }

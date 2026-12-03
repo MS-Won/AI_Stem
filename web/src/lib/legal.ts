@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import type { Lang } from "@/lib/i18n";
 
 /** Beta 문서 3종. 원문은 web/content/legal/*.md (법무팀 문안, 대표 확정). */
 export const LEGAL_DOCS = [
@@ -10,6 +11,8 @@ export const LEGAL_DOCS = [
 
 export type LegalSlug = (typeof LEGAL_DOCS)[number]["slug"];
 
-export async function readLegalDoc(slug: LegalSlug): Promise<string> {
-  return readFile(path.join(process.cwd(), "content", "legal", `${slug}.md`), "utf-8");
+/** 한국어 원문은 content/legal/, 영어 번역은 content/legal/en/ (한국어본이 우선). */
+export async function readLegalDoc(slug: LegalSlug, lang: Lang = "ko"): Promise<string> {
+  const dir = lang === "ko" ? ["content", "legal"] : ["content", "legal", lang];
+  return readFile(path.join(process.cwd(), ...dir, `${slug}.md`), "utf-8");
 }

@@ -56,3 +56,13 @@ describe("startJob", () => {
     expect(d.createJob).not.toHaveBeenCalled();
   });
 });
+
+describe("startJob 영어", () => {
+  it("영어 화면에서는 영어 안내", async () => {
+    const d = deps({ createJob: vi.fn(async () => ({ error: { message: "too_many_active" } })) });
+    expect(await startJob(mp3, d, "en")).toEqual({
+      ok: false,
+      message: "Up to 3 songs can be processed at once. Upload again when an earlier one finishes.",
+    });
+  });
+});

@@ -20,3 +20,18 @@ describe("Beta 문서", () => {
     expect(await readLegalDoc("copyright")).not.toContain("14세");
   });
 });
+
+describe("Beta 문서 영어 번역", () => {
+  it.each(LEGAL_DOCS.map((d) => d.slug))("%s 영어 문서가 있고 한국어본이 우선함을 밝힌다", async (slug) => {
+    const md = await readLegalDoc(slug, "en");
+    expect(md).toMatch(/^# Ladida Lab \(Beta\)/);
+    expect(md).not.toContain("{{");
+    expect(md).toContain("xellos0304@gmail.com");
+    expect(md).toContain("the Korean version prevails");
+  });
+
+  it("만 14세 미만 제한은 영어 약관·처리방침에도", async () => {
+    expect(await readLegalDoc("terms", "en")).toContain("under the age of 14");
+    expect(await readLegalDoc("privacy", "en")).toContain("under the age of 14");
+  });
+});

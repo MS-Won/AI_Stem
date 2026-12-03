@@ -1,8 +1,23 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { LANG_COOKIE, isBot, redirectTarget } from "@/lib/i18n";
 
 // 요청마다 Supabase 세션 쿠키를 갱신한다.
 export async function proxy(request: NextRequest) {
+  // 첫 접속 언어: 직접 고른 언어(쿠키) → 접속 국가(한국=한국어, 그 밖=영어). 검색엔진 로봇은 옮기지 않는다.
+  if (!isBot(request.headers.get("user-agent"))) {
+    const target = redirectTarget(request.nextUrl.pathname, {
+      cookie: request.cookies.get(LANG_COOKIE)?.value,
+      country: request.headers.get("x-vercel-ip-country"),
+      acceptLanguage: request.headers.get("accept-language"),
+    });
+    if (target) {
+      const url = request.nextUrl.clone();
+      url.pathname = target;
+      return NextResponse.redirect(url, 307);
+    }
+  }
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

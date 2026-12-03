@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { pageMetadata } from "@/lib/page-meta";
 
-export const metadata: Metadata = { title: "저작권 침해 신고 안내" };
+export const metadata = pageMetadata("copyright", "ko");
 
 export default function Page() {
-  return <LegalPage slug="copyright" />;
+  return <LegalPage slug="copyright" lang="ko" />;
 }

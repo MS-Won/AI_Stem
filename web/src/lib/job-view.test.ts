@@ -148,3 +148,10 @@ describe("addMark", () => {
     expect(addMark(many, 99)).toHaveLength(20);
   });
 });
+
+describe("resultDownloads 영어", () => {
+  it("영어 화면에서는 영어 이름", () => {
+    const list = resultDownloads({ mr_restored_mp3: "a", mr_baseline_mp3: "b" }, "en");
+    expect(list.map((d) => d.label)).toEqual(["Restored · MP3 320k", "Plain separation · MP3"]);
+  });
+});

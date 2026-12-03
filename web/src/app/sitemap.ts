@@ -1,11 +1,17 @@
 import type { MetadataRoute } from "next";
+import { LANGS, localePath } from "@/lib/i18n";
 import { PUBLIC_PATHS, siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  return PUBLIC_PATHS.map((p) => ({
-    url: `${base}${p}`,
-    changeFrequency: p === "/" ? "weekly" : "monthly",
-    priority: p === "/" ? 1 : p === "/voice-cut" ? 0.9 : 0.5,
-  }));
+  const abs = (p: string) => `${base}${p}`;
+  return PUBLIC_PATHS.flatMap((p) => {
+    const languages = { ko: abs(localePath(p, "ko")), en: abs(localePath(p, "en")) };
+    return LANGS.map((lang) => ({
+      url: abs(localePath(p, lang)),
+      changeFrequency: p === "/" ? ("weekly" as const) : ("monthly" as const),
+      priority: p === "/" ? 1 : p === "/voice-cut" ? 0.9 : 0.5,
+      alternates: { languages },
+    }));
+  });
 }

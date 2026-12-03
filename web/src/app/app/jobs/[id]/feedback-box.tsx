@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { addMark } from "@/lib/job-view";
+import { dict, fill } from "@/lib/dict";
+import type { Lang } from "@/lib/i18n";
 
 function mmss(s: number): string {
   const t = Math.max(0, Math.floor(s));
@@ -10,7 +12,8 @@ function mmss(s: number): string {
 }
 
 /** Beta 품질 피드백: 연구소가 문제 구간을 모은다. */
-export function FeedbackBox({ jobId, currentTime }: { jobId: string; currentTime: number }) {
+export function FeedbackBox({ jobId, currentTime, lang }: { jobId: string; currentTime: number; lang: Lang }) {
+  const t = dict(lang).feedback;
   const [rating, setRating] = useState<"good" | "bad" | null>(null);
   const [comment, setComment] = useState("");
   const [marks, setMarks] = useState<number[]>([]);
@@ -29,7 +32,7 @@ export function FeedbackBox({ jobId, currentTime }: { jobId: string; currentTime
   }
 
   if (state === "sent") {
-    return <p className="m-0 text-sm text-text-sub">고맙습니다. 연구소가 확인합니다.</p>;
+    return <p className="m-0 text-sm text-text-sub">{t.thanks}</p>;
   }
 
   const pill = (on: boolean) =>
@@ -38,23 +41,23 @@ export function FeedbackBox({ jobId, currentTime }: { jobId: string; currentTime
   return (
     <div className="flex flex-col gap-4 border-t border-line pt-6">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[15px] font-semibold">이 결과 어땠나요?</span>
+        <span className="text-[15px] font-semibold">{t.ask}</span>
         <button type="button" aria-pressed={rating === "good"} onClick={() => setRating("good")} className={pill(rating === "good")}>
-          좋아요
+          {t.good}
         </button>
         <button type="button" aria-pressed={rating === "bad"} onClick={() => setRating("bad")} className={pill(rating === "bad")}>
-          아쉬워요
+          {t.bad}
         </button>
       </div>
       {rating && (
         <>
           <label className="flex flex-col gap-2 text-sm text-text-sub">
-            한 줄 의견 (선택)
+            {t.comment}
             <input
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               maxLength={1000}
-              placeholder="예: 2분쯤 소리가 갑자기 작아져요"
+              placeholder={t.placeholder}
               className="min-h-11 rounded-xl border border-line bg-bg px-4 text-[15px] text-text"
             />
           </label>
@@ -64,13 +67,13 @@ export function FeedbackBox({ jobId, currentTime }: { jobId: string; currentTime
               onClick={() => setMarks((m) => addMark(m, currentTime))}
               className="min-h-11 rounded-full border border-line px-4 text-text"
             >
-              지금 위치 표시 ({mmss(currentTime)})
+              {fill(t.mark, { t: mmss(currentTime) })}
             </button>
             {marks.map((m) => (
               <button
                 key={m}
                 type="button"
-                aria-label={`${mmss(m)} 표시 지우기`}
+                aria-label={fill(t.unmark, { t: mmss(m) })}
                 onClick={() => setMarks((all) => all.filter((x) => x !== m))}
                 className="rounded-full bg-line px-3 py-1 font-mono text-xs text-text"
               >
@@ -85,9 +88,9 @@ export function FeedbackBox({ jobId, currentTime }: { jobId: string; currentTime
               disabled={state === "sending"}
               className="min-h-11 rounded-full bg-text px-6 font-semibold text-bg disabled:opacity-60"
             >
-              {state === "sending" ? "보내는 중…" : "보내기"}
+              {state === "sending" ? t.sending : t.send}
             </button>
-            {state === "error" && <span className="text-sm text-accent">보내지 못했습니다. 다시 시도해 주세요.</span>}
+            {state === "error" && <span className="text-sm text-accent">{t.error}</span>}
           </div>
         </>
       )}

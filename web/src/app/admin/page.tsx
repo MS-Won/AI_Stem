@@ -34,7 +34,7 @@ function mmss(s: number): string {
 export default function AdminPage() {
   return (
     <>
-      <SiteHeader>
+      <SiteHeader lang="ko">
         <span className="text-text-sub">이용 현황</span>
       </SiteHeader>
       <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-10 pb-20 sm:px-8">
