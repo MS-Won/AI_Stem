@@ -3,7 +3,8 @@
 ## 대표 확인
 - **Beta 운영 중(2026-12-03, main 2fbf0cc)**: 로그인 없이 익명 사용, 크레딧 무제한(사용자당 동시 대기 3곡), 결과 화면 품질 피드백, 대표용 이용 현황 `/admin`(대표 계정만), Vercel Analytics(대시보드에서 켜야 함), 새 랜딩 문구. 계획서 `docs/superpowers/plans/2026-12-03-beta-mode.md`. 법무팀(`legal`) 신설.
 - **모델 교체 완료(2026-12-03 아침)**: 대표 청취 판정으로 Kim Mel-Band RoFormer + UVR-MDX-NET-Inst_HQ_4(둘 다 MIT)로 교체, 워커 재시작, 화면 출처 표기 갱신. 약 5배 빠름. 55초경 잡음은 세 후보 공통 → 연구 과제(`docs/company/research/2026-12-03-phase1-listening-feedback.md`).
-- **대표 결정 대기**: ① Beta 문서 3종 게시용 값(연락처 이메일·이름, Supabase 리전, 만 14세 문구) — `docs/company/legal/beta-docs/` ② Gaudio API 영업 문의/무료 크레딧 시험 여부 — `docs/company/legal/2026-12-03-gaudio-api-terms.md`.
+- **Beta 문서 3종 게시(2026-12-03)**: `/terms` `/privacy` `/copyright` + 모든 화면 하단 링크. 원문 `web/content/legal/`. 연락처 원문섭·xellos0303@gmail.com, Supabase 리전 도쿄(ap-northeast-1), 나이 제한 문구 없음(대표 결정), 전화·주소는 사업자등록 후.
+- **대표 결정 대기**: Gaudio API 영업 문의/무료 크레딧 시험 여부 — `docs/company/legal/2026-12-03-gaudio-api-terms.md`.
 - 이전 보고서: `docs/company/reports/2026-12-03-phase1-complete.md`
 - 로드맵: `docs/company/roadmap.md` (12-10 무료 Beta → 결제 → 볼륨 밸런싱 → 악기 분리, 품질 연구 상시). 사업자등록 없음 → Beta 기간에 진행 권고.
 - **4단계 완료(2026-12-03, main 43bde31): 작업 화면(드래그 업로드·진행 카드·대기 순서·처리 서버 쉬는 중 안내), 결과 화면(A/B 플레이어·파형·구간 표시·다운로드), 모델 출처 표기. 대표 확인 완료. 진행 중: 5단계 QA**(대표가 배포 URL에 낡은 침대 업로드 00:29). QA 자동 점검 통과(웹 43·빌드·린트, 엔진 82, 배포 응답, anon 차단). 낡은 침대 결과(job 0f8103af): 10분 39초, 합창 23·잔여 18, 샘플 수 원본과 동일(12,009,071), 스테레오 44.1k, WAV 16-bit, MP3 320k, 피크 -1.0dBFS → **형식 통과. 남은 것은 대표 청취 판정 하나.** 12-10 QA 전 엔진 코드 금지(감사). 미룬 Minor는 `todo.md` '4단계 리뷰 Minor'(결과 재생·다운로드, 드래그 업로드, 워커 꺼짐 표시, 모델 크레딧).

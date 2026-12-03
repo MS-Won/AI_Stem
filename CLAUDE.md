@@ -46,10 +46,9 @@ MS Audio(가칭). 합창이 있는 곡에서 합창 구간까지 꽉 찬 MR(반�
 - 오래 걸리는 작업이 끝나거나 대표 결정이 필요해지면 푸시 알림을 보낸다.
 
 ## Progress (2026-12-03 새벽)
-- **완료:** Phase 1 웹 MVP 0~5단계(대표 청취 통과). **Beta 운영 중** https://ai-stem.vercel.app : 로그인 없이 익명 사용, 크레딧 무제한(동시 대기 3곡), 결과 A/B·다운로드, 품질 피드백, 대표용 `/admin`, Vercel Analytics(대시보드에서 Enable 필요), 새 랜딩 문구. 만료 파일 삭제는 PC 워커 + 서버 예약(pg_cron → Edge Function `cleanup-expired`, 매시 17분) 둘 다. 파일 삭제 시 원래 이름 삭제, 기록 1년 보관. 법무팀(`legal`) 신설. **모델 교체 완료(12-03 아침, MIT 조합, 약 5배 빠름).** main 최신 `7562309` 이후(브랜치 `beta-mode`).
+- **완료:** Phase 1 웹 MVP 0~5단계(대표 청취 통과). **Beta 운영 중** https://ai-stem.vercel.app : 로그인 없이 익명 사용, 크레딧 무제한(동시 대기 3곡), 결과 A/B·다운로드, 품질 피드백, 대표용 `/admin`, Vercel Analytics(대시보드에서 Enable 필요), 새 랜딩 문구. 만료 파일 삭제는 PC 워커 + 서버 예약(pg_cron → Edge Function `cleanup-expired`, 매시 17분) 둘 다. 파일 삭제 시 원래 이름 삭제, 기록 1년 보관. 법무팀(`legal`) 신설. **모델 교체 완료(12-03 아침, MIT 조합, 약 5배 빠름). Beta 문서 3종 게시(`/terms` `/privacy` `/copyright`, 원문 `web/content/legal/`).** main 최신 `7562309` 이후(브랜치 `beta-mode`).
 - **대표 결정 대기(다음 세션에 먼저 물을 것):**
-  1. Beta 문서 3종 게시(`docs/company/legal/beta-docs/`): 자리표시자 `{{CONTACT_EMAIL}}`, `{{OWNER_NAME}}`, `{{CONTACT_PHONE}}`, `{{POSTAL_ADDRESS}}` 채울 값(업무용 주소·번호는 사업자등록 때, 우선 이메일만 넣을지), Supabase 리전, 만 14세 미만 금지 문구. 게시는 `/terms` `/privacy` `/copyright` 페이지 + 하단 링크로.
-  2. Gaudio API 영업 문의/무료 크레딧 시험 여부(3일 보관 문제) — `docs/company/legal/2026-12-03-gaudio-api-terms.md`.
+  1. Gaudio API 영업 문의/무료 크레딧 시험 여부(3일 보관 문제) — `docs/company/legal/2026-12-03-gaudio-api-terms.md`.
 - **남은 작은 일:** 워커 로그에 원래 파일 이름이 남음(문서 약속과 어긋남 → 로그에서 이름 빼기), 익명 계정 정리 정책, 권리자 요청 삭제 표시. Minor 목록은 `todo.md`. 나중에: 다국어(언어 선택).
 - **확정된 결정(다시 묻지 말 것):** 이미 출시로 간주, Beta는 무제한·로그인 불필요 / 음원은 24시간만 보관 / 연구용 기록은 파일 이름 없이 1년 / Beta 공지는 대표가 직접(추적 안 함) / 사업자등록 빠르게 시작 / 라이선스 분명한 모델로 교체(지출은 대표와 함께) / 랜딩 문구는 비교 주장 없이 / 품질·속도 연구 상시 / 한 번에 한 PC, 시작 시 git fetch / 테스트 곡은 `engine/scripts/enqueue_test.py` / **답변은 한국어만**.
 - **운영 메모:** 워커 `engine/run_worker.bat`(단일 실행 잠금, 지금 이 PC 백그라운드에서 실행 중 — 세션을 닫아도 계속 도는지 확인하고 아니면 bat 실행). `npm run verify:rls`는 워커를 끄고 1분 뒤에만(Beta 스위치를 잠시 껐다 되돌림). DB 조회는 PowerShell `npx.cmd supabase db query --remote --read-only "..."`. Edge Function 배포는 `--use-api --yes`.

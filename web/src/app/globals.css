@@ -41,3 +41,19 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
 }
+
+/* Beta 문서(마크다운) 본문 */
+.legal { line-height: 1.75; font-size: 0.95rem; }
+.legal h1 { font-size: 1.6rem; font-weight: 800; margin: 0 0 0.5rem; }
+.legal h2 { font-size: 1.15rem; font-weight: 700; margin: 2rem 0 0.6rem; }
+.legal p { margin: 0.6rem 0; color: var(--ink-dim); }
+.legal ol, .legal ul { margin: 0.5rem 0; padding-left: 1.4rem; color: var(--ink-dim); }
+.legal ol { list-style: decimal; }
+.legal ul { list-style: disc; }
+.legal li { margin: 0.25rem 0; }
+.legal strong { color: var(--text); }
+.legal a { color: var(--accent); }
+.legal table { display: block; overflow-x: auto; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.85rem; }
+.legal th, .legal td { border: 1px solid var(--line); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+.legal th { background: var(--surface); color: var(--text); }
+.legal td { color: var(--ink-dim); }
