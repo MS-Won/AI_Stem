@@ -29,3 +29,6 @@ export const SITE_DESCRIPTION =
 
 /** sitemap에 싣는 공개 페이지(개인 작업 화면 /app/..., 관리 화면은 뺀다). */
 export const PUBLIC_PATHS = ["/", "/voice-cut", "/stem", "/balance", "/terms", "/privacy", "/copyright"];
+
+/** 네이버 서치어드바이저 소유 확인(HTML 태그 방식, 2026-12-03). 지우면 확인이 풀린다. */
+export const NAVER_SITE_VERIFICATION = "93214f8700a510bf0630deb7abf876e43b1d1326";

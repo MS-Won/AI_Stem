@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, TASA_Orbiter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl, NAVER_SITE_VERIFICATION } from "@/lib/site";
 import "./globals.css";
 
 const orbiter = TASA_Orbiter({ variable: "--font-orbiter", subsets: ["latin"] });
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     url: "/",
   },
   twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
+  verification: { other: { "naver-site-verification": NAVER_SITE_VERIFICATION } },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

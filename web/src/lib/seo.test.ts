@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { PUBLIC_PATHS, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
+import { NAVER_SITE_VERIFICATION, PUBLIC_PATHS, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 
 describe("검색 노출 기본", () => {
   it("사이트 주소는 환경변수가 없으면 ladidalab.com", () => {
@@ -32,5 +32,9 @@ describe("검색 노출 기본", () => {
     expect(rule.allow).toBe("/");
     expect(rule.disallow).toEqual(expect.arrayContaining(["/app/", "/admin", "/auth/"]));
     expect(r.sitemap).toBe("https://ladidalab.com/sitemap.xml");
+  });
+
+  it("네이버 서치어드바이저 소유 확인 값", () => {
+    expect(NAVER_SITE_VERIFICATION).toBe("93214f8700a510bf0630deb7abf876e43b1d1326");
   });
 });
