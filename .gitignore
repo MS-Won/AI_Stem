@@ -11,3 +11,12 @@ __pycache__/
 engine/models/
 engine/out/
 *.egg-info/
+
+# 청음실(listening/) 음원은 커밋하지 않는다
+*.m4a
+*.aac
+*.ogg
+*.aiff
+*.aif
+*.opus
+listening/**/clips/

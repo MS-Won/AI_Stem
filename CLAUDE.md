@@ -17,6 +17,7 @@
 - 현재 상태: `docs/STATE.md`
 - 할 일: `todo.md`
 - 운영 체계 설계: `docs/superpowers/specs/2026-11-26-ms-audio-org-design.md`, 조직·흐름 요약: `docs/company/README.md`
+- 청음실(대표가 귀가 되는 청취 루프): `listening/README.md` — 음원은 커밋 금지, 판정 문서만 커밋. 비효율 신호는 즉시 대표에게 보고
 - 대표 보고서: `docs/company/reports/`, 결정 기록: `docs/company/decisions.md`
 
 ## 환경
