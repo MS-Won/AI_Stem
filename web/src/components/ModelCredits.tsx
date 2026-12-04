@@ -9,6 +9,9 @@ export function ModelCredits({ lang }: { lang: Lang }) {
   return (
     <footer lang={lang} className="mx-auto flex w-full max-w-[1120px] flex-col gap-2 px-4 pb-10 text-xs text-ink-dimmer sm:px-8">
       <nav className="flex flex-wrap gap-x-4 gap-y-1">
+        <Link href={localePath("/guides", lang)} className="text-ink-dim underline-offset-2 hover:underline">
+          {t.guides}
+        </Link>
         {LEGAL_DOCS.map((d) => (
           <Link key={d.href} href={localePath(d.href, lang)} className="text-ink-dim underline-offset-2 hover:underline">
             {t[d.slug]}
