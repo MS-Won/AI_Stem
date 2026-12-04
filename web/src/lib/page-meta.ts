@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { dict } from "@/lib/dict";
 import { localePath, type Lang } from "@/lib/i18n";
+import { guideBase, guideText, type Guide } from "@/lib/guide-list";
 import { SITE_NAME } from "@/lib/site";
 
-export type PageKey = "home" | "voiceCut" | "stem" | "balance" | "terms" | "privacy" | "copyright";
+export type PageKey = "home" | "voiceCut" | "stem" | "balance" | "guides" | "terms" | "privacy" | "copyright";
 
 const PATH: Record<PageKey, string> = {
   home: "/",
   voiceCut: "/voice-cut",
   stem: "/stem",
   balance: "/balance",
+  guides: "/guides",
   terms: "/terms",
   privacy: "/privacy",
   copyright: "/copyright",
@@ -27,7 +29,9 @@ export function pageMetadata(page: PageKey, lang: Lang): Metadata {
           ? [`${m.stemTitle} | ${SITE_NAME}`, m.stemDesc]
           : page === "balance"
             ? [`${m.balanceTitle} | ${SITE_NAME}`, m.balanceDesc]
-            : [`${m[page]} | ${SITE_NAME}`, m.description];
+            : page === "guides"
+              ? [`${m.guidesTitle} | ${SITE_NAME}`, m.guidesDesc]
+              : [`${m[page]} | ${SITE_NAME}`, m.description];
   const base = PATH[page];
   const url = localePath(base, lang);
   const en = localePath(base, "en");
@@ -37,5 +41,29 @@ export function pageMetadata(page: PageKey, lang: Lang): Metadata {
     alternates: { canonical: url, languages: { ko: base, en, "x-default": en } },
     openGraph: { type: "website", locale: lang === "en" ? "en_US" : "ko_KR", siteName: SITE_NAME, title, description, url },
     twitter: { card: "summary_large_image", title, description },
+  };
+}
+
+/** 가이드 글 하나의 제목·설명·hreflang. 글은 언제나 두 언어로 있다. */
+export function guideMetadata(g: Guide, lang: Lang): Metadata {
+  const { title, description } = guideText(g, lang);
+  const base = guideBase(g.slug);
+  const url = localePath(base, lang);
+  const en = localePath(base, "en");
+  const full = `${title} | ${SITE_NAME}`;
+  return {
+    title: { absolute: full },
+    description,
+    alternates: { canonical: url, languages: { ko: base, en, "x-default": en } },
+    openGraph: {
+      type: "article",
+      locale: lang === "en" ? "en_US" : "ko_KR",
+      siteName: SITE_NAME,
+      title: full,
+      description,
+      url,
+      publishedTime: g.date,
+    },
+    twitter: { card: "summary_large_image", title: full, description },
   };
 }

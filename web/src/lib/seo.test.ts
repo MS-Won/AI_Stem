@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
+import { GUIDE_PATHS } from "@/lib/guide-list";
 import sitemap from "@/app/sitemap";
 import { NAVER_SITE_VERIFICATION, PUBLIC_PATHS, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 
@@ -27,7 +28,9 @@ describe("검색 노출 기본", () => {
     expect(urls).toContain("https://ladidalab.com/en");
     expect(urls).toContain("https://ladidalab.com/voice-cut");
     expect(urls).toContain("https://ladidalab.com/en/voice-cut");
-    expect(urls).toHaveLength(PUBLIC_PATHS.length * 2);
+    expect(urls).toHaveLength((PUBLIC_PATHS.length + GUIDE_PATHS.length) * 2);
+    expect(urls).toContain("https://ladidalab.com/guides");
+    expect(urls).toContain("https://ladidalab.com/en/guides/choir-mr-sounds-empty");
     expect(urls.some((u) => u.includes("/app") || u.includes("/admin"))).toBe(false);
     const vc = entries.find((e) => e.url === "https://ladidalab.com/voice-cut");
     expect(vc?.alternates?.languages).toEqual({

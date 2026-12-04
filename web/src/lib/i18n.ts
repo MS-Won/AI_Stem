@@ -22,6 +22,11 @@ export function pickLang(h: LangHints): Lang {
   return "ko";
 }
 
+/** 가이드 글(/guides, /guides/<slug>)은 모두 두 언어로 쓴다(guide-list 테스트가 확인). */
+function isLocalized(base: string): boolean {
+  return (LOCALIZED_PATHS as readonly string[]).includes(base) || base === "/guides" || base.startsWith("/guides/");
+}
+
 function basePath(path: string): string {
   if (path === "/en") return "/";
   if (path.startsWith("/en/")) return path.slice(3);
@@ -31,13 +36,13 @@ function basePath(path: string): string {
 /** 공개 페이지의 언어: /en... 이면 en, 영어 주소가 있는 한국어 페이지면 ko, 그 밖(작업 화면)은 null. */
 export function langOfPath(path: string): Lang | null {
   if (path === "/en" || path.startsWith("/en/")) return "en";
-  return (LOCALIZED_PATHS as readonly string[]).includes(path) ? "ko" : null;
+  return isLocalized(path) ? "ko" : null;
 }
 
 /** 같은 페이지의 다른 언어 주소. 영어 주소가 없는 화면은 주소를 그대로 둔다. */
 export function localePath(path: string, lang: Lang): string {
   const base = basePath(path);
-  if (!(LOCALIZED_PATHS as readonly string[]).includes(base)) return path;
+  if (!isLocalized(base)) return path;
   if (lang === "ko") return base;
   return base === "/" ? "/en" : `/en${base}`;
 }

@@ -33,6 +33,14 @@ describe("언어별 주소", () => {
     expect(localePath("/en/terms", "en")).toBe("/en/terms");
   });
 
+  it("가이드 목록과 글도 두 언어 주소가 있다", () => {
+    expect(localePath("/guides", "en")).toBe("/en/guides");
+    expect(localePath("/en/guides/choir-mr-sounds-empty", "ko")).toBe("/guides/choir-mr-sounds-empty");
+    expect(langOfPath("/guides/choir-mr-sounds-empty")).toBe("ko");
+    expect(langOfPath("/guidesx")).toBe(null);
+    expect(redirectTarget("/guides/choir-mr-sounds-empty", { country: "US" })).toBe("/en/guides/choir-mr-sounds-empty");
+  });
+
   it("작업 화면처럼 영어 주소가 따로 없는 곳은 주소를 바꾸지 않는다", () => {
     expect(localePath("/app", "en")).toBe("/app");
     expect(localePath("/app/jobs/abc", "ko")).toBe("/app/jobs/abc");
