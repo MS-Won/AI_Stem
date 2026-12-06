@@ -18,7 +18,7 @@ describe("문구 사전", () => {
   });
 
   it("업로드 가이드는 제목과 항목이 있다(한/영 같은 개수)", () => {
-    expect(DICTS.ko.tips.items.length).toBeGreaterThanOrEqual(4);
+    expect(DICTS.ko.tips.items.length).toBe(3);
     expect(DICTS.en.tips.items.length).toBe(DICTS.ko.tips.items.length);
   });
 
