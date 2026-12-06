@@ -1,6 +1,7 @@
 # 현재 상태
 
 ## 대표 확인
+- **악기 분리(Stem) v1 구현 완료(2026-12-06, 로컬 커밋, 미반영)**: 계획 `docs/superpowers/plans/2026-12-06-stem-v1.md`. 모든 MR 작업이 복구 MR을 드럼·베이스·그 밖으로 나눈 MP3를 함께 만들고(합 보정으로 4트랙 합 = 원곡), 결과 화면은 트랙이 다 있으면 4트랙 믹서(A/B 숨김), 저장소 70% 넘으면 Stem만 건너뜀, `/stem`·랜딩 Stem 상자 "준비 중" 뗌, `/admin`에 저장소 사용량. 스모크(3:36 곡): Stem +31초, GPU 최대 1.39GB, 트랙 MP3 각 8.6MB. **반영 순서(기획실)**: 마이그레이션 `supabase/migrations/20261206120000_storage_usage.sql` 원격 적용 → `verify:rls`(워커 끄고 1분 뒤, 22번 추가) → 워커 재시작(htdemucs 상주) → push(배포). Stem 모델 가중치 라이선스는 Beta만, 유료 전 결론(`engine/MODELS.md`).
 - **청음실 시작(2026-12-04):** 대표가 `listening/songs/<카테고리>/`에 시험곡 10~15곡을 넣기로 함. 다음 PC 세션 할 일: 곡이 들어왔으면 `catalog.md` 정리 → 반복 구간 복구 연구 착수 → 첫 라운드(`listening/rounds/`) 만들기. 최종 목표(악보·Gaudio 넘기)는 `roadmap.md`.
 - **연구 지시(2026-12-04):** 반복 구간 반주로 합창 구간 채우기, 10일 기한. 지시서 `docs/company/research/2026-12-04-repetition-restore-brief.md`. 배경: 대표·기획실 판단으로 지금 엔진은 기술 차별점이 없음(복구량 미미, Gaudio와 청취 차이 없음). 범용 분리로 Gaudio를 넘는 건 비현실적, 합창 MR 특화가 유일한 후보. 12-06 착수: 1일째 결과 `docs/company/research/2026-12-06-repetition-restore.md`, 대표 청취 대기 `listening/rounds/2026-12-06-repetition-r1/task.md`(5분). 반복 재료가 거의 없고 리드 구간 재료는 보컬이 섞여 와서 접을 가능성이 큼.
 - **가이드 페이지는 main 병합·배포 완료(PR #1).** 저장소 공개 상태 → 비공개 전환은 대표가 "나중에"로 보류.

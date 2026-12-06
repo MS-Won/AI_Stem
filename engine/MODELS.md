@@ -16,6 +16,12 @@ SDR은 목록이 보고하는 값이며 곡 품질 판정이 아니다(Task 9 �
 - 화면 하단 출처 표기: "UVR 커뮤니티, Kim Mel-Band RoFormer".
 - 아래 표는 교체 전 모델(BS-RoFormer Viperx, htdemucs_ft)의 기록이다.
 
+## 악기 분리(Stem) 모델 (2026-12-06, Stem v1)
+- `htdemucs.yaml` (Demucs v4 htdemucs, 4트랙 drums/bass/other/vocals). audio-separator 0.48.0 `model-checksums.json`에 있는 이름, 출력 파일 `input_(Drums)_htdemucs.wav` 형식. 상수 `mrengine.stems.STEM_MODEL` 하나만 바꾸면 교체된다.
+- 용도: 확정된 복구 MR을 드럼·베이스·그 밖으로 나눈다. 모델의 other·vocals와 오차는 '그 밖'에 합쳐 드럼+베이스+그 밖 = 복구 MR을 정확히 맞춘다.
+- 가중치 라이선스: **확인 중 — Beta(무료)만, 유료 전 결론**(코드는 MIT, 가중치 문구 없음. 위 htdemucs_ft와 같은 사정). 결제 오픈 전 교체 후보 비교는 todo.
+- 스모크(RTX 3060, pop-choir 3:36): Stem 단계 31초(파이프라인 약 109초 → 140초), Stem 중 GPU 최대 할당 1.39GB(보컬 모델 2개 상주 0.86GB, 분리 단계 최대 1.97GB), 트랙 MP3 각 8.6MB. 트랙 합 − 복구 MR: MP3 전 -160.7 dB, MP3 3개를 다시 디코딩해 더하면 -37.0 dB(인코딩 오차). 모델 원 출력 합 오차는 -35.5 dB라 합 보정이 필요했다.
+
 ## 상업 이용 판단 (2026-12-02, 1차 출처만)
 | 모델 | 확인한 1차 출처 | 문구 | 판단 |
 |---|---|---|---|
