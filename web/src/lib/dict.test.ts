@@ -25,4 +25,12 @@ describe("문구 사전", () => {
   it("자리 채우기", () => {
     expect(fill("대기 {n}번째 · 예상 약 {m}분", { n: 2, m: 18 })).toBe("대기 2번째 · 예상 약 18분");
   });
+
+  it("악기 분리는 실제 기능 안내다(준비 중 문구 없음)", () => {
+    for (const d of [DICTS.ko, DICTS.en]) {
+      for (const text of [d.stem.p1, d.stem.p2, d.meta.stemTitle, d.meta.stemDesc]) {
+        expect(text).not.toMatch(/준비 중|coming soon/i);
+      }
+    }
+  });
 });

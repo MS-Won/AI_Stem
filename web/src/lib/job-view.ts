@@ -25,8 +25,8 @@ export type Report = {
 
 /** 워커는 곡을 처리하는 동안(최대 십여 분) 생존 신호를 보내지 않으므로 넉넉히 잡는다. */
 export const WORKER_ASLEEP_MS = 15 * 60_000;
-/** 곡 길이를 모를 때의 예상 처리 시간 (RTX 3060 실측 7~8분 + 여유). */
-export const DEFAULT_PROCESS_S = 9 * 60;
+/** 곡 길이를 모를 때의 예상 처리 시간 (RTX 3060 실측 7~8분 + 악기 분리 + 여유). */
+export const DEFAULT_PROCESS_S = 10 * 60;
 
 export function isWorkerAsleep(lastSeenIso: string | null, now: Date): boolean {
   if (!lastSeenIso) return true;

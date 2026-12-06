@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   barCount,
   canCancel,
+  DEFAULT_PROCESS_S,
   formatSize,
   hasStems,
   addMark,
@@ -39,7 +40,7 @@ describe("isWorkerAsleep", () => {
 });
 
 describe("estimateProgress", () => {
-  it("대기", () => expect(estimateProgress("queued", null, now)).toEqual({ fraction: 0, step: 0, remainingMin: 9 }));
+  it("대기", () => expect(estimateProgress("queued", null, now)).toEqual({ fraction: 0, step: 0, remainingMin: 10 }));
   it("시작 1분 뒤는 보컬 분리", () => {
     const p = estimateProgress("processing", ago(1), now, 600);
     expect(p.step).toBe(1);
@@ -258,4 +259,8 @@ describe("resultDownloads 트랙", () => {
       "Drums · MP3", "Bass · MP3", "Other instruments · MP3",
     ]);
   });
+});
+
+describe("예상 처리 시간", () => {
+  it("트랙 분리 시간을 더해 10분", () => expect(DEFAULT_PROCESS_S).toBe(600));
 });

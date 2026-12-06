@@ -73,13 +73,13 @@ export function HomeView({ lang }: { lang: Lang }) {
           />
           <FeatureBox
             href={p("/stem")}
-            badge={h.soon}
-            available={false}
+            badge={h.available}
+            available
             variant="stem"
             title={h.stemTitle}
             subtitle="Stem Separation"
             description={h.stemDesc}
-            button={h.soon}
+            button={h.stemButton}
           />
           <FeatureBox
             href={p("/balance")}
@@ -166,7 +166,12 @@ export function StemView({ lang }: { lang: Lang }) {
             <br />
             {v.p2}
           </p>
-          <GoVoiceCut lang={lang} label={v.go} />
+          <Link
+            href="/app"
+            className="self-start inline-flex min-h-11 items-center rounded-full bg-accent px-6 font-bold text-on-accent no-underline"
+          >
+            {v.go}
+          </Link>
         </div>
       </main>
       <ModelCredits lang={lang} />
@@ -193,7 +198,7 @@ export function BalanceView({ lang }: { lang: Lang }) {
             <li>{v.li1}</li>
             <li>{v.li2}</li>
           </ul>
-          <GoVoiceCut lang={lang} label={t.stem.go} />
+          <GoVoiceCut lang={lang} label={t.balance.go} />
         </div>
       </main>
       <ModelCredits lang={lang} />

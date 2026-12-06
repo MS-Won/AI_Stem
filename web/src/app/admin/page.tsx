@@ -62,6 +62,9 @@ async function Overview() {
   const users = new Set(rows.map((r) => r.user_id)).size;
   const failed = rows.filter((r) => r.status === "failed").length;
   const bad = rows.filter((r) => r.feedback?.some((f) => f.rating === "bad")).length;
+  // 저장소: 70%를 넘으면 워커가 Stem 업로드만 건너뛴다(대표 결정 2026-12-06). 확인 실패해도 화면은 보인다.
+  const storage = await supabase.rpc("admin_storage");
+  const st = (storage.data as { used_bytes: number; stems_skipped_7d: number }[] | null)?.[0];
 
   return (
     <>
@@ -71,6 +74,7 @@ async function Overview() {
           품질 분석
         </Link>
       </div>
+      <StorageLine used={storage.error || !st ? null : Number(st.used_bytes)} skipped={st?.stems_skipped_7d ?? 0} />
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         <Stat label="오늘 작업" value={today.length} />
         <Stat label="전체 작업(최근 500)" value={rows.length} />
@@ -131,5 +135,18 @@ function Stat({ label, value }: { label: string; value: number }) {
       <span className="text-sm text-ink-dimmer">{label}</span>
       <span className="text-3xl font-extrabold">{value}</span>
     </div>
+  );
+}
+
+const STORAGE_LIMIT_MB = 1024; // Supabase 무료 요금제 전체 저장소(엔진 STORAGE_LIMIT_BYTES와 같게)
+
+function StorageLine({ used, skipped }: { used: number | null; skipped: number }) {
+  if (used == null) return <p className="m-0 text-sm text-text-sub">저장소 사용량: 확인 못 함</p>;
+  const mb = Math.round(used / 1024 / 1024);
+  const pct = Math.round((mb / STORAGE_LIMIT_MB) * 100);
+  return (
+    <p className={`m-0 text-sm ${pct >= 70 ? "font-semibold text-accent" : "text-text-sub"}`}>
+      저장소 사용 {mb} MB / {STORAGE_LIMIT_MB} MB ({pct}%) · 최근 7일 Stem 건너뜀 {skipped}회
+    </p>
   );
 }

@@ -10,9 +10,9 @@ const ko = {
     voiceCutTitle: "보컬제거 · MR 만들기 (무료 Beta)",
     voiceCutDesc:
       "노래 파일을 올리면 AI가 보컬을 지우고 MR을 만듭니다. 보컬과 함께 비어 버린 반주는 원곡에서 복구해 합창곡도 꽉 찬 MR로. 로그인 없이 무료 Beta.",
-    stemTitle: "악기 분리 (Stem) — 준비 중",
+    stemTitle: "악기 분리 (Stem) · 보컬·드럼·베이스·그 밖 악기",
     stemDesc:
-      "보컬·드럼·베이스·그 밖의 악기로 나누는 AI 음원 분리(Stem). 분리하며 손상된 소리는 Ladida Lab 복구 엔진으로 다듬습니다. 지금은 준비 중.",
+      "보컬·드럼·베이스·그 밖의 악기로 나누는 AI 음원 분리(Stem). 합창 구간까지 복구한 반주를 나눠 트랙별로 듣고 MP3로 받을 수 있습니다. 로그인 없이 무료 Beta.",
     balanceTitle: "볼륨 밸런싱 — 준비 중",
     balanceDesc: "여러 오디오 파일의 음량을 하나로 맞추는 볼륨 밸런싱. 지금은 준비 중.",
     guidesTitle: "MR·보컬제거 가이드",
@@ -37,6 +37,7 @@ const ko = {
     stemTitle: "악기 분리",
     stemDesc:
       "보컬·드럼·베이스·그 밖의 악기로 나누고, 손상된 부분은 같은 복원 엔진으로 다듬어 편집과 믹싱의 폭을 넓힙니다.",
+    stemButton: "악기 분리 보기",
     balanceTitle: "볼륨 밸런싱",
     balanceDesc: "다수의 오디오 파일을 분석해 음량 차이를 자동으로 보정하고, 전체 파일을 일관된 볼륨으로 정돈합니다.",
   },
@@ -51,9 +52,9 @@ const ko = {
   },
   stem: {
     h1: "악기 분리 (Stem)",
-    p1: "지금은 준비 중입니다.",
-    p2: "보컬, 드럼, 베이스, 그 외 악기로 나누는 기능을 만들고 있습니다.",
-    go: "보컬 제거 쓰러 가기",
+    p1: "보컬, 드럼, 베이스, 그 밖 악기로 나눠 들어 보고 받을 수 있어요.",
+    p2: "MR 만들기에서 곡을 올리면 함께 만들어집니다.",
+    go: "곡 올리러 가기",
   },
   balance: {
     h1: "볼륨 밸런싱",
@@ -61,6 +62,7 @@ const ko = {
     p2: "여러 파일을 올리면 볼륨을 하나로 맞춰주는 기능을 만들고 있습니다.",
     li1: "기준 선택 — 올린 파일 중 하나를 기준으로 고르면, 나머지 파일들의 볼륨을 그 기준에 맞춥니다.",
     li2: "자동 — 프로그램이 전체 파일의 평균·적정 볼륨을 스스로 정해서 전체를 맞춥니다.",
+    go: "보컬 제거 쓰러 가기",
   },
   footer: {
     guides: "가이드",
@@ -220,9 +222,9 @@ const en: Dict = {
     voiceCutTitle: "Vocal Remover · Make an Instrumental (Free Beta)",
     voiceCutDesc:
       "Upload a song and AI removes the vocals to make an instrumental. The backing that goes hollow with the vocals is restored from the original mix, so even choir songs stay full. Free Beta, no sign-up.",
-    stemTitle: "Stem Separation — Coming Soon",
+    stemTitle: "Stem Separation · Vocals, Drums, Bass, Other",
     stemDesc:
-      "AI stem separation into vocals, drums, bass and other instruments, with damaged sound cleaned up by the Ladida Lab restoration engine. Coming soon.",
+      "AI stem separation into vocals, drums, bass and other instruments. The restored accompaniment is split so you can listen to each track and download MP3s. Free Beta, no sign-up.",
     balanceTitle: "Volume Balancing — Coming Soon",
     balanceDesc: "Match the loudness of many audio files at once. Coming soon.",
     guidesTitle: "Guides: Vocal Removal and Backing Tracks",
@@ -247,6 +249,7 @@ const en: Dict = {
     stemTitle: "Stem Separation",
     stemDesc:
       "Split into vocals, drums, bass and other instruments, with damaged parts polished by the same restoration engine — more room for editing and mixing.",
+    stemButton: "See stem separation",
     balanceTitle: "Volume Balancing",
     balanceDesc: "Analyzes many audio files, corrects loudness differences automatically, and evens them out to a consistent volume.",
   },
@@ -261,9 +264,9 @@ const en: Dict = {
   },
   stem: {
     h1: "Stem Separation",
-    p1: "Coming soon.",
-    p2: "We're building a feature that splits songs into vocals, drums, bass and other instruments.",
-    go: "Try vocal removal",
+    p1: "Split a song into vocals, drums, bass, and other instruments to listen and download.",
+    p2: "Upload a song in Make an instrumental and they're made together.",
+    go: "Upload a song",
   },
   balance: {
     h1: "Volume Balancing",
@@ -271,6 +274,7 @@ const en: Dict = {
     p2: "We're building a feature that matches the volume of many files at once.",
     li1: "Reference — pick one of your files as the reference, and the rest are matched to it.",
     li2: "Auto — the program decides a suitable average volume and matches every file to it.",
+    go: "Try vocal removal",
   },
   footer: {
     guides: "Guides",
