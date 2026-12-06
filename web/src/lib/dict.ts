@@ -69,7 +69,7 @@ const ko = {
     terms: "이용약관",
     privacy: "개인정보 처리방침",
     copyright: "저작권 침해 신고",
-    credits: "분리 모델: Ultimate Vocal Remover(UVR) 커뮤니티 모델, Mel-Band RoFormer(Kim). 감사합니다.",
+    credits: "분리 모델: Ultimate Vocal Remover(UVR) 커뮤니티 모델, Mel-Band RoFormer(Kim), 악기 분리 Demucs(Meta, MIT). 감사합니다.",
     legalNote: "",
   },
   guides: {
@@ -281,7 +281,7 @@ const en: Dict = {
     terms: "Terms",
     privacy: "Privacy",
     copyright: "Copyright notice",
-    credits: "Separation models: Ultimate Vocal Remover (UVR) community models, Mel-Band RoFormer (Kim). Thank you.",
+    credits: "Separation models: Ultimate Vocal Remover (UVR) community models, Mel-Band RoFormer (Kim), instrument separation by Demucs (Meta, MIT). Thank you.",
     legalNote: "English versions are translations for convenience. The Korean versions govern.",
   },
   guides: {
