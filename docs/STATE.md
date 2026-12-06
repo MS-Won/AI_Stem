@@ -1,6 +1,14 @@
 # 현재 상태
 
 ## 대표 확인
+- **★ 다음 세션 바로 이어서 (12-06 밤, /clear 전 저장)**:
+  1. **마케팅(하나씩 안내 중)**: 다음 = 지식iN 답변 1건. 대표가 지식iN에서 최근·미채택 질문(합창 MR/성가대 MR/찬양 MR 만들기/보컬 제거 반주/축가 MR) 하나를 골라 붙여 주면, `docs/company/marketing/2026-12-06-launch-channels.md` 답변 초안 1~3을 그 질문에 맞게 다듬어 줌(링크 없이 이름만). 지식iN은 크롬 도구로 못 염. 그 뒤: Reddit/Facebook 댓글, 네이버 광고(가입→단가).
+  2. **Product Hunt 12-16(수) 예약 완료**(launch_id 1345729, 한국 16일 17:00 시작, 24시간 댓글 응대). Product Hunt MCP 연결됨(user scope).
+  3. **음량 r1 판정 끝**: LR(보정 완화) 기준 미달, 대표는 꽉 찬 볼륨 선호 → 다음 연구는 **분리 단계가 리드·베이스를 깎는 문제**(01 리드 끊김, 06 베이스 출렁임). `listening/rounds/2026-12-06-loudness-r1/verdict.md`. 연구 기간 12-13까지.
+  4. **할 일 추가**: 4트랙 결과 화면에 A/B(복구 vs 일반 분리) 비교 다시 넣기(지금 Stem 있으면 숨김 → 차별점이 안 보임).
+  5. 해외 도구 모음 제출 완료: AlternativeTo·Future Tools·SaaSHub(무료 대기), Supertools 메일. 회사 메일 hello@ladidalab.com(Cloudflare Email Routing → 대표 Gmail, 받기 전용).
+  6. 오늘 배포: L1 로고 전체 반영(홈 히어로 포함), Stem 진입 시 "악기 분리(Stem)" 제목(/app?tool=stem), Stem 페이지 문구, 가이드 도식.
+  7. 미해결: VS Code 터미널 링크 Ctrl+클릭 안 됨 → 링크는 Start-Process 또는 크롬 도구로 열어 줌.
 - **Product Hunt (12-06)**: 런치 초안 완성(주소 ladidalab.com, L1 썸네일, 갤러리 3장, 첫 댓글, 카테고리 Design & Creative, **출시일 2026-12-16(수), 한국 시간 16일 17:00 시작**). 예약 버튼은 대표가 직접 누름(Schedule launch). 출시일 24시간 댓글 응대 필요. 초안: producthunt.com/posts/new/WL7YSLFNTWXJF2T2CVI3HXZBCD2NWN7VRT
 - **마케팅 진행(12-06)**: ① Product Hunt 예약 완료(12-16) ② AlternativeTo ③ Future Tools ④ SaaSHub 제출 완료(모두 무료 대기) → 다음 ⑤ Supertools. 회사 메일 hello@ladidalab.com 생김(Cloudflare Email Routing → 대표 Gmail, 받기 전용). 실행안 `docs/company/marketing/2026-12-06-launch-channels.md`
 - **다음 세션 먼저 (2026-12-06 저녁 정리, 사용량 한계로 중단)**:

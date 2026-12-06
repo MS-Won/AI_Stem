@@ -46,9 +46,8 @@
 - 큰 작업 단위(계획서 하나, 또는 하루 작업)가 끝나면: `auditor` 점검 → 대표 보고서 → `decisions.md`·STATE.md·todo.md 갱신 → 커밋 → **push** (평일 아침 예약 알림이 GitHub main을 읽는다).
 - 오래 걸리는 작업이 끝나거나 대표 결정이 필요해지면 푸시 알림을 보낸다.
 
-## Progress (2026-12-06 저녁)
-- **다음 세션은 `docs/STATE.md` 맨 위 '다음 세션 먼저' 5개부터.** 로컬 커밋만 남은 백그라운드 작업(가이드 도식, 음량 출렁임 연구) 확인 → push.
-- 운영 중: https://ladidalab.com Beta(무제한, 로그인 불필요), MR + **Stem 4트랙(12-06)**, 품질 분석 1단계, 가이드 6편(한/영).
-- 대표 결정 대기: 로고·기능 아이콘 시안 선택(L1~L3, I1~I3, 추천 L2+I1), 음량 출렁임 라운드 청취.
-- **확정된 결정(다시 묻지 말 것):** 기존 목록 + 유튜브 추출 안 함 / 업로드 가이드 3줄 / Stem은 복구 MR을 4트랙으로, 저장소 70% 넘으면 Stem만 건너뜀 / Demucs는 Beta만, 결제 전 교체(품질 중요) / 반복 채우기 접음 / 네이버 블로그 안 만듦(지식iN·카페·좁은 광고, 해외 도구 모음·Reddit·PH) / 마케팅은 대표 할 일을 하나씩 안내 / 링크는 Start-Process로 열어 줌(터미널 클릭 안 됨) / **답변은 한국어만**.
-- 운영 메모: 워커 `engine/run_worker.bat`(htdemucs 상주). verify-rls는 워커 끄고 1분 뒤. DB 조회는 PowerShell `npx.cmd supabase db query --remote --read-only`.
+## Progress (2026-12-06 밤)
+- **다음 세션은 `docs/STATE.md` 맨 위 '★ 다음 세션 바로 이어서' 7개부터.** 첫 일: 대표가 고른 지식iN 질문에 맞춰 답변 다듬기.
+- 운영 중: https://ladidalab.com Beta(무제한, 로그인 불필요), MR + Stem 4트랙, L1 로고. Product Hunt 12-16 예약.
+- **확정된 결정(다시 묻지 말 것):** 유튜브 추출 안 함 / 업로드 가이드 3줄 / Stem은 복구 MR을 4트랙으로 / Demucs는 Beta만, 결제 전 교체 / 반복 채우기 접음 / 음량 보정 완화(LR) 접음, 분리 단계 연구로 / 로고 L1·아이콘 I1 / 네이버 블로그 안 만듦 / 마케팅은 대표 할 일을 하나씩 / 링크는 Start-Process·크롬으로 열어 줌 / **답변은 한국어만**.
+- 운영 메모: 워커 `engine/run_worker.bat`. verify-rls는 워커 끄고 1분 뒤. DB 조회는 PowerShell `npx.cmd supabase db query --remote --read-only`.
