@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ModelCredits } from "@/components/ModelCredits";
 import {
   choirZones,
+  hasStems,
   processingMinutes,
   residualMarks,
   resultDownloads,
@@ -68,11 +69,21 @@ const EXT: Record<string, string> = {
   mr_restored_mp3: "mp3",
   mr_baseline_mp3: "mp3",
   vocals_mp3: "mp3",
+  drums_mp3: "mp3",
+  bass_mp3: "mp3",
+  other_mp3: "mp3",
 };
 
 function downloadName(original: string, key: string, t: Dict["result"]): string {
   const stem = original.replace(/\.[^.]+$/, "");
-  const kind = key === "mr_baseline_mp3" ? t.fileBaseline : key === "vocals_mp3" ? t.fileVocals : t.fileMr;
+  const kinds: Record<string, string> = {
+    mr_baseline_mp3: t.fileBaseline,
+    vocals_mp3: t.fileVocals,
+    drums_mp3: t.fileDrums,
+    bass_mp3: t.fileBass,
+    other_mp3: t.fileOther,
+  };
+  const kind = kinds[key] ?? t.fileMr;
   return `${stem} (${kind}).${EXT[key]}`;
 }
 
@@ -123,11 +134,16 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
   const sign = async (path: string, download?: string) =>
     (await results.createSignedUrl(path, ttl, download ? { download } : undefined)).data?.signedUrl ?? null;
 
-  const [restoredUrl, baselineUrl, vocalsUrl] = await Promise.all([
+  const withStems = hasStems(paths);
+  const [restoredUrl, baselineUrl, vocalsUrl, drumsUrl, bassUrl, otherUrl] = await Promise.all([
     sign(paths.mr_restored_mp3),
     sign(paths.mr_baseline_mp3),
     paths.vocals_mp3 ? sign(paths.vocals_mp3) : null,
+    withStems ? sign(paths.drums_mp3) : null,
+    withStems ? sign(paths.bass_mp3) : null,
+    withStems ? sign(paths.other_mp3) : null,
   ]);
+  const stemUrls = drumsUrl && bassUrl && otherUrl ? { drums: drumsUrl, bass: bassUrl, other: otherUrl } : null;
   const downloads = await Promise.all(
     resultDownloads(paths, lang).map(async (d) => ({
       ...d,
@@ -151,6 +167,7 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
           restoredUrl={restoredUrl}
           baselineUrl={baselineUrl}
           vocalsUrl={vocalsUrl}
+          stemUrls={stemUrls}
           zones={zones}
           marks={marks}
           durationS={report.duration_s}
@@ -197,7 +214,7 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
 function downloadClass(key: string, primary: boolean): string {
   const base = "inline-flex min-h-[52px] items-center gap-2.5 rounded-full px-[26px] no-underline";
   if (primary) return `${base} bg-accent font-bold text-on-accent`;
-  if (key === "mr_baseline_mp3" || key === "vocals_mp3") return `${base} border border-line text-text-sub`;
+  if (key !== "mr_restored_wav" && key !== "mr_restored_flac" && key !== "mr_restored_mp3") return `${base} border border-line text-text-sub`;
   return `${base} border border-text font-semibold text-text`;
 }
 

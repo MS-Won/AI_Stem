@@ -62,7 +62,15 @@ const DOWNLOAD_ORDER = [
   ["mr_restored_mp3", "dlRestoredMp3"],
   ["mr_baseline_mp3", "dlBaselineMp3"],
   ["vocals_mp3", "dlVocalsMp3"],
+  ["drums_mp3", "dlDrumsMp3"],
+  ["bass_mp3", "dlBassMp3"],
+  ["other_mp3", "dlOtherMp3"],
 ] as const;
+
+/** 악기 분리 트랙(드럼·베이스·그 밖)과 보컬이 모두 있을 때만 4트랙 믹서. 예전 작업·일부만 있는 작업은 보컬/MR 믹서. */
+export function hasStems(outputPaths: Record<string, string>): boolean {
+  return ["vocals_mp3", "drums_mp3", "bass_mp3", "other_mp3"].every((k) => !!outputPaths[k]);
+}
 
 export function resultDownloads(outputPaths: Record<string, string>, lang: Lang = "ko"): Download[] {
   const t = dict(lang).result;
@@ -165,14 +173,15 @@ export function addMark(marks: number[], t: number): number[] {
 
 /** 믹서 한 줄(트랙)의 상태. volume은 0~1. */
 export type Channel = { volume: number; mute: boolean; solo: boolean };
-export type Track = "vocals" | "mr";
+export type Track = "vocals" | "mr" | "drums" | "bass" | "other";
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /** 실제로 낼 음량: 뮤트가 가장 세고, 솔로가 하나라도 있으면 솔로 아닌 트랙은 끈다. master(전체 볼륨, 0~1)를 모든 트랙에 곱한다. */
-export function trackGains(ch: Record<Track, Channel>, master = 1): Record<Track, number> {
-  const anySolo = ch.vocals.solo || ch.mr.solo;
+export function trackGains<T extends string>(ch: Record<T, Channel>, master = 1): Record<T, number> {
+  const entries = Object.entries(ch) as [T, Channel][];
+  const anySolo = entries.some(([, c]) => c.solo);
   const m = clamp01(master);
   const gain = (c: Channel) => (c.mute || (anySolo && !c.solo) ? 0 : clamp01(c.volume) * m);
-  return { vocals: gain(ch.vocals), mr: gain(ch.mr) };
+  return Object.fromEntries(entries.map(([k, c]) => [k, gain(c)])) as Record<T, number>;
 }

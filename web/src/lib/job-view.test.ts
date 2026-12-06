@@ -3,6 +3,7 @@ import {
   barCount,
   canCancel,
   formatSize,
+  hasStems,
   addMark,
   choirZones,
   driftFix,
@@ -219,5 +220,42 @@ describe("믹서 (보컬/MR 볼륨·솔로·뮤트)", () => {
   it("전체 볼륨도 0~1로 자르고, 뮤트는 그대로 0", () => {
     expect(trackGains({ vocals: ch(1, true), mr: ch(1) }, 2)).toEqual({ vocals: 0, mr: 1 });
     expect(trackGains({ vocals: ch(), mr: ch() }, -1)).toEqual({ vocals: 0, mr: 0 });
+  });
+});
+
+describe("4트랙 믹서 (보컬·드럼·베이스·그 밖)", () => {
+  const ch = (volume = 1, mute = false, solo = false) => ({ volume, mute, solo });
+  const four = (over = {}) => ({ vocals: ch(), drums: ch(), bass: ch(), other: ch(), ...over });
+
+  it("드럼 솔로면 드럼만 volume×master", () => {
+    expect(trackGains(four({ drums: ch(0.5, false, true) }), 0.5)).toEqual({ vocals: 0, drums: 0.25, bass: 0, other: 0 });
+  });
+  it("베이스 뮤트+솔로는 0이고, 솔로가 있으므로 나머지도 0", () => {
+    expect(trackGains(four({ bass: ch(1, true, true) }))).toEqual({ vocals: 0, drums: 0, bass: 0, other: 0 });
+  });
+  it("솔로 없으면 모두 그대로", () => {
+    expect(trackGains(four({ other: ch(0.3) }))).toEqual({ vocals: 1, drums: 1, bass: 1, other: 0.3 });
+  });
+});
+
+describe("hasStems", () => {
+  const all = { vocals_mp3: "v", drums_mp3: "d", bass_mp3: "b", other_mp3: "o" };
+  it("네 트랙이 다 있을 때만 true", () => {
+    expect(hasStems(all)).toBe(true);
+    expect(hasStems({ vocals_mp3: "v", drums_mp3: "d", bass_mp3: "b" })).toBe(false);
+    expect(hasStems({})).toBe(false);
+  });
+});
+
+describe("resultDownloads 트랙", () => {
+  it("보컬 뒤에 드럼·베이스·그 밖", () => {
+    const d = resultDownloads({
+      other_mp3: "o", bass_mp3: "b", drums_mp3: "d", vocals_mp3: "v", mr_restored_mp3: "r", mr_baseline_mp3: "c",
+    });
+    expect(d.map((x) => x.key)).toEqual(["mr_restored_mp3", "mr_baseline_mp3", "vocals_mp3", "drums_mp3", "bass_mp3", "other_mp3"]);
+    expect(d.slice(3).map((x) => x.label)).toEqual(["드럼 · MP3", "베이스 · MP3", "그 밖 악기 · MP3"]);
+    expect(resultDownloads({ drums_mp3: "d", bass_mp3: "b", other_mp3: "o" }, "en").map((x) => x.label)).toEqual([
+      "Drums · MP3", "Bass · MP3", "Other instruments · MP3",
+    ]);
   });
 });

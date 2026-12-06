@@ -14,6 +14,8 @@ type Props = {
   baselineUrl: string;
   /** 보컬 트랙. 믹서가 생기기 전에 만든 작업에는 없다. */
   vocalsUrl: string | null;
+  /** 악기 분리 트랙. 있으면 보컬·드럼·베이스·그 밖 4트랙 믹서로 듣고 A/B는 숨긴다(4트랙은 복구 MR 기준). */
+  stemUrls: { drums: string; bass: string; other: string } | null;
   zones: { leftPct: number; widthPct: number }[];
   marks: { leftPct: number }[];
   durationS: number;
@@ -26,6 +28,10 @@ function mmss(s: number): string {
 }
 
 const FULL: Channel = { volume: 1, mute: false, solo: false };
+const STEM_TRACKS = ["vocals", "drums", "bass", "other"] as const;
+const AB_TRACKS = ["vocals", "mr"] as const;
+const pick = <K extends Track>(ch: Record<Track, Channel>, keys: readonly K[]) =>
+  Object.fromEntries(keys.map((k) => [k, ch[k]])) as Record<K, Channel>;
 
 /** 폰(iOS)은 audio.volume을 무시하므로 Web Audio 게인으로 음량을 바꾼다. 못 쓰는 환경이면 audio.volume으로 대신한다. */
 type Graph = { ctx: AudioContext; gains: Map<HTMLAudioElement, GainNode> };
@@ -44,15 +50,21 @@ function setGain(el: HTMLAudioElement, gain: number, graph: Graph | null) {
 /**
  * 같은 시각으로 맞춘 오디오(복구 MR, 일반 분리 MR, 보컬)를 함께 재생하고,
  * A/B 토글과 믹서는 각 트랙의 음량만 바꾼다. 그래서 바꿔도 재생 위치가 끊기지 않는다.
+ * 악기 분리 트랙이 있으면 보컬·드럼·베이스·그 밖 4트랙을 같은 시각으로 재생한다(보컬이 시계).
  */
-export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, marks, durationS, lang }: Props) {
+export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls, zones, marks, durationS, lang }: Props) {
   const t = dict(lang).player;
   const restored = useRef<HTMLAudioElement>(null);
   const baseline = useRef<HTMLAudioElement>(null);
   const vocals = useRef<HTMLAudioElement>(null);
+  const drums = useRef<HTMLAudioElement>(null);
+  const bass = useRef<HTMLAudioElement>(null);
+  const other = useRef<HTMLAudioElement>(null);
+  const stems = !!(stemUrls && vocalsUrl);
+  const clock = stems ? vocals : restored; // 재생 위치의 기준 트랙
   const graph = useRef<Graph | null>(null);
   const [graphReady, setGraphReady] = useState(false);
-  const [ch, setCh] = useState<Record<Track, Channel>>({ vocals: FULL, mr: FULL });
+  const [ch, setCh] = useState<Record<Track, Channel>>({ vocals: FULL, mr: FULL, drums: FULL, bass: FULL, other: FULL });
   const [master, setMaster] = useState(1);
   const [mode, setMode] = useState<"restored" | "baseline">("restored");
   const [playing, setPlaying] = useState(false);
@@ -91,14 +103,20 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
 
   // A/B 선택과 믹서 상태를 각 트랙 음량으로 옮긴다
   useEffect(() => {
-    const g = trackGains(vocalsUrl ? ch : { vocals: FULL, mr: FULL }, master);
+    if (stems) {
+      const g = trackGains(pick(ch, STEM_TRACKS), master);
+      const els = { vocals, drums, bass, other };
+      for (const k of STEM_TRACKS) if (els[k].current) setGain(els[k].current, g[k], graph.current);
+      return;
+    }
+    const g = trackGains(vocalsUrl ? pick(ch, AB_TRACKS) : { vocals: FULL, mr: FULL }, master);
     if (restored.current) setGain(restored.current, mode === "restored" ? g.mr : 0, graph.current);
     if (baseline.current) setGain(baseline.current, mode === "baseline" ? g.mr : 0, graph.current);
     if (vocals.current) setGain(vocals.current, g.vocals, graph.current);
-  }, [mode, ch, master, vocalsUrl, graphReady]);
+  }, [mode, ch, master, vocalsUrl, stems, graphReady]);
 
   function each(fn: (a: HTMLAudioElement) => void) {
-    for (const r of [restored, baseline, vocals]) if (r.current) fn(r.current);
+    for (const r of [restored, baseline, vocals, drums, bass, other]) if (r.current) fn(r.current);
   }
 
   /** 첫 재생(사용자 터치) 때 한 번 Web Audio 연결을 만든다. 전체 볼륨이 있어 보컬 트랙이 없는 예전 작업도 만든다. */
@@ -128,12 +146,14 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
     }
     ensureGraph();
     void graph.current?.ctx.resume();
-    const t = restored.current?.currentTime ?? 0;
+    const t = clock.current?.currentTime ?? 0;
+    const els: HTMLAudioElement[] = [];
     each((a) => {
       a.currentTime = t;
+      els.push(a);
     });
     try {
-      await Promise.all([restored.current?.play(), baseline.current?.play(), vocals.current?.play()]);
+      await Promise.all(els.map((a) => a.play()));
       setPlaying(true);
     } catch {
       each((a) => a.pause());
@@ -150,6 +170,16 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
   }
 
   function onTime() {
+    if (stems) {
+      const v = vocals.current;
+      if (!v) return;
+      for (const r of [drums, bass, other]) {
+        const a = r.current;
+        if (a && Math.abs(a.currentTime - v.currentTime) > DRIFT_S) a.currentTime = v.currentTime; // 모두 보컬에 맞춘다
+      }
+      setTime(v.currentTime);
+      return;
+    }
     const r = restored.current;
     const b = baseline.current;
     if (!r || !b) return;
@@ -169,9 +199,20 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
   return (
     <section className="flex flex-col gap-6 rounded-3xl border border-line bg-surface p-5 sm:p-7">
       {/* crossOrigin: Web Audio로 음량을 바꾸려면 필요하다(없으면 소리가 막힌다) */}
-      <audio ref={restored} src={restoredUrl} crossOrigin="anonymous" preload="auto" onTimeUpdate={onTime} onEnded={() => setPlaying(false)} onError={() => setLoadError(true)} />
-      <audio ref={baseline} src={baselineUrl} crossOrigin="anonymous" preload="auto" muted onError={() => setLoadError(true)} />
-      {vocalsUrl && <audio ref={vocals} src={vocalsUrl} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />}
+      {stems && stemUrls && vocalsUrl ? (
+        <>
+          <audio ref={vocals} src={vocalsUrl} crossOrigin="anonymous" preload="auto" onTimeUpdate={onTime} onEnded={() => setPlaying(false)} onError={() => setLoadError(true)} />
+          <audio ref={drums} src={stemUrls.drums} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />
+          <audio ref={bass} src={stemUrls.bass} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />
+          <audio ref={other} src={stemUrls.other} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />
+        </>
+      ) : (
+        <>
+          <audio ref={restored} src={restoredUrl} crossOrigin="anonymous" preload="auto" onTimeUpdate={onTime} onEnded={() => setPlaying(false)} onError={() => setLoadError(true)} />
+          <audio ref={baseline} src={baselineUrl} crossOrigin="anonymous" preload="auto" muted onError={() => setLoadError(true)} />
+          {vocalsUrl && <audio ref={vocals} src={vocalsUrl} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />}
+        </>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -195,6 +236,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
             {mmss(time)} / {mmss(durationS)}
           </span>
         </div>
+        {!stems && (
         <div role="group" aria-label={t.pick} className="flex rounded-full border border-line bg-bg p-1">
           <button
             type="button"
@@ -213,6 +255,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
             {t.restored}
           </button>
         </div>
+        )}
       </div>
 
       <button
@@ -246,7 +289,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
         {heights.map((p, i) => {
           const f = (i + 0.5) / heights.length;
           const choir = inZone(f);
-          const color = choir ? (isRestored ? "bg-accent" : "bg-wave-plain") : f < played ? "bg-text" : "bg-wave-plain-2";
+          const color = choir ? (isRestored || stems ? "bg-accent" : "bg-wave-plain") : f < played ? "bg-text" : "bg-wave-plain-2";
           return (
             <span
               key={i}
@@ -275,7 +318,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
       {vocalsUrl && (
         <div role="group" aria-label={t.mixer} className="flex flex-col gap-3 border-t border-line pt-5">
           <span className="text-sm font-semibold text-text-sub">{t.mixer}</span>
-          {(["vocals", "mr"] as const).map((k) => {
+          {(stems ? STEM_TRACKS : AB_TRACKS).map((k: Track) => {
             const name = t[k];
             const c = ch[k];
             const set = (p: Partial<Channel>) => setCh((prev) => ({ ...prev, [k]: { ...prev[k], ...p } }));
