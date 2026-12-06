@@ -188,3 +188,171 @@ dB. 유지는 높을수록(0에 가까울수록), 투영 누출은 낮을수록 
 2. (청취에서 BS-RoFormer·fullness가 나으면) 정식 청음 라운드 `listening/rounds/2026-12-0X-separation-r2/`를 5~7곡, 블라인드 X/Y로 만든다. viperx 라이선스 문의 문구도 준비한다.
 3. (지금 엔진이 나으면) 모델 교체 연구를 닫고 A1 투영만 반영 후보로 올린다(대표 승인 뒤 개발팀). 미세조정 장기안은 데이터(Dagstuhl, Slakh)만 받아 두고 1시간 메모리·속도 시험으로 끝낸다.
 4. 운영 위험(모델 파일 자동 삭제, 1비트 오류)을 개발팀에 넘긴다.
+
+---
+
+## 2일째 (12-07)
+
+### 대표 확인 청취 판정 (12-06 밤, 1일째 파일)
+- r02(01 실제 곡) 지금 엔진에 남은 소리
+  - 0:43~0:45: **합창이 조금 샌 것**
+  - 0:48~0:52: **드럼(두두둥 두두둥)**
+  - 지금 엔진은 드럼을 지키지만 합창도 일부 남긴다.
+- b02(01 정답 비교): **Gabox fullness v3가 가장 MR 같다(드럼이 현실적).** 숫자상 누출은 많았지만 귀로는 fullness가 이겼다.
+- r07(06 베이스): 셋 다 출렁인다. **B1(악기별 재구성)이 그나마 덜 출렁인다. 대신 베이스 볼륨이 조금 줄었다.**
+
+### 결론 (2일째)
+1. **정식 청음 라운드 r2를 만들었다.** `listening/rounds/2026-12-07-separation-r2/`, 7쌍, 블라인드 X/Y, 약 3.5분(다시 듣기 포함 5분 이내).
+   - 비교 방식: 분리만 바꿨다. 뒷단(합창 복구 strength 1.0, 음량 보정 6dB, 잔여 감쇄 -30dB)은 운영 워커와 같은 함수·같은 값으로 돌린 완성 MR이다. 양쪽 모두 반주에 A1 투영을 붙였다.
+   - 후보 A = Gabox fullness v3 단독 → 01 Circle of Life, 02 Bohemian Rhapsody, 03 Nella fantasia
+   - 후보 B = fullness v3와 Kim 평균(누출 절충) → 04 Do You Hear, 05 주기도문, 06 히브리 노예들의 합창
+   - 베이스 보정 → 07 에스메랄다
+   - 정답표는 `engine/out/listening/2026-12-07-separation-r2_key.json`에만 있다(커밋 안 함).
+2. **완성 MR에서는 분리 단계 차이가 줄어든다.**
+   - 클립 안 보컬 구간 반주 유지(중역·고역)가 후보 A는 +0.3~+2.8dB, 후보 B는 +0.5~+3.4dB 높다. 뒷단의 합창 복구·음량 보정이 지금 엔진 쪽 손실을 이미 일부 메운다.
+   - 01번에서는 후보 A의 남은 보컬이 지금 엔진보다 **+13.8dB** 많다(-49.0 → -35.2dB). 03번도 +7.3dB다. 숫자상 A2 위험이 큰 곳이다. 대표 귀로 확인한다(대표가 b02에서 fullness를 고른 것과 맞부딪힘).
+   - 후보 B는 세 곡 모두 남은 보컬이 지금 엔진보다 적다(-8 ~ -45dB). 재분리 측정은 같은 Kim으로 재므로 Kim이 섞인 B에 유리하다는 점은 감안한다.
+3. **베이스 보정은 효과가 작다.**
+   - 방식: B1 저역을 3초 평활 볼륨 보정한 뒤 A1으로 자른다.
+   - 06 클립에서 저역 급변이 52회에서 43회로 줄었다(B1 그대로는 41회, 원곡은 11회).
+   - 평가 창 120~250Hz는 -7.0dB에서 -6.6dB로 0.4dB 되살렸다. 지금 엔진(-6.2dB)보다는 아직 0.4dB 작다.
+   - 완성 MR(07번 클립)에서는 급변 53회 → 47회, 대역 유지는 같다.
+   - 대표가 'B1이 덜 출렁인다'고 들었으므로 확인용으로 라운드 07번에 넣었다.
+4. **라이선스: Gabox는 상업 사용 문의에 응해 온 기록이 있다.** HF 토론에서 확인한 내용은 다음과 같다.
+   - 유료 iOS 앱에는 "by Gabox" 출처 표기만으로 허락했다(#9, 2026-09).
+   - 다른 유료 앱(#12)에는 "상업 사용 자체는 문제없지만, 상업 제품에 직접 넣는 경우 라이선스비나 수익 배분 같은 계약을 이야기하고 싶다"며 Discord DM(`@gaboxr7`)으로 오라고 했다.
+   - → **무료 허락이 아닐 수 있다. 비용을 낼지는 대표 결정이다.**
+   - unwa(Resurrection 저자)는 HF 토론에서 "BS-Roformer SW는 원래 Apple Logic Pro에서 나왔다"고 적었다. 그래서 SW 계열(BS-Roformer-SW, Resurrection)은 상업 사용 후보에서 뺀다(사실 여부는 확인 못 함).
+5. **미세조정(갈래 C) 실측: 운영 워커와 GPU를 같이 쓰는 한 사실상 어렵다.**
+   - Kim은 2.28억 매개변수다. 이 구현에서는 그래디언트 체크포인팅 옵션이 메모리를 줄이지 못했다.
+   - 학습 한 스텝 최대 메모리: 1초 조각 5.83GB(0.26초/스텝), 2초 조각은 6.6GB 상한에서 메모리 부족, 3초 조각은 6.6GB 상한에서 메모리 부족이었다.
+   - 커뮤니티 학습은 보통 8~11초 조각을 쓴다. 이 PC에서 하려면 워커를 끄고 12GB를 다 쓰거나(그래도 3~4초 정도로 추정), 8비트 옵티마이저나 층 얼리기 같은 추가 작업, 또는 GPU 대여가 필요하다.
+6. **피아노·현악 분리 가능성**: 피아노는 된다(htdemucs_6s, BS-Roformer-SW). **현악 전용 모델은 audio-separator 0.48 목록에 없다.** 아래 '5. 피아노·현악'.
+
+### 1. 청음 라운드 r2 클립별 숫자 (참고용, 완성 MR 기준)
+- 유지는 클립 안 보컬 구간에서 원곡 대비 dB다. '남은 보컬'은 Kim 재분리 기준이고 낮을수록 좋다.
+- 후보 이름은 정답 공개 전이라 대표에게 보여 주지 않는다. task.md에는 적지 않았다.
+
+| 번호 | 곡 | 후보 | 유지 저역/중역/고역: 지금 엔진 → 후보 | 남은 보컬: 지금 엔진 → 후보 | 저역 급변: 지금 엔진 → 후보 (원곡) |
+|---|---|---|---|---|---|
+| 01 | Circle of Life 0:38~0:54 | A fullness | -1.1/-13.5/-10.9 → -0.8/-13.2/-9.9 | -49.0 → **-35.2** | 50 → 47 (26) |
+| 02 | Bohemian Rhapsody 2:20~2:35 | A | +1.5/-4.8/-5.2 → +2.0/-4.2/-3.8 | -64.5 → -81.1 | 60 → 59 (48) |
+| 03 | Nella fantasia 1:24~1:39 | A | +3.0/-3.2/-16.8 → +3.5/-2.7/-14.0 | -56.6 → -49.3 | 34 → 34 (20) |
+| 04 | Do You Hear 1:09.5~1:24.5 | B 절충 | +1.4/-3.3/-3.9 → +2.8/-1.7/-2.1 | -78.9 → -87.3 | 61 → 58 (48) |
+| 05 | 주기도문 0:54~1:09 | B | -5.4/-5.4/-14.7 → -5.2/-4.9/-14.0 | -56.6 → -101.3 | 57 → 60 (37) |
+| 06 | 히브리 노예들의 합창 2:37.5~2:52.5 | B | -0.4/-5.7/-4.3 → +1.6/-2.8/-0.9 | -63.0 → -99.9 | 61 → 61 (55) |
+| 07 | 에스메랄다 1:51~2:06 | 베이스 보정 | -5.7/-4.0/-12.3 → -5.6/-4.1/-12.5 | -63.4 → -64.9 | **53 → 47** (11) |
+
+- 저역 유지가 +값인 곳은 음량 보정(최대 +6dB)이 원곡보다 키운 곳이다. 이미 알려진 A1 초과이고, 양쪽 모두 같은 뒷단이다.
+- 수치 원본: `engine/out/research/sepbench2/full/round2_measure.json`, 완성 MR `engine/out/research/sepbench2/full/<sid>/<후보>_final.npy`, 처리 기록 `mr_log.json`
+
+### 2. 베이스 보정 시험 (06 클립 r07, 1:46~2:10)
+| 방식 | 평가 창 120~250Hz | 30~120Hz | 저역 급변(원곡 11) | 남은 보컬 전체 |
+|---|---|---|---|---|
+| 지금 엔진 + A1 | -6.2 | -0.6 | 52 | -75.7 |
+| 저역 B1 그대로 + 위는 지금 엔진 | -7.0 | -0.2 | 41 | -57.2 |
+| 저역 B1 + 곡 전체 고정 이득 | -7.0 | -0.2 | 41 | -57.2 (보정량 0, 상한 1에 걸림) |
+| **저역 B1 + 3초 평활 보정** (라운드 07) | -6.6 | -0.2 | 43 | -57.2 |
+| 저역 B1 + 6초 / 1.5초 평활 | -6.7 / -6.6 | -0.1 / -0.2 | 46 / 45 | -57.2 |
+| 저역 B1 + 3초 평활 + 위는 fullness | -6.3 | -0.1 | 46 | -87.4 |
+| fullness + A1 | -5.5 | -0.1 | 52 | -83.7 |
+
+- 보정은 칸마다 원곡을 넘지 않게 잘랐다(A1). 이득 상한은 +6dB다. 스크립트는 `engine/scripts/bassfix.py`.
+- 06 클립의 재분리 누출은 후보마다 -57 ~ -88dB로 흔들린다. 저역만 바꾼 후보에서도 18dB씩 움직여 믿기 어렵다(1일째와 같은 한계). 그래서 누출 판단은 07번 청취로 한다.
+
+### 3. 라이선스 문의 초안 (보내는 것은 대표)
+**보내는 곳**
+- Gabox: HF 저장소 토론 https://huggingface.co/GaboxR67/MelBandRoformers/discussions 에 새 글을 쓴다. 저자가 다른 문의자에게 Discord DM(`@gaboxr7`)으로 오라고 했으므로, 글을 올린 뒤 Discord로도 같은 문구를 보낸다.
+  - 원본 파일: `melbandroformers/instrumental/inst_gaboxFv3.ckpt`. SHA-256 `fbb229209a8942d34664e19d2f4862e357ea3108a4e8c04b69aa0aba523a4481`이 우리 파일과 같다.
+- becruily inst(필요할 때): HF 저장소 토론 https://huggingface.co/becruily/mel-band-roformer-instrumental/discussions. 저장소에 라이선스 표기와 연락처가 없다.
+  - 파일 SHA-256 `a8da6632a1c25efb1c9be783ce9ea367d226d4b918cd6c3717c8b1d7a396041d`
+- viperx BS-RoFormer(필요할 때): **저자 본인의 공개 연락 채널을 확인하지 못했다.** 가중치는 UVR 배포 저장소(github.com/TRvlvr/model_repo)로만 퍼져 있다. 연락처를 찾기 전에는 보내지 않는 것을 권한다.
+
+**문구 (Gabox용, 그대로 붙여 넣기)**
+```
+Title: Commercial use request for inst_gaboxFv3 (Instrumental Fullness v3) in a hosted web service — Ladida Lab
+
+Hi Gabox,
+
+Thank you for sharing your models with the community.
+
+I run Ladida Lab (https://ladidalab.com), a small web tool that makes full backing tracks
+(instrumentals) from songs with choirs: church choirs, musicals and worship songs.
+Users upload a song in the browser, separation runs on our own server GPU, and only the
+processed audio is returned. The checkpoint itself is never distributed to users.
+
+In our blind listening tests, your Instrumental Fullness v3 model kept the accompaniment
+(especially drums) much fuller under loud choirs than the models we use now.
+
+The checkpoint we would use:
+- File: melbandroformers/instrumental/inst_gaboxFv3.ckpt
+  (packaged in python-audio-separator as mel_band_roformer_instrumental_fullness_v3_gabox.ckpt)
+- SHA-256: fbb229209a8942d34664e19d2f4862e357ea3108a4e8c04b69aa0aba523a4481
+- Use: server-side inference only, no redistribution or rehosting of the file
+
+Our status: we are a free beta today (no payments). We plan to start paid plans
+(small subscriptions or per-song pricing) in the coming months. We are a one-person team
+and do not have revenue yet.
+
+Could you let us know whether we may use this checkpoint (1) during the free beta and
+(2) after paid plans start, and on what terms? We will credit it on our site, for example
+"Instrumental Fullness v3 — by Gabox". If you prefer a licensing fee or revenue share,
+we are open to discussing it; please tell us what you have in mind.
+
+Thank you,
+<대표 이름>
+Ladida Lab — hello@ladidalab.com
+```
+- becruily용은 위 문구에서 이름, 파일(`mel_band_roformer_instrumental_becruily.ckpt`), SHA-256만 바꾼다.
+- 문구에 '블라인드 청취에서 좋았다'는 말이 있으므로, 라운드 r2 판정 뒤에 보낸다. 판정 전에 보내려면 그 문장을 "In our tests"로 바꾼다.
+
+### 4. 미세조정 메모리·속도 실측 (갈래 C)
+- 스크립트 `engine/scripts/finetune_probe.py`. 무작위 입력, 배치 1, fp16, AdamW로 한 스텝을 쟀다. 운영 워커를 보호하려고 이 프로세스 GPU 상한을 걸었다(4.8GB, 6.6GB).
+- 측정할 때 워커는 4.4GB를 쓰고 있었다.
+
+| 조각 길이 | 체크포인팅 | 상한 | 결과 |
+|---|---|---|---|
+| 0.5초 / 1초 / 2초 (순전파+역전파만, 옵티마이저 없음) | 켬 | 6.6GB | 최대 2.57 / 4.05 / 5.86GB |
+| 1초 (옵티마이저 포함) | 켬 / 끔 | 6.6GB | **5.83GB, 0.26초/스텝**(켜나 끄나 같음) |
+| 2초 (앞 3층 얼림) | 켬 | 6.6GB | 메모리 부족 |
+| 3초 이상 | 켬 | 4.8GB / 6.6GB | 메모리 부족 |
+
+- 해석
+  - 조각 1초마다 활성 메모리가 약 1.6GB씩 는다. 이 구현의 `use_torch_checkpoint`는 효과가 없었다(같은 최대값).
+  - 1초 조각으로 학습하면 모델이 긴 맥락(합창 화음, 리듬)을 못 본다. 쓸 만한 학습은 어렵다.
+- 다음에 할 수 있는 것(지금은 안 함)
+  - (a) 워커를 끄는 밤에 12GB 전체로 다시 잰다(대표 승인 필요).
+  - (b) 8비트 옵티마이저나 층 얼리기를 고쳐 다시 잰다.
+  - (c) 클라우드 GPU(24GB 이상)를 빌린다. 비용은 대표 결정이다.
+
+### 5. 피아노·현악 (대표 질문: '그 밖' 트랙에서 피아노·현악을 따로 뽑을 수 있나)
+**결론: 피아노는 된다. 현악 전용 모델은 audio-separator 0.48 목록(169개)에 없다.** 목록에서 piano, string, violin, guitar, orchestra, wind 등으로 찾은 결과는 다음 세 가지뿐이다.
+
+| 모델 | 트랙 | 처리 시간(60초 오디오) / GPU | 가중치 라이선스 |
+|---|---|---|---|
+| `htdemucs.yaml` (지금 Stem) | drums, bass, other, vocals | 9.3초 / 0.54GB | 불명(원저자 "가중치 라이선스 불분명") |
+| `htdemucs_6s.yaml` | + **piano**, guitar | 9.2초 / 0.58GB | 불명. 원저자 README: 6-source는 Meta 내부 데이터로만 학습해 "CC-NC-BY가 적용될 가능성" → **상업 사용 위험 높음** |
+| `BS-Roformer-SW.ckpt` | + **piano**, guitar | 19.5초 / 1.44GB | 불명. unwa가 HF 토론에서 "원래 Apple Logic Pro에서 나왔다"고 적음(확인 못 함) → **상업 사용 제외 권장** |
+| `17_HP-Wind_Inst-UVR.pth` (참고) | woodwinds / 나머지 | (안 돌림) | UVR 자체 모델(MIT, 출처 표기 요청). 관악만이고 현악은 아님 |
+
+- 시험: 지금 Stem 입력(복구 MR)에서 30초씩 두 곳을 잘랐다. htdemucs_6s로 곡 전체를 훑어 피아노와 '그 밖'이 비슷한 크기로 섞인 곳을 골랐다.
+  - 겟세마네 0:10~0:40
+  - Nella fantasia 3:10~3:40
+- 에너지 비율(클립 전체 대비 dB)
+  - 겟세마네: 지금 Stem의 '그 밖' -2.4. 6s에서는 피아노 -6.5, 그 밖 -5.9, 기타 -15.5. SW에서는 피아노 -6.4, 그 밖 -5.3.
+  - Nella fantasia: 지금 '그 밖' -2.0. 6s에서는 피아노 -5.7, 그 밖 -5.7. SW에서는 피아노 -6.2, 그 밖 -4.4.
+- 두 모델의 피아노 트랙 일치도(한쪽을 정답으로 본 오차비)는 6.3~6.8dB다. 피아노를 대체로 비슷하게 뽑지만 깨끗하게 일치하지는 않는다. 정답이 없으니 품질은 귀로 판정한다.
+- 처음 고른 Seasons of Love 0:00~0:40은 피아노만 있는 곳이었다(6s, SW 모두 피아노가 거의 전부라 비교가 안 됨). 그래서 위 두 곳으로 바꿨다.
+- **현악은 6s, SW 모두 '그 밖'에 남는다.** 현악을 따로 뽑으려면 목록 밖 모델을 찾아 붙이거나 직접 학습해야 한다. 오늘은 조사하지 않았다(추측하지 않음).
+- **대표 청취(1분)**: `engine/out/research/stem6/s16/` (Nella fantasia 3:10~3:40)
+  - 듣는 순서: `htdemucs_other.wav`(지금 '그 밖') → `htdemucs_6s_piano.wav` → `htdemucs_6s_other.wav`(피아노를 뺀 나머지, 현악이 여기 남음) → `BS-Roformer-SW_piano.wav`
+  - 들을 곳: 0:00~0:15만 들어도 된다.
+  - 질문: 피아노가 따로 깨끗하게 들리는가, 현악이 피아노 트랙에 섞이는가?
+  - 같은 구성의 겟세마네는 `engine/out/research/stem6/s09/`에 있다(선택).
+- 스크립트 `engine/scripts/stem6_probe.py`, 수치 `engine/out/research/stem6/log.json`
+
+### 다음 할 일 (3일째 이후)
+1. 대표가 라운드 r2를 판정한다(5분 이내). 판정은 `verdict.md`에 적는다.
+2. 후보 A나 B가 이기면: 라이선스 문의를 보낸다(대표). 허락 조건이 나오기 전까지 엔진 반영은 보류한다. Beta에만 쓸지도 대표가 결정한다.
+3. 07번이 이기면: 베이스 보정을 반영 후보로 올린다. 다만 htdemucs 가중치 라이선스가 불명이라 4-stem 재료를 Apache-2.0 4-stem 모델로 바꾸는 시험이 먼저다(1일째 '시험하지 않은 것').
+4. 피아노 분리를 원하면 라이선스 문제(6s는 CC-NC 가능성, SW는 출처 문제)부터 대표와 정한다. 현악은 지금 쓸 수 있는 모델이 없다.
