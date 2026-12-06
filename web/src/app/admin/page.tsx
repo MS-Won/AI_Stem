@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
 
@@ -47,6 +49,7 @@ export default function AdminPage() {
 }
 
 async function Overview() {
+  await connection(); // 요청 때만 렌더링(미리 렌더링 중 Supabase 세션 확인·현재 시각이 Date.now()를 불러 콘솔 오류)
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) notFound();
@@ -62,7 +65,12 @@ async function Overview() {
 
   return (
     <>
-      <h1 className="m-0 text-3xl font-extrabold tracking-tight">이용 현황</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="m-0 text-3xl font-extrabold tracking-tight">이용 현황</h1>
+        <Link href="/admin/quality" className="text-sm text-text-sub">
+          품질 분석
+        </Link>
+      </div>
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         <Stat label="오늘 작업" value={today.length} />
         <Stat label="전체 작업(최근 500)" value={rows.length} />

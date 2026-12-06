@@ -213,4 +213,11 @@ describe("믹서 (보컬/MR 볼륨·솔로·뮤트)", () => {
   it("볼륨은 0~1로 자른다", () => {
     expect(trackGains({ vocals: ch(-1), mr: ch(3) })).toEqual({ vocals: 0, mr: 1 });
   });
+  it("전체 볼륨은 모든 트랙에 곱한다", () => {
+    expect(trackGains({ vocals: ch(0.5), mr: ch(1) }, 0.5)).toEqual({ vocals: 0.25, mr: 0.5 });
+  });
+  it("전체 볼륨도 0~1로 자르고, 뮤트는 그대로 0", () => {
+    expect(trackGains({ vocals: ch(1, true), mr: ch(1) }, 2)).toEqual({ vocals: 0, mr: 1 });
+    expect(trackGains({ vocals: ch(), mr: ch() }, -1)).toEqual({ vocals: 0, mr: 0 });
+  });
 });

@@ -40,7 +40,21 @@ def test_pipeline_writes_all_outputs(tmp_path, song):
     rep = run_pipeline(path, out, seps)
     for f in ["mr_baseline.wav", "mr_restored.wav", "mr_baseline.mp3", "mr_restored.mp3", "vocals.wav", "vocals.mp3", "report.json"]:
         assert (out / f).exists()
-    assert json.loads((out / "report.json").read_text(encoding="utf-8")) == rep
+    on_disk = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert on_disk == {k: v for k, v in rep.items() if k != "analysis"}
+
+
+def test_pipeline_returns_analysis_but_keeps_it_out_of_report_file(tmp_path, song):
+    """분석은 사용자와 끊어 따로 저장한다(대표 결정 2026-12-04). 결과 폴더의 report.json에는 넣지 않는다."""
+    path, seps = song(2)
+    out = tmp_path / "out"
+    rep = run_pipeline(path, out, seps, PipelineConfig(write_mp3=False))
+    a = rep["analysis"]
+    assert a["schema_version"] == 1
+    assert "error" not in a["quality"]
+    assert a["file_info"]["format"] == "wav"
+    assert a["quality"]["a1_violation_ratio"] is not None
+    assert "analysis" not in json.loads((out / "report.json").read_text(encoding="utf-8"))
 
 
 def test_pipeline_skips_mp3_when_disabled(tmp_path, song):

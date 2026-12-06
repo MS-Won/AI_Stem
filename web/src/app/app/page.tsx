@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ModelCredits } from "@/components/ModelCredits";
@@ -23,6 +24,7 @@ export default function AppPage() {
 async function Dashboard() {
   const lang = await requestLang();
   const t = dict(lang).app;
+  await connection(); // 요청 때만 렌더링(미리 렌더링 중 Supabase 세션 확인·현재 시각이 Date.now()를 불러 콘솔 오류)
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return <AnonStart lang={lang} />;

@@ -53,6 +53,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
   const graph = useRef<Graph | null>(null);
   const [graphReady, setGraphReady] = useState(false);
   const [ch, setCh] = useState<Record<Track, Channel>>({ vocals: FULL, mr: FULL });
+  const [master, setMaster] = useState(1);
   const [mode, setMode] = useState<"restored" | "baseline">("restored");
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -90,19 +91,19 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
 
   // A/B 선택과 믹서 상태를 각 트랙 음량으로 옮긴다
   useEffect(() => {
-    const g = trackGains(vocalsUrl ? ch : { vocals: FULL, mr: FULL });
+    const g = trackGains(vocalsUrl ? ch : { vocals: FULL, mr: FULL }, master);
     if (restored.current) setGain(restored.current, mode === "restored" ? g.mr : 0, graph.current);
     if (baseline.current) setGain(baseline.current, mode === "baseline" ? g.mr : 0, graph.current);
     if (vocals.current) setGain(vocals.current, g.vocals, graph.current);
-  }, [mode, ch, vocalsUrl, graphReady]);
+  }, [mode, ch, master, vocalsUrl, graphReady]);
 
   function each(fn: (a: HTMLAudioElement) => void) {
     for (const r of [restored, baseline, vocals]) if (r.current) fn(r.current);
   }
 
-  /** 첫 재생(사용자 터치) 때 한 번 Web Audio 연결을 만든다. 보컬 트랙이 있을 때만 필요하다. */
+  /** 첫 재생(사용자 터치) 때 한 번 Web Audio 연결을 만든다. 전체 볼륨이 있어 보컬 트랙이 없는 예전 작업도 만든다. */
   function ensureGraph() {
-    if (!vocalsUrl || graph.current) return;
+    if (graph.current) return;
     try {
       const ctx = new AudioContext();
       const gains = new Map<HTMLAudioElement, GainNode>();
@@ -256,6 +257,20 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, zones, ma
           );
         })}
       </button>
+
+      <div className="flex items-center gap-2 sm:gap-3">
+        <span className="w-16 shrink-0 text-[15px] font-semibold sm:w-24">{t.master}</span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(master * 100)}
+          aria-label={t.master}
+          onChange={(e) => setMaster(Number(e.target.value) / 100)}
+          className="h-11 min-w-0 flex-1 accent-accent"
+        />
+        <span className="w-10 shrink-0 text-right font-mono text-xs text-text-sub">{Math.round(master * 100)}</span>
+      </div>
 
       {vocalsUrl && (
         <div role="group" aria-label={t.mixer} className="flex flex-col gap-3 border-t border-line pt-5">

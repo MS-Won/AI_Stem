@@ -167,9 +167,12 @@ export function addMark(marks: number[], t: number): number[] {
 export type Channel = { volume: number; mute: boolean; solo: boolean };
 export type Track = "vocals" | "mr";
 
-/** 실제로 낼 음량: 뮤트가 가장 세고, 솔로가 하나라도 있으면 솔로 아닌 트랙은 끈다. */
-export function trackGains(ch: Record<Track, Channel>): Record<Track, number> {
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** 실제로 낼 음량: 뮤트가 가장 세고, 솔로가 하나라도 있으면 솔로 아닌 트랙은 끈다. master(전체 볼륨, 0~1)를 모든 트랙에 곱한다. */
+export function trackGains(ch: Record<Track, Channel>, master = 1): Record<Track, number> {
   const anySolo = ch.vocals.solo || ch.mr.solo;
-  const gain = (c: Channel) => (c.mute || (anySolo && !c.solo) ? 0 : Math.min(1, Math.max(0, c.volume)));
+  const m = clamp01(master);
+  const gain = (c: Channel) => (c.mute || (anySolo && !c.solo) ? 0 : clamp01(c.volume) * m);
   return { vocals: gain(ch.vocals), mr: gain(ch.mr) };
 }

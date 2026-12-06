@@ -58,3 +58,10 @@ class SupabaseJobStore:
 
     def mark_files_deleted(self, job_id: str) -> None:
         self.c.rpc("mark_files_deleted", {"p_job_id": job_id}).execute()
+
+    def save_analysis(self, analysis: dict) -> None:
+        self.c.rpc("save_analysis", {
+            "p_schema_version": int(analysis.get("schema_version", 1)),
+            "p_file_info": analysis.get("file_info", {}),
+            "p_quality": {**analysis.get("quality", {}), "elapsed_s": analysis.get("elapsed_s")},
+        }).execute()
