@@ -6,14 +6,19 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function OpengraphImage() {
-  const bars = [0.35, 0.7, 1, 0.55, 0.8, 0.45, 0.9, 0.6];
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#151515", color: "#f2f2f2" }}>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 14, height: 120, marginBottom: 48 }}>
-          {bars.map((h, i) => (
-            <div key={i} style={{ width: 22, height: 120 * h, borderRadius: 11, background: i === 2 || i === 6 ? "#ff4a5f" : "#5b6270" }} />
-          ))}
+        {/* 로고 L1 디·다 음표(12-06) + 이름 */}
+        <div style={{ display: "flex", alignItems: "center", gap: 28, marginBottom: 48 }}>
+          <svg width="120" height="120" viewBox="0 0 64 64">
+            <polygon points="20,13.5 51,6 51,15 20,22.5" fill="#fffbeb" />
+            <rect x="20" y="15" width="6.5" height="33" fill="#fffbeb" />
+            <rect x="44.5" y="9" width="6.5" height="33" fill="#fffbeb" />
+            <circle cx="17.5" cy="47.5" r="9" fill="#fffbeb" />
+            <circle cx="42" cy="41.5" r="9" fill="#ff4a5f" />
+          </svg>
+          <div style={{ fontSize: 56, fontWeight: 800, color: "#fffbeb" }}>Ladida Lab</div>
         </div>
         <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.1 }}>AI Voice Removal,</div>
         <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.1, color: "#ff4a5f" }}>with Recovery.</div>

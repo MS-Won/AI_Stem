@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="548" height="128" viewBox="0 0 548 128">
   <title>Ladida Lab</title>
-  <!-- 투명 배경, 밝은 바탕용(글자·막대 #151515). 글자는 TASA Orbiter(ExtraBold). -->
-  <g transform="translate(8 8) scale(4)">
-    <rect x="2" y="10" width="3" height="8" rx="1.5" fill="#151515"/>
-    <rect x="8" y="5" width="3" height="18" rx="1.5" fill="#151515"/>
-    <rect x="14" y="2" width="3" height="24" rx="1.5" fill="#ff4a5f"/>
-    <rect x="20" y="7" width="3" height="14" rx="1.5" fill="#151515"/>
+  <!-- 투명 배경, 밝은 바탕용(글자·음표 #151515). 글자는 TASA Orbiter(ExtraBold). -->
+  <g transform="translate(-5 1.5) scale(2)">
+    <polygon points="20,13.5 51,6 51,15 20,22.5" fill="#151515"/>
+    <rect x="20" y="15" width="6.5" height="33" fill="#151515"/>
+    <rect x="44.5" y="9" width="6.5" height="33" fill="#151515"/>
+    <circle cx="17.5" cy="47.5" r="9" fill="#151515"/>
+    <circle cx="42" cy="41.5" r="9" fill="#ff4a5f"/>
   </g>
   <text x="124" y="87" textLength="400" lengthAdjust="spacing" fill="#151515"
         font-family="'TASA Orbiter', 'TASA Orbiter Display', Inter, 'Segoe UI', Arial, sans-serif"

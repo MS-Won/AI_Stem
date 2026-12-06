@@ -1,34 +1,47 @@
 import Link from "next/link";
 
+/** 기능 아이콘 I1 "가는 선"(로고 L1과 짝, 12-06). 32 격자, 선 2, 둥근 끝. 카드 바탕(--surface)으로 선을 끊는다. */
 function Icon({ variant }: { variant: "cut" | "stem" | "balance" }) {
   if (variant === "cut") {
+    // MR 만들기: 마이크 + 빨간 사선
     return (
-      <svg width="40" height="28" viewBox="0 0 40 28" fill="none">
-        <rect x="0" y="10" width="6" height="8" rx="1" fill="var(--wave-plain)" />
-        <rect x="11" y="4" width="6" height="20" rx="1" fill="var(--wave-plain-2)" />
-        <rect x="22" y="0" width="6" height="28" rx="1" fill="var(--accent)" />
-        <rect x="33" y="8" width="6" height="12" rx="1" fill="var(--wave-plain)" />
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <g stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="11.5" y="4" width="9" height="15" rx="4.5" />
+          <path d="M7.5,15 a8.5,8.5 0 0 0 17,0" />
+          <path d="M16,23.5 V28 M11.5,28 H20.5" />
+        </g>
+        <path d="M6,5 L26,27" stroke="var(--surface)" strokeWidth="6" strokeLinecap="round" />
+        <path d="M6,5 L26,27" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
     );
   }
   if (variant === "stem") {
+    // 악기 분리: 한 줄기가 세 갈래로
     return (
-      <svg width="40" height="28" viewBox="0 0 40 28" fill="none">
-        <rect x="0" y="2" width="6" height="8" rx="1" fill="var(--wave-plain-2)" />
-        <rect x="0" y="18" width="6" height="8" rx="1" fill="var(--wave-plain)" />
-        <rect x="17" y="0" width="6" height="12" rx="1" fill="var(--accent)" />
-        <rect x="17" y="16" width="6" height="12" rx="1" fill="var(--wave-plain-2)" />
-        <rect x="34" y="6" width="6" height="16" rx="1" fill="var(--wave-plain)" />
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <g stroke="var(--text)" strokeWidth="2" strokeLinecap="round">
+          <path d="M5,16 H13 C19,16 19,7 25,7" />
+          <path d="M13,16 H25" />
+          <path d="M13,16 C19,16 19,25 25,25" />
+        </g>
+        <circle cx="5" cy="16" r="2.4" fill="var(--text)" />
+        <circle cx="26.5" cy="7" r="2.6" fill="var(--accent)" />
+        <circle cx="26.5" cy="16" r="2.6" fill="var(--text)" />
+        <circle cx="26.5" cy="25" r="2.6" fill="var(--text)" />
       </svg>
     );
   }
+  // 음량 밸런싱: 기준선에 정렬된 페이더
   return (
-    <svg width="40" height="28" viewBox="0 0 40 28" fill="none">
-      <rect x="0" y="16" width="6" height="12" rx="1" fill="var(--wave-plain)" />
-      <rect x="11" y="10" width="6" height="18" rx="1" fill="var(--wave-plain-2)" />
-      <rect x="22" y="10" width="6" height="18" rx="1" fill="var(--accent)" />
-      <rect x="33" y="10" width="6" height="18" rx="1" fill="var(--wave-plain)" />
-      <line x1="0" y1="10" x2="40" y2="10" stroke="var(--line)" strokeWidth="1" strokeDasharray="2 2" />
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M3,16 H29" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeDasharray="1 3.2" />
+      <path d="M8,4 V28 M16,4 V28 M24,4 V28" stroke="var(--wave-plain-2)" strokeWidth="2" strokeLinecap="round" />
+      <g fill="var(--surface)" stroke="var(--text)" strokeWidth="2">
+        <rect x="4.5" y="13" width="7" height="6" rx="2" />
+        <rect x="12.5" y="13" width="7" height="6" rx="2" />
+        <rect x="20.5" y="13" width="7" height="6" rx="2" />
+      </g>
     </svg>
   );
 }

@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 512 512">
   <title>Ladida Lab</title>
-  <!-- 투명 배경, 어두운 바탕용(막대 #fffbeb). 밝은 바탕에는 -onlight 파일을 쓴다. -->
-  <g transform="translate(96 76.8) scale(12.8)">
-    <rect x="2" y="10" width="3" height="8" rx="1.5" fill="#fffbeb"/>
-    <rect x="8" y="5" width="3" height="18" rx="1.5" fill="#fffbeb"/>
-    <rect x="14" y="2" width="3" height="24" rx="1.5" fill="#ff4a5f"/>
-    <rect x="20" y="7" width="3" height="14" rx="1.5" fill="#fffbeb"/>
+  <!-- 투명 배경, 어두운 바탕용(음표 #fffbeb). 밝은 바탕에는 -onlight 파일을 쓴다. -->
+  <!-- 로고 L1 디·다 음표(12-06): 이음줄로 묶인 8분음표 두 개 -->
+  <g transform="translate(41.8 31) scale(7.2)">
+    <polygon points="20,13.5 51,6 51,15 20,22.5" fill="#fffbeb"/>
+    <rect x="20" y="15" width="6.5" height="33" fill="#fffbeb"/>
+    <rect x="44.5" y="9" width="6.5" height="33" fill="#fffbeb"/>
+    <circle cx="17.5" cy="47.5" r="9" fill="#fffbeb"/>
+    <circle cx="42" cy="41.5" r="9" fill="#ff4a5f"/>
   </g>
 </svg>

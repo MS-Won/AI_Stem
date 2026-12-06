@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="548" height="128" viewBox="0 0 548 128">
   <title>Ladida Lab</title>
-  <!-- 글자는 사이트 글꼴 TASA Orbiter(ExtraBold)로 그린다. 글꼴이 없는 PC에서는 대체 글꼴로 보이므로, PNG로 굳힐 때는 TASA Orbiter가 설치된 환경에서 변환한다. -->
+  <!-- 글자는 사이트 글꼴 TASA Orbiter(ExtraBold)로 그린다. 글꼴이 없는 PC에서는 대체 글꼴로 보이므로, PNG로 굳힐 때는 글꼴을 불러온 환경에서 변환한다. -->
   <rect width="548" height="128" rx="0" fill="#151515"/>
-  <g transform="translate(8 8) scale(4)">
-    <rect x="2" y="10" width="3" height="8" rx="1.5" fill="#fffbeb"/>
-    <rect x="8" y="5" width="3" height="18" rx="1.5" fill="#fffbeb"/>
-    <rect x="14" y="2" width="3" height="24" rx="1.5" fill="#ff4a5f"/>
-    <rect x="20" y="7" width="3" height="14" rx="1.5" fill="#fffbeb"/>
+  <g transform="translate(-5 1.5) scale(2)">
+    <polygon points="20,13.5 51,6 51,15 20,22.5" fill="#fffbeb"/>
+    <rect x="20" y="15" width="6.5" height="33" fill="#fffbeb"/>
+    <rect x="44.5" y="9" width="6.5" height="33" fill="#fffbeb"/>
+    <circle cx="17.5" cy="47.5" r="9" fill="#fffbeb"/>
+    <circle cx="42" cy="41.5" r="9" fill="#ff4a5f"/>
   </g>
   <text x="124" y="87" textLength="400" lengthAdjust="spacing" fill="#fffbeb"
         font-family="'TASA Orbiter', 'TASA Orbiter Display', Inter, 'Segoe UI', Arial, sans-serif"
