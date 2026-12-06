@@ -197,3 +197,88 @@ def test_no_analysis_key_skips_save(tmp_path):
     store = FakeStore([make_job()])
     process_one(store, fake_engine(), tmp_path)
     assert store.count("save_analysis") == 0
+
+
+# --- 악기 분리(Stem) 트랙 업로드 ---
+
+STEM_KEYS = {"drums_mp3", "bass_mp3", "other_mp3"}
+
+
+def stem_engine(report=None):
+    base = fake_engine()
+
+    def run(inp, out, should_stop=lambda: False):
+        rep = base(inp, out, should_stop)
+        for n in ["drums.mp3", "bass.mp3", "other.mp3"]:
+            (out / n).write_bytes(b"x")
+        return {**rep, **(report or {})}
+
+    return run
+
+
+def test_stems_uploaded_when_storage_ok(tmp_path):
+    store = FakeStore([make_job()])
+    process_one(store, stem_engine(), tmp_path)
+    paths, report = store.completed["j-1"]
+    assert STEM_KEYS <= set(paths)
+    assert paths["drums_mp3"] == f"{USER}/j-1/drums.mp3"
+    assert store.uploads[paths["bass_mp3"]][1] == "audio/mpeg"
+    assert "stems_skipped" not in report
+
+
+def test_stems_skipped_when_storage_over_70pct(tmp_path):
+    store = FakeStore([make_job()])
+    store.usage = int(0.71 * 1024**3)
+    process_one(store, stem_engine(), tmp_path)
+    paths, report = store.completed["j-1"]
+    assert not (STEM_KEYS & set(paths))
+    assert "mr_restored_mp3" in paths and "vocals_mp3" in paths
+    assert report["stems_skipped"] == "storage"
+    assert not any(p.endswith(("drums.mp3", "bass.mp3", "other.mp3")) for p in store.uploads)
+
+
+def test_stem_upload_error_keeps_job_done(tmp_path):
+    store = FakeStore([make_job()])
+    store.fail_upload_for = {"bass.mp3"}  # drums는 올라간 뒤 bass에서 실패
+    process_one(store, stem_engine(), tmp_path)
+    assert store.count("fail") == 0
+    paths, report = store.completed["j-1"]
+    assert not (STEM_KEYS & set(paths))
+    assert report["stems_skipped"] == "upload_error"
+    assert "mr_restored_mp3" in paths
+
+
+def test_usage_check_error_still_tries_stems(tmp_path):
+    store = FakeStore([make_job()])
+    store.usage = RuntimeError("rpc down")
+    process_one(store, stem_engine(), tmp_path)
+    paths, report = store.completed["j-1"]
+    assert STEM_KEYS <= set(paths)
+    assert "stems_skipped" not in report
+
+
+def test_missing_stem_files_are_optional(tmp_path):
+    store = FakeStore([make_job()])
+    process_one(store, fake_engine(), tmp_path)
+    paths, report = store.completed["j-1"]
+    assert not (STEM_KEYS & set(paths))
+    assert "stems_skipped" not in report
+    assert store.count("storage_usage_bytes") == 0
+
+
+def test_engine_stem_skip_reason_is_kept(tmp_path):
+    store = FakeStore([make_job()])
+
+    def run(inp, out, should_stop=lambda: False):
+        return {**fake_engine()(inp, out, should_stop), "stems_skipped": "engine_error"}
+
+    process_one(store, run, tmp_path)
+    _, report = store.completed["j-1"]
+    assert report["stems_skipped"] == "engine_error"
+
+
+def test_mr_upload_error_still_fails_job(tmp_path):
+    store = FakeStore([make_job()])
+    store.fail_upload_for = {"mr_restored.mp3"}
+    process_one(store, stem_engine(), tmp_path)
+    assert store.count("fail") == 1

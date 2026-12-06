@@ -267,6 +267,16 @@ try {
   const qa6 = await anon.rpc("admin_quality", { p_days: 7 });
   check("21 사용자·anon admin_quality 거절", !!qa5.error && !!qa6.error);
 
+  // 22. 저장소 사용량(Stem 건너뜀 판단): 워커(service role)만, 관리 RPC는 관리자만
+  const su1 = await C.client.rpc("storage_usage_bytes");
+  const su2 = await anon.rpc("storage_usage_bytes");
+  check("22 사용자·anon storage_usage_bytes 거절", !!su1.error && !!su2.error, [su1, su2].map((r) => r.error?.message).join(" | "));
+  const as1 = await C.client.rpc("admin_storage");
+  const as2 = await anon.rpc("admin_storage");
+  check("22 사용자·anon admin_storage 거절", !!as1.error && !!as2.error);
+  const su3 = await admin.rpc("storage_usage_bytes");
+  check("22 service role storage_usage_bytes 숫자", !su3.error && Number.isFinite(Number(su3.data)), su3.error?.message ?? String(su3.data));
+
   // 14. 없는 작업은 조용히 무시, worker_status는 읽기만
   const ghost = randomUUID();
   const g1 = await admin.rpc("complete_job", { p_job_id: ghost, p_output_paths: {}, p_report: {} });

@@ -53,6 +53,9 @@ class SupabaseJobStore:
         if names:
             self.c.storage.from_("results").remove(names)
 
+    def storage_usage_bytes(self) -> int:
+        return int(self.c.rpc("storage_usage_bytes").execute().data or 0)
+
     def is_canceled(self, job_id: str) -> bool:
         return bool(self.c.rpc("job_is_canceled", {"p_job_id": job_id}).execute().data)
 

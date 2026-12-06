@@ -23,6 +23,8 @@ class FakeStore:
         self.canceled: set[str] = set()
         self.analyses: list[dict] = []
         self.analysis_errors: list[Exception] = []
+        self.usage: int | Exception = 0  # storage_usage_bytes가 돌려줄 값(예외면 던진다)
+        self.fail_upload_for: set[str] = set()  # 이 파일 이름으로 끝나는 업로드는 실패
 
     def claim(self):
         self.calls.append(("claim",))
@@ -59,7 +61,15 @@ class FakeStore:
 
     def upload_result(self, path, src, content_type):
         self.calls.append(("upload_result", path))
+        if any(path.endswith("/" + n) for n in self.fail_upload_for):
+            raise OSError("upload failed")
         self.uploads[path] = (Path(src), content_type)
+
+    def storage_usage_bytes(self):
+        self.calls.append(("storage_usage_bytes",))
+        if isinstance(self.usage, Exception):
+            raise self.usage
+        return self.usage
 
     def expired(self, limit):
         self.calls.append(("expired",))

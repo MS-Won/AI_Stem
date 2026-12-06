@@ -30,7 +30,14 @@ OUTPUTS: dict[str, tuple[str, str]] = {
     "mr_baseline_mp3": ("mr_baseline.mp3", "audio/mpeg"),
     "vocals_mp3": ("vocals.mp3", "audio/mpeg"),  # 결과 화면 믹서(보컬/MR)용
     "report": ("report.json", "application/json"),
+    # 악기 분리 트랙: 선택 항목. 없거나 저장소가 차거나 업로드가 실패해도 작업은 완료한다(Stem은 덤)
+    "drums_mp3": ("drums.mp3", "audio/mpeg"),
+    "bass_mp3": ("bass.mp3", "audio/mpeg"),
+    "other_mp3": ("other.mp3", "audio/mpeg"),
 }
+STEM_KEYS = ("drums_mp3", "bass_mp3", "other_mp3")
+STORAGE_LIMIT_BYTES = 1024**3  # Supabase 무료 요금제 전체 저장소
+STEM_SKIP_RATIO = 0.7  # 이보다 많이 차 있으면 Stem 업로드만 건너뛴다(대표 결정 2026-12-06)
 
 
 def _wav_to_flac(wav: Path) -> Path:
@@ -50,9 +57,39 @@ def _retry(fn: Callable[[], None], sleep: Callable[[float], None]) -> None:
     fn()  # 마지막 시도. 실패하면 예외가 루프로 올라가고 작업은 재시작 때 다시 대기열로 간다
 
 
+def _storage_full(store: JobStore) -> bool:
+    try:
+        return store.storage_usage_bytes() > STEM_SKIP_RATIO * STORAGE_LIMIT_BYTES
+    except Exception:  # 모르면 올려 본다. 실제로 차 있으면 업로드 실패로 잡힌다
+        log.warning("저장소 사용량 확인 실패, Stem 업로드를 시도합니다", exc_info=True)
+        return False
+
+
+def _upload_stems(store: JobStore, out: Path, prefix: str, report: dict, paths: dict[str, str]) -> None:
+    present = [k for k in STEM_KEYS if (out / OUTPUTS[k][0]).exists()]
+    if not present:
+        return
+    if _storage_full(store):
+        report["stems_skipped"] = "storage"
+        return
+    try:
+        for key in present:
+            name, ctype = OUTPUTS[key]
+            dest = f"{prefix}/{name}"
+            store.upload_result(dest, out / name, ctype)
+            paths[key] = dest
+    except Exception:  # 일부만 올라간 트랙은 화면에 보이지 않게 뺀다(파일은 만료 때 폴더째 지워짐)
+        log.warning("Stem 업로드 실패(작업은 완료)", exc_info=True)
+        for key in STEM_KEYS:
+            paths.pop(key, None)
+        report["stems_skipped"] = "upload_error"
+
+
 def _upload_outputs(store: JobStore, out: Path, prefix: str, report: dict) -> dict[str, str]:
     paths: dict[str, str] = {}
     for key, (name, ctype) in OUTPUTS.items():
+        if key in STEM_KEYS:
+            continue
         src = out / name
         if key == "mr_restored_wav" and src.stat().st_size > MAX_UPLOAD_BYTES:
             src, key, ctype = _wav_to_flac(src), "mr_restored_flac", "audio/flac"
@@ -62,6 +99,7 @@ def _upload_outputs(store: JobStore, out: Path, prefix: str, report: dict) -> di
         dest = f"{prefix}/{src.name}"
         store.upload_result(dest, src, ctype)
         paths[key] = dest
+    _upload_stems(store, out, prefix, report, paths)
     return paths
 
 
