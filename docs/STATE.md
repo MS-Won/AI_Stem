@@ -3,7 +3,8 @@
 ## 대표 확인
 - **다음 세션 먼저 (2026-12-06 저녁 정리, 사용량 한계로 중단)**:
   1. `git status`·`git log origin/main..main` 확인 → 백그라운드에서 돌던 두 작업이 **로컬 커밋만** 남겼을 수 있음: ① 가이드 6편 도식·표(개발팀, push·배포 안 함) ② 음량 출렁임 연구(연구소, `docs/company/research/2026-12-06-loudness-pumping.md`, 라운드 `listening/rounds/2026-12-0X-loudness-r1/`). 테스트 통과 확인 후 push(가이드는 배포됨 → 화면 확인).
-  2. **대표 선택 대기: 로고·기능 아이콘 시안** `docs/company/design/2026-12-06-icons-preview.html`(브라우저로 열어 보여 줄 것). 기획실 추천 L2(채운 조각) + I1(가는 선). 고르면 상단 로고·favicon·홈 3박스·`web/public/brand` PNG 교체.
+  2. ~~로고 선택~~ **L1 확정·반영(12-06, 커밋 3e65774), 기능 아이콘 I1.** Product Hunt MCP 추가함(user scope) → 재시작 후 `/mcp`에서 producthunt 로그인 → 런치 "Ladida Lab" 채우기(Tagline/Description 입력 완료, 아이콘=web/public/brand/ladidalab-mark-240.png, 화면 캡처 필요). 예약은 캡처 뒤.
+  (옛 메모) **대표 선택 대기: 로고·기능 아이콘 시안** `docs/company/design/2026-12-06-icons-preview.html`(브라우저로 열어 보여 줄 것). 기획실 추천 L2(채운 조각) + I1(가는 선). 고르면 상단 로고·favicon·홈 3박스·`web/public/brand` PNG 교체.
   3. 음량 출렁임 연구 결과 보고 → 청음실 라운드 대표 청취. 대표 단서: 출렁임은 **먹먹함(고음이 확 빠짐)**을 동반.
   4. 마케팅: 대표 할 일 **1번 Product Hunt 계정 만들기** 미완료(하나씩 안내, 실행표 `docs/company/marketing/2026-12-06-launch-channels.md`).
   5. **미해결: VS Code 통합 터미널에서 링크 Ctrl+클릭 시 경고음만 나고 안 열림**(대표 확인: 터미널 맞음, 설정 `terminal.integrated.defaultProfile.windows=Command Prompt`, `gpuAcceleration=off`, 링크 막는 설정 없음). 후보: Claude Code CLI가 마우스 입력을 잡는 문제, OSC8 링크 처리. 다음에 원인 찾기. 그때까지 페이지는 `Start-Process <URL>`로 대신 열어 줌.
