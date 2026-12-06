@@ -1,6 +1,13 @@
 # 현재 상태
 
 ## 대표 확인
+- **다음 세션 먼저 (2026-12-06 저녁 정리, 사용량 한계로 중단)**:
+  1. `git status`·`git log origin/main..main` 확인 → 백그라운드에서 돌던 두 작업이 **로컬 커밋만** 남겼을 수 있음: ① 가이드 6편 도식·표(개발팀, push·배포 안 함) ② 음량 출렁임 연구(연구소, `docs/company/research/2026-12-06-loudness-pumping.md`, 라운드 `listening/rounds/2026-12-0X-loudness-r1/`). 테스트 통과 확인 후 push(가이드는 배포됨 → 화면 확인).
+  2. **대표 선택 대기: 로고·기능 아이콘 시안** `docs/company/design/2026-12-06-icons-preview.html`(브라우저로 열어 보여 줄 것). 기획실 추천 L2(채운 조각) + I1(가는 선). 고르면 상단 로고·favicon·홈 3박스·`web/public/brand` PNG 교체.
+  3. 음량 출렁임 연구 결과 보고 → 청음실 라운드 대표 청취. 대표 단서: 출렁임은 **먹먹함(고음이 확 빠짐)**을 동반.
+  4. 마케팅: 대표 할 일 **1번 Product Hunt 계정 만들기** 미완료(하나씩 안내, 실행표 `docs/company/marketing/2026-12-06-launch-channels.md`).
+  5. **미해결: VS Code 통합 터미널에서 링크 Ctrl+클릭 시 경고음만 나고 안 열림**(대표 확인: 터미널 맞음, 설정 `terminal.integrated.defaultProfile.windows=Command Prompt`, `gpuAcceleration=off`, 링크 막는 설정 없음). 후보: Claude Code CLI가 마우스 입력을 잡는 문제, OSC8 링크 처리. 다음에 원인 찾기. 그때까지 페이지는 `Start-Process <URL>`로 대신 열어 줌.
+- **2026-12-06 한 일**: 품질 분석 1단계 DB 반영·배포 / 로그인 링크·업로드 가이드 3줄 / Stem v1 배포(htdemucs, Beta만, 결제 전 교체) / 가이드 5편 한/영 게시 / 청음실 20곡+MR 판별, 반복 채우기 연구 접음 / 사업자등록 안내서 / 결제 설계서 / 마케팅 실행안·로고 PNG.
 - **2026-12-06 Stem v1 배포 완료**: 마이그레이션 `20261206120000_storage_usage.sql` 적용, verify-rls 22번 통과, 워커 재시작(htdemucs 상주), push 배포. 실제 경로 테스트(The Docks 4, job 252436d0): drums/bass/other MP3 업로드·완료 확인. 결과 화면 4트랙 믹서는 배포 화면에서 아직 눈으로 확인 안 함 → 대표 청취 때 확인. Demucs는 Beta만, 결제 전 교체(결정 12-06). 반복 채우기 연구는 1일째 "접을 가능성 큼" 보고(대표 결정 대기).
 - **악기 분리(Stem) v1 구현 완료(2026-12-06, 로컬 커밋, 미반영)**: 계획 `docs/superpowers/plans/2026-12-06-stem-v1.md`. 모든 MR 작업이 복구 MR을 드럼·베이스·그 밖으로 나눈 MP3를 함께 만들고(합 보정으로 4트랙 합 = 원곡), 결과 화면은 트랙이 다 있으면 4트랙 믹서(A/B 숨김), 저장소 70% 넘으면 Stem만 건너뜀, `/stem`·랜딩 Stem 상자 "준비 중" 뗌, `/admin`에 저장소 사용량. 스모크(3:36 곡): Stem +31초, GPU 최대 1.39GB, 트랙 MP3 각 8.6MB. **반영 순서(기획실)**: 마이그레이션 `supabase/migrations/20261206120000_storage_usage.sql` 원격 적용 → `verify:rls`(워커 끄고 1분 뒤, 22번 추가) → 워커 재시작(htdemucs 상주) → push(배포). Stem 모델 가중치 라이선스는 Beta만, 유료 전 결론(`engine/MODELS.md`).
 - **청음실 시작(2026-12-04):** 대표가 `listening/songs/<카테고리>/`에 시험곡 10~15곡을 넣기로 함. 다음 PC 세션 할 일: 곡이 들어왔으면 `catalog.md` 정리 → 반복 구간 복구 연구 착수 → 첫 라운드(`listening/rounds/`) 만들기. 최종 목표(악보·Gaudio 넘기)는 `roadmap.md`.

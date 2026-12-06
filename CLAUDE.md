@@ -46,9 +46,9 @@
 - 큰 작업 단위(계획서 하나, 또는 하루 작업)가 끝나면: `auditor` 점검 → 대표 보고서 → `decisions.md`·STATE.md·todo.md 갱신 → 커밋 → **push** (평일 아침 예약 알림이 GitHub main을 읽는다).
 - 오래 걸리는 작업이 끝나거나 대표 결정이 필요해지면 푸시 알림을 보낸다.
 
-## Progress (2026-12-03 새벽)
-- **완료:** Phase 1 웹 MVP 0~5단계(대표 청취 통과). **Beta 운영 중** https://ai-stem.vercel.app : 로그인 없이 익명 사용, 크레딧 무제한(동시 대기 3곡), 결과 A/B·다운로드, 품질 피드백, 대표용 `/admin`, Vercel Analytics(대시보드에서 Enable 필요), 새 랜딩 문구. 만료 파일 삭제는 PC 워커 + 서버 예약(pg_cron → Edge Function `cleanup-expired`, 매시 17분) 둘 다. 파일 삭제 시 원래 이름 삭제, 기록 1년 보관. 법무팀(`legal`) 신설. **모델 교체 완료(12-03 아침, MIT 조합, 약 5배 빠름). Beta 문서 3종 게시(`/terms` `/privacy` `/copyright`, 원문 `web/content/legal/`).** main 최신 `7562309` 이후(브랜치 `beta-mode`).
-- **대표 결정 대기:** 없음.
-- **남은 작은 일:** 워커 로그에 원래 파일 이름이 남음(문서 약속과 어긋남 → 로그에서 이름 빼기), 익명 계정 정리 정책, 권리자 요청 삭제 표시. Minor 목록은 `todo.md`. 나중에: 다국어(언어 선택).
-- **확정된 결정(다시 묻지 말 것):** 이미 출시로 간주, Beta는 무제한·로그인 불필요 / 음원은 24시간만 보관 / 연구용 기록은 파일 이름 없이 1년 / Beta 공지는 대표가 직접(추적 안 함) / 사업자등록 빠르게 시작 / 라이선스 분명한 모델로 교체(지출은 대표와 함께) / 랜딩 문구는 비교 주장 없이 / 품질·속도 연구 상시 / 한 번에 한 PC, 시작 시 git fetch / 테스트 곡은 `engine/scripts/enqueue_test.py` / Gaudio API는 쓰지 않고 우리 모델을 발전시킴(Gaudio는 비교 기준) / 문서 연락처 xellos0304@gmail.com, 만 14세 미만 금지는 약관에만 조용히 / Supabase 서울 리전 이전은 결제 전(대표는 대전) / 이름 Ladida Lab(ladidalab.com) / **답변은 한국어만**.
-- **운영 메모:** 워커 `engine/run_worker.bat`(단일 실행 잠금, 지금 이 PC 백그라운드에서 실행 중 — 세션을 닫아도 계속 도는지 확인하고 아니면 bat 실행). `npm run verify:rls`는 워커를 끄고 1분 뒤에만(Beta 스위치를 잠시 껐다 되돌림). DB 조회는 PowerShell `npx.cmd supabase db query --remote --read-only "..."`. Edge Function 배포는 `--use-api --yes`.
+## Progress (2026-12-06 저녁)
+- **다음 세션은 `docs/STATE.md` 맨 위 '다음 세션 먼저' 5개부터.** 로컬 커밋만 남은 백그라운드 작업(가이드 도식, 음량 출렁임 연구) 확인 → push.
+- 운영 중: https://ladidalab.com Beta(무제한, 로그인 불필요), MR + **Stem 4트랙(12-06)**, 품질 분석 1단계, 가이드 6편(한/영).
+- 대표 결정 대기: 로고·기능 아이콘 시안 선택(L1~L3, I1~I3, 추천 L2+I1), 음량 출렁임 라운드 청취.
+- **확정된 결정(다시 묻지 말 것):** 기존 목록 + 유튜브 추출 안 함 / 업로드 가이드 3줄 / Stem은 복구 MR을 4트랙으로, 저장소 70% 넘으면 Stem만 건너뜀 / Demucs는 Beta만, 결제 전 교체(품질 중요) / 반복 채우기 접음 / 네이버 블로그 안 만듦(지식iN·카페·좁은 광고, 해외 도구 모음·Reddit·PH) / 마케팅은 대표 할 일을 하나씩 안내 / 링크는 Start-Process로 열어 줌(터미널 클릭 안 됨) / **답변은 한국어만**.
+- 운영 메모: 워커 `engine/run_worker.bat`(htdemucs 상주). verify-rls는 워커 끄고 1분 뒤. DB 조회는 PowerShell `npx.cmd supabase db query --remote --read-only`.
