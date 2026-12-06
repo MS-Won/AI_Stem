@@ -31,6 +31,8 @@ describe("검색 노출 기본", () => {
     expect(urls).toHaveLength((PUBLIC_PATHS.length + GUIDE_PATHS.length) * 2);
     expect(urls).toContain("https://ladidalab.com/guides");
     expect(urls).toContain("https://ladidalab.com/en/guides/choir-mr-sounds-empty");
+    expect(urls).toContain("https://ladidalab.com/guides/instrumental-version-copyright");
+    expect(urls).toContain("https://ladidalab.com/en/guides/worship-backing-tracks");
     expect(urls.some((u) => u.includes("/app") || u.includes("/admin"))).toBe(false);
     const vc = entries.find((e) => e.url === "https://ladidalab.com/voice-cut");
     expect(vc?.alternates?.languages).toEqual({

@@ -16,6 +16,76 @@ export type Guide = {
 /** 새 글이 위로 오게 쌓는다. */
 export const GUIDES: readonly Guide[] = [
   {
+    slug: "instrumental-version-copyright",
+    date: "2026-12-06",
+    ko: {
+      title: "노래의 MR(반주 버전)에도 저작권이 있을까? — MR 저작권 쉽게 정리",
+      description:
+        "보컬을 지운다고 노래를 마음대로 쓸 수 있게 되지는 않습니다. 곡과 음원의 권리, 연습과 공개 사용의 차이, 흔한 오해를 쉬운 말로 정리했습니다. 법률 자문이 아닙니다.",
+    },
+    en: {
+      title: "Is an Instrumental Version of a Song Copyrighted? A Plain-English Guide",
+      description:
+        "Removing the vocals doesn't make a song free to use. A plain-English look at composition and recording rights, practice vs. public use, and common myths. Not legal advice.",
+    },
+  },
+  {
+    slug: "worship-backing-tracks",
+    date: "2026-12-06",
+    ko: {
+      title: "MR이 없는 찬양곡, 찬양 MR 구하고 만드는 법",
+      description:
+        "공식 MR·멀티트랙을 먼저, 교회의 이용 허락을 그다음에 확인하세요. 그래도 없을 때 스튜디오 음원으로 찬양팀 연습용 MR을 만드는 방법을 정리했습니다.",
+    },
+    en: {
+      title: "Worship Backing Tracks for Songs That Don't Have One",
+      description:
+        "Official tracks and multitracks first, church licences second, and when nothing exists, how to make a rehearsal track for your worship team from a studio recording.",
+    },
+  },
+  {
+    slug: "musical-theatre-backing-tracks",
+    date: "2026-12-06",
+    ko: {
+      title: "뮤지컬 MR을 못 찾을 때 — 오디션·입시 준비용 반주 구하는 법",
+      description:
+        "오디션이나 시험은 다가오는데 뮤지컬 MR이 없나요? 무엇이 요구되는지 확인하고, 공식 MR을 찾거나, 피아노 반주를 녹음하거나, 캐스트 음반으로 연습용 MR을 만드는 방법을 정리했습니다.",
+    },
+    en: {
+      title: "Musical Theatre Backing Tracks: What to Do When You Can't Find One",
+      description:
+        "Audition or exam coming up and no backing track? Check what is required, find an official track, record a pianist, or make a practice track from a cast recording.",
+    },
+  },
+  {
+    slug: "backing-track-from-existing-song",
+    date: "2026-12-06",
+    ko: {
+      title: "원곡으로 MR 만들기 — 보컬제거부터 키 조절, 내려받기까지",
+      description:
+        "노래방 버전이 없는 곡도 MR을 직접 만들 수 있습니다. 알맞은 파일 고르기, AI로 보컬 제거하기, 결과 들어 보기, 키 바꾸기, 알맞은 형식으로 내려받기까지 순서대로 정리했습니다.",
+    },
+    en: {
+      title: "How to Make a Backing Track From an Existing Song",
+      description:
+        "Make an instrumental version of a song yourself: choosing the right file, removing vocals with AI, checking the result, changing the key and exporting in the right format.",
+    },
+  },
+  {
+    slug: "choir-backing-track-from-recording",
+    date: "2026-12-06",
+    ko: {
+      title: "음원으로 합창 MR 만드는 법 — 성가대·합창단 연습용 반주",
+      description:
+        "합창곡 반주 음원이 없나요? 공식 반주 음원부터 찾아보고, 없으면 음원으로 연습용 합창 MR을 만들면서 합창 구간이 텅 비지 않게 하는 방법을 정리했습니다.",
+    },
+    en: {
+      title: "How to Make a Choir Backing Track From a Recording",
+      description:
+        "No accompaniment track for your choir piece? Check for an official one first, then learn how to make a rehearsal backing track from a recording and keep the choir sections from sounding thin.",
+    },
+  },
+  {
     slug: "choir-mr-sounds-empty",
     date: "2026-12-04",
     ko: {
