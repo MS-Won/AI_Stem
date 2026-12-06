@@ -1,6 +1,7 @@
 # 현재 상태
 
 ## 대표 확인
+- **Product Hunt (12-06)**: 런치 초안 완성(주소 ladidalab.com, L1 썸네일, 갤러리 3장, 첫 댓글, 카테고리 Design & Creative, **출시일 2026-12-16(수), 한국 시간 16일 17:00 시작**). 예약 버튼은 대표가 직접 누름(Schedule launch). 출시일 24시간 댓글 응대 필요. 초안: producthunt.com/posts/new/WL7YSLFNTWXJF2T2CVI3HXZBCD2NWN7VRT
 - **다음 세션 먼저 (2026-12-06 저녁 정리, 사용량 한계로 중단)**:
   1. `git status`·`git log origin/main..main` 확인 → 백그라운드에서 돌던 두 작업이 **로컬 커밋만** 남겼을 수 있음: ① 가이드 6편 도식·표(개발팀, push·배포 안 함) ② 음량 출렁임 연구(연구소, `docs/company/research/2026-12-06-loudness-pumping.md`, 라운드 `listening/rounds/2026-12-0X-loudness-r1/`). 테스트 통과 확인 후 push(가이드는 배포됨 → 화면 확인).
   2. ~~로고 선택~~ **L1 확정·반영(12-06, 커밋 3e65774), 기능 아이콘 I1.** Product Hunt MCP 추가함(user scope) → 재시작 후 `/mcp`에서 producthunt 로그인 → 런치 "Ladida Lab" 채우기(Tagline/Description 입력 완료, 아이콘=web/public/brand/ladidalab-mark-240.png, 화면 캡처 필요). 예약은 캡처 뒤.
