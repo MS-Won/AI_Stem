@@ -22,6 +22,7 @@ from mrengine.residual import scan_and_reduce
 from mrengine.restore import restore_choir
 from mrengine.sections import detect_vocal_sections
 from mrengine.separate import Separator, Stems
+from mrengine.stems import STEM_NAMES, StemSplitter, split_restored
 from mrengine.spectral import frame_times
 
 
@@ -77,6 +78,36 @@ class JobCanceled(Exception):
     """사용자가 작업을 취소했다. 단계 사이에서만 멈춘다(분리 도중에는 끝까지 간다)."""
 
 
+STEM_LIMIT = 10.0 ** (-1.0 / 20.0)
+
+
+def _write_stems(out_dir: Path, restored: np.ndarray, vocals_scaled: np.ndarray,
+                 splitter: StemSplitter, write_mp3_files: bool) -> dict:
+    """확정된 복구 MR을 세 트랙으로 나눠 쓴다. 트랙 하나만 따로 낮추지 않고 보컬 포함 4트랙에 같은 추가 배율을
+    걸어 합 관계(4트랙 합 = 원곡 × 같은 배율)를 지킨다. 실패하면 트랙 파일을 지우고 건너뜀을 기록한다."""
+    paths = [out_dir / f"{k}.mp3" for k in STEM_NAMES]
+    try:
+        tracks = split_restored(restored, splitter)
+        peak = max(float(np.max(np.abs(x))) if x.size else 0.0 for x in [*tracks.values(), vocals_scaled])
+        extra = min(1.0, STEM_LIMIT / peak) if peak > 0 else 1.0
+        e = np.float32(extra)
+        vocals = (vocals_scaled * e).astype(np.float32)
+        if write_mp3_files:
+            for k, path in zip(STEM_NAMES, paths):
+                write_mp3(path, (tracks[k] * e).astype(np.float32))
+        # 트랙이 있으면 믹서 보컬도 4트랙과 같은 배율 체계를 따른다(보컬만 따로 낮추지 않음).
+        write_wav(out_dir / "vocals.wav", vocals)
+        if write_mp3_files:
+            write_mp3(out_dir / "vocals.mp3", vocals)
+        return {"stems_extra_gain_db": float(20 * np.log10(extra))}
+    except JobCanceled:
+        raise
+    except Exception as exc:  # 로그·report에 파일 이름을 남기지 않는다(처리방침): 예외 클래스 이름만
+        for path in paths:
+            path.unlink(missing_ok=True)
+        return {"stems_skipped": "engine_error", "stems_error": type(exc).__name__}
+
+
 def run_pipeline(
     input_path: Path,
     out_dir: Path,
@@ -84,6 +115,7 @@ def run_pipeline(
     config: PipelineConfig | None = None,
     stems: list[Stems] | None = None,
     should_stop: Callable[[], bool] | None = None,
+    stem_splitter: StemSplitter | None = None,
 ) -> dict:
     config = config or PipelineConfig()
     timings: dict[str, float] = {}
@@ -132,13 +164,14 @@ def run_pipeline(
     lap("residual")
 
     # 결과 화면 믹서용 보컬 트랙: 원곡에서 복구 MR을 뺀 나머지. 둘을 같이 켜면 원곡이 된다.
-    vocals_out = mix.astype(np.float32) - restored
+    vocals_raw = mix.astype(np.float32) - restored
     peak_before = max(float(np.max(np.abs(baseline))), float(np.max(np.abs(restored))))
     baseline, restored = finalize_pair(baseline, restored)
     peak_after = max(float(np.max(np.abs(baseline))), float(np.max(np.abs(restored))))
     gain = peak_after / peak_before if peak_before > 0 and peak_after > 0 else 1.0
     final_gain_db = 20 * np.log10(gain)
-    vocals_out = finalize(vocals_out * np.float32(gain))  # MR과 같은 배율, 그래도 넘치면 더 낮춘다
+    vocals_scaled = vocals_raw * np.float32(gain)  # MR과 같은 배율
+    vocals_out = finalize(vocals_scaled)  # 트랙이 없을 때: 그래도 넘치면 보컬만 더 낮춘다
     write_wav(out_dir / "mr_baseline.wav", baseline)
     write_wav(out_dir / "mr_restored.wav", restored)
     write_wav(out_dir / "vocals.wav", vocals_out)
@@ -147,6 +180,12 @@ def run_pipeline(
         write_mp3(out_dir / "mr_restored.mp3", restored)
         write_mp3(out_dir / "vocals.mp3", vocals_out)
     lap("write")
+
+    # Stem은 MR을 다 쓴 뒤의 덤이다. 여기서 무엇이 실패해도 MR·보컬은 이미 정상 저장돼 있다.
+    stem_info: dict = {}
+    if stem_splitter is not None:
+        stem_info = _write_stems(out_dir, restored, vocals_scaled, stem_splitter, config.write_mp3)
+        lap("stems")
 
     report = {
         "input": str(input_path),
@@ -161,6 +200,7 @@ def run_pipeline(
         "restore_amount": _section_amounts(sections, amount),
         "residual_spans": [s.to_dict() for s in spans],
         "timings_s": timings,
+        **stem_info,
     }
     (out_dir / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"

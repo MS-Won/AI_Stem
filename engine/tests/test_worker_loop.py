@@ -78,3 +78,21 @@ def test_single_instance_lock(tmp_path):
             acquire_single_instance(tmp_path / "worker.lock")
     finally:
         first.close()
+
+
+def test_stem_splitter_load_failure_returns_none(tmp_path):
+    from mrengine.worker.main import load_stem_splitter
+
+    def boom(*a, **k):
+        raise OSError("no model")
+
+    assert load_stem_splitter(tmp_path, factory=boom) is None
+
+
+def test_stem_splitter_load_uses_stem_model(tmp_path):
+    from mrengine.stems import STEM_MODEL
+    from mrengine.worker.main import load_stem_splitter
+
+    seen = []
+    assert load_stem_splitter(tmp_path, factory=lambda *a: seen.append(a) or "sp") == "sp"
+    assert seen[0][0] == STEM_MODEL and seen[0][2] == tmp_path / "_stem"

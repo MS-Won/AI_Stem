@@ -159,3 +159,122 @@ def test_vocals_plus_restored_is_the_mix(tmp_path, song, channels):
     assert voc.shape == mix.shape
     g = 10 ** (rep["final_gain_db"] / 20)
     np.testing.assert_allclose(voc + mr, mix * g, atol=2e-3)
+
+
+# --- 악기 분리(Stem) 단계 ---
+
+LIMIT = 10 ** (-1 / 20)
+
+
+class _Splitter:
+    """복구 MR을 일정 비율로 나누는 가짜 Stem 분리기. loud면 트랙 피크가 MR보다 커서 추가 배율이 걸린다."""
+
+    name = "fake-stem"
+
+    def __init__(self, loud=False, fail=None, on_split=None):
+        self.loud = loud
+        self.fail = fail
+        self.on_split = on_split
+        self.calls = 0
+
+    def split(self, mix):
+        self.calls += 1
+        if self.on_split:
+            self.on_split()
+        if self.fail:
+            raise self.fail
+        k = 3.0 if self.loud else 0.3
+        return {"drums": mix * k, "bass": mix * 0.2, "other": mix * 0.1, "vocals": mix * 0.05}
+
+
+@pytest.fixture
+def mp3_capture(monkeypatch):
+    """write_mp3를 가로채 배열을 받아 두고 빈 파일만 쓴다(MP3 오차 없이 합을 확인하기 위해)."""
+    import mrengine.pipeline as pl
+
+    got = {}
+
+    def fake(path, audio):
+        got[path.name] = np.array(audio)
+        path.write_bytes(b"x")
+
+    monkeypatch.setattr(pl, "write_mp3", fake)
+    return got
+
+
+@pytest.mark.parametrize("loud", [False, True])
+@pytest.mark.parametrize("channels", [1, 2])
+def test_pipeline_writes_stems_that_sum_to_restored(tmp_path, song, mp3_capture, loud, channels):
+    path, seps = song(channels)
+    out = tmp_path / "o"
+    rep = run_pipeline(path, out, seps, stem_splitter=_Splitter(loud=loud))
+    for f in ["drums.mp3", "bass.mp3", "other.mp3"]:
+        assert (out / f).exists()
+    mr = load_audio(out / "mr_restored.wav")
+    extra = 10 ** (rep["stems_extra_gain_db"] / 20)
+    assert rep["stems_extra_gain_db"] <= 0
+    assert (rep["stems_extra_gain_db"] < -0.1) == loud
+    tracks = [mp3_capture[f"{k}.mp3"] for k in ("drums", "bass", "other")]
+    for t in tracks:
+        assert t.shape == mr.shape
+    assert np.max(np.abs(sum(tracks) - mr * extra)) < 1e-3
+    voc = mp3_capture["vocals.mp3"]
+    for x in tracks + [voc]:
+        assert float(np.max(np.abs(x))) <= LIMIT + 1e-6
+    # 4트랙을 다 켜면 원곡(같은 배율), vocals.wav도 같은 배율로 덮어썼다
+    mix = load_audio(path)
+    g = 10 ** (rep["final_gain_db"] / 20)
+    np.testing.assert_allclose(voc + sum(tracks), mix * g * extra, atol=2e-3)
+    np.testing.assert_allclose(load_audio(out / "vocals.wav"), voc, atol=2e-4)
+    assert "stems" in rep["timings_s"]
+    assert "stems_skipped" not in rep
+    on_disk = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert on_disk["stems_extra_gain_db"] == rep["stems_extra_gain_db"]
+
+
+def test_pipeline_stem_failure_keeps_mr(tmp_path, song):
+    path, seps = song()
+    out = tmp_path / "o"
+    rep = run_pipeline(path, out, seps, stem_splitter=_Splitter(fail=RuntimeError("boom")))
+    assert (out / "mr_restored.wav").exists() and (out / "vocals.mp3").exists()
+    for f in ["drums.mp3", "bass.mp3", "other.mp3"]:
+        assert not (out / f).exists()
+    assert rep["stems_skipped"] == "engine_error"
+    assert rep["stems_error"] == "RuntimeError"
+    assert "stems_extra_gain_db" not in rep
+
+
+def test_cancel_during_stems_propagates(tmp_path, song):
+    from mrengine.pipeline import JobCanceled
+
+    path, seps = song()
+    state = {"split": False}
+
+    def mark():
+        state["split"] = True
+
+    sp = _Splitter(on_split=mark)
+    with pytest.raises(JobCanceled):
+        run_pipeline(path, tmp_path / "o", seps, PipelineConfig(write_mp3=False),
+                     should_stop=lambda: state["split"], stem_splitter=sp)
+    assert sp.calls == 1
+
+
+def test_cancel_raised_inside_splitter_is_not_swallowed(tmp_path, song):
+    from mrengine.pipeline import JobCanceled
+
+    path, seps = song()
+    with pytest.raises(JobCanceled):
+        run_pipeline(path, tmp_path / "o", seps, PipelineConfig(write_mp3=False),
+                     stem_splitter=_Splitter(fail=JobCanceled()))
+
+
+def test_pipeline_without_splitter_unchanged(tmp_path, song):
+    path, seps = song()
+    out = tmp_path / "o"
+    rep = run_pipeline(path, out, seps)
+    for f in ["drums.mp3", "bass.mp3", "other.mp3"]:
+        assert not (out / f).exists()
+    assert "stems_skipped" not in rep and "stems_extra_gain_db" not in rep
+    assert "stems" not in rep["timings_s"]
+    assert (out / "vocals.mp3").exists()

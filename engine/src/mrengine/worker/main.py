@@ -83,6 +83,21 @@ def run_loop(
             sleep(poll_s)
 
 
+def load_stem_splitter(tmp_root: Path, factory=None):
+    """Stem 모델을 불러온다. 실패해도 워커는 Stem 없이 MR만 만든다(Stem은 덤)."""
+    from mrengine.separate import MODEL_DIR
+    from mrengine.stems import STEM_MODEL, DemucsSplitter
+
+    factory = factory or DemucsSplitter
+    try:
+        splitter = factory(STEM_MODEL, MODEL_DIR, tmp_root / "_stem")
+    except Exception as exc:
+        log.warning("Stem 모델 로드 실패(%s), Stem 없이 동작합니다", type(exc).__name__)
+        return None
+    log.info("Stem 모델 로드 완료: %s", STEM_MODEL)
+    return splitter
+
+
 def build_engine(tmp_root: Path) -> EngineFn:
     from mrengine.pipeline import PipelineConfig, run_pipeline
     from mrengine.separate import DEFAULT_MODELS, MODEL_DIR, AudioSeparatorBackend
@@ -90,9 +105,10 @@ def build_engine(tmp_root: Path) -> EngineFn:
     separators = [AudioSeparatorBackend(m, MODEL_DIR, tmp_root / "_sep") for m in DEFAULT_MODELS]
     cfg = PipelineConfig(strength=1.0, ensemble_method="avg")
     log.info("모델 로드 완료: %s", ", ".join(DEFAULT_MODELS))
+    splitter = load_stem_splitter(tmp_root)
 
     def run(inp: Path, out: Path, should_stop) -> dict:
-        return run_pipeline(inp, out, separators, cfg, should_stop=should_stop)
+        return run_pipeline(inp, out, separators, cfg, should_stop=should_stop, stem_splitter=splitter)
 
     return run
 
