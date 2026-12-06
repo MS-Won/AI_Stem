@@ -39,6 +39,8 @@ def main():
     model.load_state_dict(sd.get("state_dict", sd) if isinstance(sd, dict) else sd, strict=False)
     nparam = sum(p.numel() for p in model.parameters())
     if a.freeze:
+        for p in model.band_split.parameters():  # 앞단도 얼려야 얼린 층의 활성값을 저장하지 않는다
+            p.requires_grad = False
         for i, layer in enumerate(model.layers):
             if i < a.freeze:
                 for p in layer.parameters():
