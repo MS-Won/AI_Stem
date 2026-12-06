@@ -1,6 +1,8 @@
 # 현재 상태
 
 ## 대표 확인
+- **★ 12-07 분리 연구(대표 지시: 연구 지속, 최고 품질)**: 1차(`docs/company/research/2026-12-06-separation-cut.md`) 결론 = 리드 끊김·베이스 출렁임은 분리 모델 한계. 2차 벤치마크(`2026-12-06-separation-benchmark.md`, 모델 24·조합 25): 숫자로 확실한 승자 없음, **대표 확인 청취에서 Gabox fullness v3가 가장 MR 같음**, 베이스는 4-stem 재구성(B1)이 덜 출렁임. **대표 청취 대기: `listening/rounds/2026-12-07-separation-r2/task.md`(7쌍, 5분)** → 판정을 verdict.md에. 이기면 라이선스 문의(Gabox, 무료 아닐 수 있음) 먼저, 반영은 그 뒤. A1 투영(칸마다 MR≤원곡)은 손해 거의 없음 → 반영 후보. 미세조정은 워커와 GPU 공유로 1초 조각만 가능(밤 12GB 재측정·클라우드는 대표 결정). 피아노 분리는 가능(htdemucs_6s·BS-Roformer-SW, 둘 다 상업 위험), 현악 전용 모델 없음. 출시 전 새 기능 안 넣음.
+- **★ 12-06 운영 위험**: 연구 중 audio-separator가 체크섬 실패로 운영 모델 `vocals_mel_band_roformer.ckpt`를 지웠다가 복구(해시 87201f… 확인). 1비트 오류 → **RAM 불안정 의심**. 대표 결정 대기: 메모리 진단, `engine/models` 백업, 워커가 모델을 지우지 않게 감싸기(개발팀).
 - **★ 다음 세션 바로 이어서 (12-06 밤, /clear 전 저장)**:
   1. **마케팅(하나씩 안내 중)**: 다음 = 지식iN 답변 1건. 대표가 지식iN에서 최근·미채택 질문(합창 MR/성가대 MR/찬양 MR 만들기/보컬 제거 반주/축가 MR) 하나를 골라 붙여 주면, `docs/company/marketing/2026-12-06-launch-channels.md` 답변 초안 1~3을 그 질문에 맞게 다듬어 줌(링크 없이 이름만). 지식iN은 크롬 도구로 못 염. 그 뒤: Reddit/Facebook 댓글, 네이버 광고(가입→단가).
   2. **Product Hunt 12-16(수) 예약 완료**(launch_id 1345729, 한국 16일 17:00 시작, 24시간 댓글 응대). Product Hunt MCP 연결됨(user scope).
