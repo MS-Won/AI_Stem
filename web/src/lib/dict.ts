@@ -53,7 +53,7 @@ const ko = {
   stem: {
     h1: "악기 분리 (Stem)",
     p1: "보컬, 드럼, 베이스, 그 밖 악기로 나눠 들어 보고 받을 수 있어요.",
-    p2: "MR 만들기에서 곡을 올리면 함께 만들어집니다.",
+    p2: "곡을 한 번 올리면 4트랙과 MR이 함께 만들어져요. 합창 구간을 복구한 MR을 나누기 때문에 트랙도 꽉 차 있어요.",
     go: "곡 올리러 가기",
   },
   balance: {
@@ -267,7 +267,7 @@ const en: Dict = {
   stem: {
     h1: "Stem Separation",
     p1: "Split a song into vocals, drums, bass, and other instruments to listen and download.",
-    p2: "Upload a song in Make an instrumental and they're made together.",
+    p2: "Upload a song once and you get the 4 stems and the backing track together. The stems are split from the restored track, so they stay full through the choir.",
     go: "Upload a song",
   },
   balance: {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FeatureBox } from "@/components/FeatureBox";
 import { TopBar } from "@/components/LangSwitch";
 import { ModelCredits } from "@/components/ModelCredits";
-import { BetaBadge } from "@/components/SiteHeader";
+import { BetaBadge, LogoMark } from "@/components/SiteHeader";
 import { UploadTips } from "@/components/UploadTips";
 import { dict } from "@/lib/dict";
 import { localePath, type Lang } from "@/lib/i18n";
@@ -31,12 +31,7 @@ export function HomeView({ lang }: { lang: Lang }) {
       <main lang={lang} className="flex-1 flex flex-col items-center px-6 pt-10 pb-16 gap-16">
         <div className="flex flex-col items-center gap-6 text-center max-w-2xl">
           <div className="flex items-center gap-2 font-mono text-sm text-ink-dim">
-            <svg width="20" height="16" viewBox="0 0 20 16" fill="none">
-              <rect x="0" y="6" width="3" height="4" fill="var(--wave-plain)" />
-              <rect x="5.5" y="2" width="3" height="12" fill="var(--wave-plain-2)" />
-              <rect x="11" y="0" width="3" height="16" fill="var(--accent)" />
-              <rect x="16.5" y="4" width="3" height="8" fill="var(--wave-plain)" />
-            </svg>
+            <LogoMark size={18} />
             Ladida Lab
             <BetaBadge />
           </div>
