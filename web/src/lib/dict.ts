@@ -88,6 +88,8 @@ const ko = {
     login: "로그인",
     logout: "로그아웃",
     h1: "MR 만들기",
+    stemH1: "악기 분리(Stem)",
+    stemSub: "곡을 올리면 보컬·드럼·베이스·그 밖 악기 4트랙으로 나눠 드려요. MR도 함께 만들어져요.",
     notice:
       "라이브 실황 음원은 일부 구간이 잠깐 끊겨 들릴 수 있어요. 스튜디오 음원에서 가장 좋은 결과가 나옵니다. 본인이 사용 권한을 가진 음원만 올려 주세요. 올린 파일과 결과는 24시간 뒤 삭제됩니다.",
     anonNotice: " 로그인하지 않으면 이 브라우저에서만 내 작업이 보입니다. 한 번에 3곡까지 대기열에 올릴 수 있어요.",
@@ -300,6 +302,8 @@ const en: Dict = {
     login: "Log in",
     logout: "Log out",
     h1: "Make an instrumental",
+    stemH1: "Stem Separation",
+    stemSub: "Upload a song and we split it into 4 tracks: vocals, drums, bass, and other instruments. An instrumental is made too.",
     notice:
       "Live recordings may sound briefly cut in places; studio recordings give the best results. Only upload audio you have the right to use. Uploads and results are deleted after 24 hours.",
     anonNotice: " Without logging in, your jobs are visible only in this browser. You can queue up to 3 songs at a time.",
@@ -433,4 +437,22 @@ export function dict(lang: Lang): Dict {
 /** "{n}곳" 같은 자리 채우기. */
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? `{${k}}`));
+}
+
+/** 작업 화면(/app)에 어느 기능으로 들어왔는지. 업로드 흐름은 같고 제목만 다르다(한 번 올리면 MR과 4트랙이 함께 나온다). */
+export type AppTool = "mr" | "stem";
+
+export function appToolOf(param: string | string[] | undefined): AppTool {
+  const v = Array.isArray(param) ? param[0] : param;
+  return v === "stem" ? "stem" : "mr";
+}
+
+export function appHeading(lang: Lang, tool: AppTool): { h1: string; sub: string | null } {
+  const t = dict(lang).app;
+  return tool === "stem" ? { h1: t.stemH1, sub: t.stemSub } : { h1: t.h1, sub: null };
+}
+
+/** 로그인 뒤 같은 기능 화면으로 돌아오도록 next에 도구를 남긴다. */
+export function appLoginHref(tool: AppTool): string {
+  return tool === "stem" ? `/login?next=${encodeURIComponent("/app?tool=stem")}` : "/login?next=/app";
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DICTS, fill } from "@/lib/dict";
+import { DICTS, appHeading, appLoginHref, appToolOf, fill } from "@/lib/dict";
 
 function leaves(v: unknown, path = ""): [string, string][] {
   if (typeof v === "string") return [[path, v]];
@@ -32,5 +32,29 @@ describe("문구 사전", () => {
         expect(text).not.toMatch(/준비 중|coming soon/i);
       }
     }
+  });
+});
+
+describe("작업 화면 도구(tool=stem)", () => {
+  it("tool=stem만 악기 분리로 본다", () => {
+    expect(appToolOf("stem")).toBe("stem");
+    expect(appToolOf(["stem"])).toBe("stem");
+    expect(appToolOf(undefined)).toBe("mr");
+    expect(appToolOf("etc")).toBe("mr");
+  });
+
+  it("악기 분리면 제목·부제가 4트랙 안내, 아니면 MR 만들기 그대로", () => {
+    expect(appHeading("ko", "stem")).toEqual({
+      h1: "악기 분리(Stem)",
+      sub: "곡을 올리면 보컬·드럼·베이스·그 밖 악기 4트랙으로 나눠 드려요. MR도 함께 만들어져요.",
+    });
+    expect(appHeading("en", "stem").h1).toBe("Stem Separation");
+    expect(appHeading("ko", "mr")).toEqual({ h1: "MR 만들기", sub: null });
+    expect(appHeading("en", "mr")).toEqual({ h1: "Make an instrumental", sub: null });
+  });
+
+  it("로그인 후 돌아올 주소에 도구가 남는다", () => {
+    expect(appLoginHref("mr")).toBe("/login?next=/app");
+    expect(appLoginHref("stem")).toBe("/login?next=%2Fapp%3Ftool%3Dstem");
   });
 });

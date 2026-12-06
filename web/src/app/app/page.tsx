@@ -11,20 +11,22 @@ import { JobCards, type JobCard } from "./job-cards";
 import { AutoRefresh } from "./auto-refresh";
 import { AnonStart } from "./anon-start";
 import Link from "next/link";
-import { dict } from "@/lib/dict";
+import { appHeading, appLoginHref, appToolOf, dict, type AppTool } from "@/lib/dict";
 import { requestLang } from "@/lib/lang-server";
 
-export default function AppPage() {
+export default function AppPage({ searchParams }: PageProps<"/app">) {
   return (
     <Suspense fallback={<p className="p-8 text-text-sub">…</p>}>
-      <Dashboard />
+      <Dashboard searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Dashboard() {
+async function Dashboard({ searchParams }: Pick<PageProps<"/app">, "searchParams">) {
   const lang = await requestLang();
   const t = dict(lang).app;
+  const tool: AppTool = appToolOf((await searchParams).tool);
+  const heading = appHeading(lang, tool);
   await connection(); // 요청 때만 렌더링(미리 렌더링 중 Supabase 세션 확인·현재 시각이 Date.now()를 불러 콘솔 오류)
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -69,7 +71,7 @@ async function Dashboard() {
           )}
         </span>
         {isAnon ? (
-          <Link href="/login?next=/app" className="text-text-sub underline">
+          <Link href={appLoginHref(tool)} className="text-text-sub underline">
             {t.login}
           </Link>
         ) : (
@@ -77,7 +79,10 @@ async function Dashboard() {
         )}
       </SiteHeader>
       <main lang={lang} className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-10 px-4 pt-14 pb-20 sm:px-8">
-        <h1 className="m-0 text-4xl font-extrabold tracking-tight sm:text-[44px]">{t.h1}</h1>
+        <div className="flex flex-col gap-3">
+          <h1 className="m-0 text-4xl font-extrabold tracking-tight sm:text-[44px]">{heading.h1}</h1>
+          {heading.sub && <p className="m-0 text-base leading-relaxed text-text-sub">{heading.sub}</p>}
+        </div>
         <DropZone userId={auth.user.id} credits={credits} unlimited={beta} lang={lang} />
         <UploadTips lang={lang} />
         <div className="flex items-start gap-3 rounded-[14px] border border-line px-5 py-4 text-sm leading-relaxed text-text-sub">

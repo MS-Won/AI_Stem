@@ -167,7 +167,7 @@ export function StemView({ lang }: { lang: Lang }) {
             {v.p2}
           </p>
           <Link
-            href="/app"
+            href="/app?tool=stem"
             className="self-start inline-flex min-h-11 items-center rounded-full bg-accent px-6 font-bold text-on-accent no-underline"
           >
             {v.go}
