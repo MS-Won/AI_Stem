@@ -3,6 +3,7 @@ import { FeatureBox } from "@/components/FeatureBox";
 import { TopBar } from "@/components/LangSwitch";
 import { ModelCredits } from "@/components/ModelCredits";
 import { BetaBadge } from "@/components/SiteHeader";
+import { UploadTips } from "@/components/UploadTips";
 import { dict } from "@/lib/dict";
 import { localePath, type Lang } from "@/lib/i18n";
 import { SITE_NAME, siteUrl } from "@/lib/site";
@@ -143,6 +144,7 @@ export function VoiceCutView({ lang }: { lang: Lang }) {
             <span aria-hidden className="text-accent">⚠</span>
             <p className="text-sm text-ink-dim">{v.live}</p>
           </div>
+          <UploadTips lang={lang} />
         </div>
       </main>
       <ModelCredits lang={lang} />

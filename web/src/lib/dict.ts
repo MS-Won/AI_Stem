@@ -93,6 +93,16 @@ const ko = {
     starting: "준비하는 중…",
     startFailed: "시작하지 못했습니다. 새로고침해 주세요.",
   },
+  tips: {
+    title: "좋은 결과를 얻으려면 이런 파일을 올려 주세요",
+    items: [
+      "라이브·실황보다 스튜디오(정규 앨범) 음원이 좋아요. 관객 소리와 공간 울림이 보컬과 섞이면 MR이 군데군데 끊겨 들릴 수 있어요.",
+      "음질이 좋은 파일일수록 좋아요. WAV·FLAC, 또는 MP3 320kbps를 권장해요. 128kbps 이하나 영상에서 다시 녹음한 파일은 고음이 잘려 MR도 탁해져요.",
+      "편집하지 않은 원곡을 올려 주세요. 키·속도를 바꾼 파일, 리믹스, 이미 보컬을 지운 파일은 결과가 나빠져요.",
+      "한 파일에 한 곡만 넣어 주세요. 메들리나 여러 곡을 이어 붙인 파일보다 결과가 고르게 나와요.",
+      "합창이 나오는 곡도 괜찮아요. 합창 구간에서 비는 반주를 원곡에서 찾아 채워요. 다만 합창과 반주가 완전히 겹친 곳은 조금 얇게 들릴 수 있어요.",
+    ],
+  },
   drop: {
     uploading: "올리는 중…",
     prompt: "곡을 끌어다 놓거나 눌러서 고르세요",
@@ -285,6 +295,16 @@ const en: Dict = {
     myJobs: "My jobs",
     starting: "Getting ready…",
     startFailed: "Couldn't start. Please refresh the page.",
+  },
+  tips: {
+    title: "For the best results, upload files like these",
+    items: [
+      "Studio (album) recordings work better than live ones. Crowd noise and room echo mix with the vocals, so the instrumental can sound cut in places.",
+      "Higher quality is better. WAV, FLAC, or 320 kbps MP3 is recommended. Files at 128 kbps or lower, or audio re-recorded from a video, lose the highs and make the instrumental sound dull.",
+      "Upload the unedited original. Pitch- or speed-changed files, remixes, and files with vocals already removed give worse results.",
+      "One song per file. Medleys or several songs joined together give uneven results.",
+      "Songs with a choir are fine. We fill the backing that goes missing in choir sections from the original. Where the choir and the backing fully overlap, it may still sound a little thin.",
+    ],
   },
   drop: {
     uploading: "Uploading…",

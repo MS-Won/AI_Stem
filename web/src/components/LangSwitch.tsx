@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { AuthLink } from "@/components/AuthLink";
 import { DICTS } from "@/lib/dict";
 import { LANG_COOKIE, LANGS, localePath, type Lang } from "@/lib/i18n";
 
@@ -38,10 +39,11 @@ export function LangSwitch({ lang }: { lang: Lang }) {
   );
 }
 
-/** 헤더가 없는 공개 페이지의 맨 위 줄(오른쪽 언어 선택). */
+/** 헤더가 없는 공개 페이지의 맨 위 줄(오른쪽 로그인·언어 선택). */
 export function TopBar({ lang }: { lang: Lang }) {
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] justify-end px-4 pt-4 sm:px-8">
+    <div className="mx-auto flex w-full max-w-[1120px] items-center justify-end gap-4 px-4 pt-4 sm:px-8">
+      <AuthLink lang={lang} />
       <LangSwitch lang={lang} />
     </div>
   );

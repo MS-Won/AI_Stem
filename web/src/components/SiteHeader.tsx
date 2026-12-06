@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AuthLink } from "@/components/AuthLink";
 import { LangSwitch } from "@/components/LangSwitch";
 import { localePath, type Lang } from "@/lib/i18n";
 
@@ -22,8 +23,8 @@ export function BetaBadge() {
   );
 }
 
-/** 시안 v1 상단 줄: 로고(→ 랜딩)와 오른쪽 영역. */
-export function SiteHeader({ lang, children }: { lang: Lang; children?: ReactNode }) {
+/** 시안 v1 상단 줄: 로고(→ 랜딩)와 오른쪽 영역. 계정 링크를 직접 넣는 화면(/app)은 showAuth={false}. */
+export function SiteHeader({ lang, children, showAuth = true }: { lang: Lang; children?: ReactNode; showAuth?: boolean }) {
   return (
     <header className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-b border-line px-4 py-5 sm:px-8">
       <Link href={localePath("/", lang)} className="flex items-center gap-2.5 text-text no-underline">
@@ -33,6 +34,7 @@ export function SiteHeader({ lang, children }: { lang: Lang; children?: ReactNod
       </Link>
       <div className="flex flex-wrap items-center gap-4 text-sm">
         {children}
+        {showAuth && <AuthLink lang={lang} />}
         <LangSwitch lang={lang} />
       </div>
     </header>

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
+import { UploadTips } from "@/components/UploadTips";
 import { ModelCredits } from "@/components/ModelCredits";
 import { isWorkerAsleep, shouldPoll, type JobStatus } from "@/lib/job-view";
 import { SignOutButton } from "./sign-out-button";
@@ -55,7 +56,7 @@ async function Dashboard() {
 
   return (
     <>
-      <SiteHeader lang={lang}>
+      <SiteHeader lang={lang} showAuth={false}>
         <span className="rounded-full border border-line px-3.5 py-2 text-text-sub">
           {beta ? (
             <>
@@ -78,6 +79,7 @@ async function Dashboard() {
       <main lang={lang} className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-10 px-4 pt-14 pb-20 sm:px-8">
         <h1 className="m-0 text-4xl font-extrabold tracking-tight sm:text-[44px]">{t.h1}</h1>
         <DropZone userId={auth.user.id} credits={credits} unlimited={beta} lang={lang} />
+        <UploadTips lang={lang} />
         <div className="flex items-start gap-3 rounded-[14px] border border-line px-5 py-4 text-sm leading-relaxed text-text-sub">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--text)" strokeWidth="2" className="mt-0.5 flex-none">
             <circle cx="12" cy="12" r="9" />

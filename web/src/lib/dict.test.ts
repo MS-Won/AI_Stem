@@ -17,6 +17,11 @@ describe("문구 사전", () => {
     expect(hangul).toEqual([]);
   });
 
+  it("업로드 가이드는 제목과 항목이 있다(한/영 같은 개수)", () => {
+    expect(DICTS.ko.tips.items.length).toBeGreaterThanOrEqual(4);
+    expect(DICTS.en.tips.items.length).toBe(DICTS.ko.tips.items.length);
+  });
+
   it("자리 채우기", () => {
     expect(fill("대기 {n}번째 · 예상 약 {m}분", { n: 2, m: 18 })).toBe("대기 2번째 · 예상 약 18분");
   });
