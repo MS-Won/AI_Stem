@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladida Lab 로고·기능 아이콘 시안 (2026-12-06)</title>
+<style>
+  :root{
+    --bg:#151515; --surface:#1d1d1b; --line:#383835; --text:#fffbeb; --text-sub:#b8b8b8;
+    --dim:#8c8c86; --dimmer:#6b6b66; --accent:#ff4a5f; --gap:#151515;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 96px}
+  h1{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;margin:0 0 .4rem}
+  h2{font-size:1.35rem;font-weight:800;margin:72px 0 6px;letter-spacing:-.01em}
+  .lead{color:var(--text-sub);max-width:68ch;margin:0}
+  .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+
+  /* 32px 한눈 비교 */
+  .strip{display:flex;flex-wrap:wrap;gap:28px;margin-top:28px;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);--gap:#1d1d1b}
+  .strip figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.8rem;color:var(--text-sub)}
+  .strip .row{display:flex;gap:10px;align-items:center}
+
+  /* 로고 행 */
+  .logo{display:grid;grid-template-columns:minmax(0,512px) 1fr;gap:36px;margin-top:36px;padding-top:36px;border-top:1px solid var(--line)}
+  .logo:first-of-type{border-top:0}
+  .big{width:100%;max-width:512px;aspect-ratio:1;display:block}
+  .id{display:inline-block;font-weight:800;font-size:.95rem;color:var(--bg);background:var(--text);border-radius:6px;padding:1px 9px;margin-right:8px}
+  .name{font-size:1.4rem;font-weight:800;margin:0 0 8px;display:flex;align-items:center}
+  .concept{margin:0 0 6px;font-size:1.02rem}
+  .why{margin:0 0 22px;color:var(--text-sub);font-size:.93rem;max-width:56ch}
+  .sizes{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-bottom:24px}
+  .sizes figure{margin:0;text-align:center;font-size:.75rem;color:var(--dim)}
+  .sizes figcaption{margin-top:6px}
+  .ctx{display:flex;flex-direction:column;gap:12px}
+  .hdr{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:14px 18px;background:var(--bg)}
+  .hdr b{font-size:1.1rem;font-weight:800;letter-spacing:-.02em}
+  .beta{border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 8px;font-size:11px}
+  .ph{display:flex;align-items:center;gap:14px;background:#fff;color:#21293c;border-radius:10px;padding:14px 18px}
+  .ph b{display:block;font-size:.98rem}
+  .ph span{font-size:.85rem;color:#6f7287}
+  .tab{display:flex;align-items:center;gap:8px;background:#2b2b29;border-radius:8px 8px 0 0;padding:7px 12px;width:max-content;font-size:.8rem;color:var(--text-sub)}
+
+  /* 아이콘 세트 */
+  .set{margin-top:36px;padding-top:36px;border-top:1px solid var(--line)}
+  .set:first-of-type{border-top:0}
+  .set-head{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start}
+  .icons{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0 26px}
+  .icon-cell{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;align-items:flex-end;gap:18px;background:var(--surface);--gap:#1d1d1b}
+  .icon-cell p{margin:0 0 0 auto;font-size:.82rem;color:var(--text-sub);text-align:right}
+  .pair{font-size:.82rem;color:var(--text-sub);border:1px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
+
+  /* 홈 3박스 흉내 (FeatureBox 그대로) */
+  .home{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg)}
+  .home .hdr{border:0;padding:0 0 18px;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:22px}
+  .boxes{display:flex;gap:16px;flex-wrap:wrap}
+  .box{flex:1;min-width:240px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:24px;display:flex;flex-direction:column;gap:14px;--gap:#1d1d1b}
+  .box:hover{border-color:rgba(255,74,95,.6)}
+  .box .top{display:flex;justify-content:space-between;align-items:center}
+  .badge{font-size:11px;border-radius:999px;padding:3px 8px}
+  .badge.on{background:var(--accent);color:var(--bg)}
+  .badge.off{border:1px solid var(--line);color:var(--text-sub)}
+  .box h3{margin:0;font-size:1.2rem;font-weight:600}
+  .box .sub{margin:2px 0 0;font-size:.72rem;color:#a6a6a6}
+  .box .desc{margin:0;font-size:.86rem;color:var(--text-sub);line-height:1.65}
+  .box .btn{margin-top:auto;font-size:.88rem;font-weight:500}
+
+  .now{opacity:.9}
+  footer{margin-top:80px;color:var(--dim);font-size:.85rem}
+  @media (max-width:860px){
+    .logo{grid-template-columns:1fr}
+    .icons{grid-template-columns:1fr}
+    .set-head{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== 시안 원본(심볼) ===================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 지금 로고 (비교용) -->
+    <symbol id="l0" viewBox="0 0 28 28">
+      <rect x="2" y="10" width="3" height="8" rx="1.5" fill="var(--text)"/>
+      <rect x="8" y="5" width="3" height="18" rx="1.5" fill="var(--text)"/>
+      <rect x="14" y="2" width="3" height="24" rx="1.5" fill="var(--accent)"/>
+      <rect x="20" y="7" width="3" height="14" rx="1.5" fill="var(--text)"/>
+    </symbol>
+
+    <!-- L1 디·다 음표: 소문자 d 두 개 = 이음줄로 묶인 8분음표 두 개 -->
+    <symbol id="l1" viewBox="0 0 64 64">
+      <polygon points="20,13.5 51,6 51,15 20,22.5" fill="var(--text)"/>
+      <rect x="20" y="15" width="6.5" height="33" fill="var(--text)"/>
+      <rect x="44.5" y="9" width="6.5" height="33" fill="var(--text)"/>
+      <circle cx="17.5" cy="47.5" r="9" fill="var(--text)"/>
+      <circle cx="42" cy="41.5" r="9" fill="var(--accent)"/>
+    </symbol>
+
+    <!-- L2 채운 조각: 빈 구간이 다시 끼워지는 레코드 -->
+    <symbol id="l2" viewBox="0 0 64 64">
+      <path d="M55.64,27.83 A24,24 0 1 1 40.21,9.45 L34.39,25.42 A7,7 0 1 0 38.89,30.78 Z" fill="var(--text)"/>
+      <path d="M40.21,9.45 A24,24 0 0 1 55.64,27.83 L38.89,30.78 A7,7 0 0 0 34.39,25.42 Z" fill="var(--accent)" transform="translate(3.1 -2.6)"/>
+    </symbol>
+
+    <!-- L3 라디: 눈 감고 노래하는 얼굴 -->
+    <symbol id="l3" viewBox="0 0 64 64">
+      <circle cx="32" cy="33" r="25" fill="var(--text)"/>
+      <path d="M17.5,30 Q22,23.5 26.5,30" fill="none" stroke="#151515" stroke-width="4" stroke-linecap="round"/>
+      <path d="M37.5,30 Q42,23.5 46.5,30" fill="none" stroke="#151515" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="32" cy="44" rx="6.5" ry="8.5" fill="var(--accent)"/>
+    </symbol>
+
+    <!-- ===== 지금 기능 아이콘 (비교용) ===== -->
+    <symbol id="i0-cut" viewBox="0 0 40 28">
+      <rect x="0" y="10" width="6" height="8" rx="1" fill="#6b6b66"/><rect x="11" y="4" width="6" height="20" rx="1" fill="#8c8c86"/>
+      <rect x="22" y="0" width="6" height="28" rx="1" fill="var(--accent)"/><rect x="33" y="8" width="6" height="12" rx="1" fill="#6b6b66"/>
+    </symbol>
+    <symbol id="i0-stem" viewBox="0 0 40 28">
+      <rect x="0" y="2" width="6" height="8" rx="1" fill="#8c8c86"/><rect x="0" y="18" width="6" height="8" rx="1" fill="#6b6b66"/>
+      <rect x="17" y="0" width="6" height="12" rx="1" fill="var(--accent)"/><rect x="17" y="16" width="6" height="12" rx="1" fill="#8c8c86"/>
+      <rect x="34" y="6" width="6" height="16" rx="1" fill="#6b6b66"/>
+    </symbol>
+    <symbol id="i0-bal" viewBox="0 0 40 28">
+      <rect x="0" y="16" width="6" height="12" rx="1" fill="#6b6b66"/><rect x="11" y="10" width="6" height="18" rx="1" fill="#8c8c86"/>
+      <rect x="22" y="10" width="6" height="18" rx="1" fill="var(--accent)"/><rect x="33" y="10" width="6" height="18" rx="1" fill="#6b6b66"/>
+      <line x1="0" y1="10" x2="40" y2="10" stroke="#383835" stroke-dasharray="2 2"/>
+    </symbol>
+
+    <!-- ===== I1 가는 선 (선 2, 둥근 끝, 32 격자) ===== -->
+    <symbol id="i1-cut" viewBox="0 0 32 32">
+      <g fill="none" stroke="var(--text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="11.5" y="4" width="9" height="15" rx="4.5"/>
+        <path d="M7.5,15 a8.5,8.5 0 0 0 17,0"/>
+        <path d="M16,23.5 V28 M11.5,28 H20.5"/>
+      </g>
+      <path d="M6,5 L26,27" stroke="var(--gap)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M6,5 L26,27" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i1-stem" viewBox="0 0 32 32">
+      <g fill="none" stroke="var(--text)" stroke-width="2" stroke-linecap="round">
+        <path d="M5,16 H13 C19,16 19,7 25,7"/>
+        <path d="M13,16 H25"/>
+        <path d="M13,16 C19,16 19,25 25,25"/>
+      </g>
+      <circle cx="5" cy="16" r="2.4" fill="var(--text)"/>
+      <circle cx="26.5" cy="7" r="2.6" fill="var(--accent)"/>
+      <circle cx="26.5" cy="16" r="2.6" fill="var(--text)"/>
+      <circle cx="26.5" cy="25" r="2.6" fill="var(--text)"/>
+    </symbol>
+    <symbol id="i1-bal" viewBox="0 0 32 32">
+      <path d="M3,16 H29" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 3.2"/>
+      <g stroke="var(--dim)" stroke-width="2" stroke-linecap="round"><path d="M8,4 V28 M16,4 V28 M24,4 V28"/></g>
+      <g fill="var(--gap)" stroke="var(--text)" stroke-width="2">
+        <rect x="4.5" y="13" width="7" height="6" rx="2"/>
+        <rect x="12.5" y="13" width="7" height="6" rx="2"/>
+        <rect x="20.5" y="13" width="7" height="6" rx="2"/>
+      </g>
+    </symbol>
+
+    <!-- ===== I2 채운 면 (원·조각, 레코드 문법) ===== -->
+    <symbol id="i2-cut" viewBox="0 0 32 32">
+      <path d="M27.82,13.92 A12,12 0 1 1 20.10,4.72 L17.20,12.71 A3.5,3.5 0 1 0 19.45,15.39 Z" fill="var(--text)" transform="translate(-1 1)"/>
+      <path d="M20.10,4.72 A12,12 0 0 1 27.82,13.92 L19.45,15.39 A3.5,3.5 0 0 0 17.20,12.71 Z" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="2 1.8" stroke-linejoin="round" transform="translate(2.6 -1.6)"/>
+    </symbol>
+    <symbol id="i2-stem" viewBox="0 0 32 32">
+      <path d="M16,4 A12,12 0 0 1 28,16 L19.5,16 A3.5,3.5 0 0 0 16,12.5 Z" transform="translate(1.5 -1.5)" fill="var(--accent)"/>
+      <path d="M16,4 A12,12 0 0 1 28,16 L19.5,16 A3.5,3.5 0 0 0 16,12.5 Z" transform="rotate(90 16 16) translate(1.5 -1.5)" fill="var(--text)"/>
+      <path d="M16,4 A12,12 0 0 1 28,16 L19.5,16 A3.5,3.5 0 0 0 16,12.5 Z" transform="rotate(180 16 16) translate(1.5 -1.5)" fill="var(--text)"/>
+      <path d="M16,4 A12,12 0 0 1 28,16 L19.5,16 A3.5,3.5 0 0 0 16,12.5 Z" transform="rotate(270 16 16) translate(1.5 -1.5)" fill="var(--text)"/>
+    </symbol>
+    <symbol id="i2-bal" viewBox="0 0 32 32">
+      <g fill="none" stroke="var(--dimmer)" stroke-width="1.4">
+        <path d="M9.5,20.5 a6.5,6.5 0 0 1 13,0" stroke-dasharray="1.6 1.6"/>
+        <path d="M19.5,20.5 a6.5,6.5 0 0 1 13,0" />
+      </g>
+      <g fill="var(--text)">
+        <path d="M1,22 a5,5 0 0 1 10,0 Z"/>
+        <path d="M11,22 a5,5 0 0 1 10,0 Z"/>
+        <path d="M21,22 a5,5 0 0 1 10,0 Z"/>
+      </g>
+      <rect x="1" y="23.5" width="30" height="2.4" rx="1.2" fill="var(--accent)"/>
+    </symbol>
+
+    <!-- ===== I3 둥근 굵은 선 + 사람 (노래하는 얼굴 문법) ===== -->
+    <symbol id="i3-cut" viewBox="0 0 32 32">
+      <g fill="none" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round">
+        <circle cx="12.5" cy="17" r="9.5"/>
+        <path d="M7.5,15.5 Q9.2,13 10.9,15.5 M14.1,15.5 Q15.8,13 17.5,15.5"/>
+      </g>
+      <path d="M9.5,21 H15.5" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="25" cy="24.5" rx="2.8" ry="2.2" fill="var(--text)" transform="rotate(-20 25 24.5)"/>
+      <path d="M27.4,23.6 V7.5 Q27.4,9.5 30.5,11" fill="none" stroke="var(--text)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i3-stem" viewBox="0 0 32 32">
+      <g fill="none" stroke-width="2.4" stroke-linecap="round">
+        <g stroke="var(--text)"><circle cx="5.5" cy="12" r="3.3"/><path d="M1.8,24 a3.7,3.7 0 0 1 7.4,0"/></g>
+        <g stroke="var(--accent)"><circle cx="16" cy="12" r="3.3"/><path d="M12.3,24 a3.7,3.7 0 0 1 7.4,0"/></g>
+        <g stroke="var(--text)"><circle cx="26.5" cy="12" r="3.3"/><path d="M22.8,24 a3.7,3.7 0 0 1 7.4,0"/></g>
+      </g>
+      <path d="M10.75,6 V27 M21.25,6 V27" stroke="var(--dimmer)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1.5 2.5"/>
+    </symbol>
+    <symbol id="i3-bal" viewBox="0 0 32 32">
+      <g fill="none" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round">
+        <circle cx="7.5" cy="12.5" r="4"/>
+        <circle cx="24.5" cy="12.5" r="4"/>
+        <path d="M2.5,20 H29.5"/>
+      </g>
+      <path d="M16,21.5 L11.5,28 H20.5 Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <h1>로고·기능 아이콘 시안</h1>
+  <p class="lead">2026-12-06 디자인팀. 로고 3방향(L1~L3), 기능 아이콘 3방향(I1~I3). 색은 사이트 그대로(바탕 #151515, 글자 #FFFBEB, 강조 #FF4A5F).
+  모든 시안은 이 파일 안의 SVG라 그대로 옮겨 쓸 수 있습니다. 고르신 뒤에 사이트에 반영합니다.</p>
+
+  <!-- 32px 한눈 비교 -->
+  <div class="strip">
+    <figure><div class="row"><svg width="32" height="32"><use href="#l0" width="32" height="32"/></svg><svg width="16" height="16"><use href="#l0" width="16" height="16"/></svg></div>지금</figure>
+    <figure><div class="row"><svg width="32" height="32"><use href="#l1" width="32" height="32"/></svg><svg width="16" height="16"><use href="#l1" width="16" height="16"/></svg></div>L1</figure>
+    <figure><div class="row"><svg width="32" height="32"><use href="#l2" width="32" height="32"/></svg><svg width="16" height="16"><use href="#l2" width="16" height="16"/></svg></div>L2</figure>
+    <figure><div class="row"><svg width="32" height="32"><use href="#l3" width="32" height="32"/></svg><svg width="16" height="16"><use href="#l3" width="16" height="16"/></svg></div>L3</figure>
+    <figure style="margin-left:auto;align-items:flex-start;max-width:30ch;text-align:left">32px와 16px(브라우저 탭 크기)로 나란히. 작은 크기에서 무엇이 먼저 읽히는지 보세요.</figure>
+  </div>
+
+  <!-- ===================== 로고 ===================== -->
+  <h2>로고 마크</h2>
+  <p class="lead">왼쪽은 512px 원본(등록용 정사각 아이콘, 화면이 좁으면 줄어듭니다). 오른쪽은 64·32·16px, 사이트 상단 줄, 흰 바탕 목록(Product Hunt 같은 곳)에 놓인 모습입니다.</p>
+
+  <!-- L1 -->
+  <section class="logo">
+    <svg class="big" viewBox="0 0 64 64" role="img" aria-label="L1 512px">
+      <rect width="64" height="64" rx="14" fill="var(--bg)" stroke="var(--line)" stroke-width=".25"/>
+      <use href="#l1" width="64" height="64"/>
+    </svg>
+    <div>
+      <p class="name"><span class="id">L1</span>디·다 음표</p>
+      <p class="concept">이름 속 소문자 d 두 개가 그대로 이음줄로 묶인 8분음표 두 개가 됩니다. "라-디-다"의 "디-다" 두 박자.</p>
+      <p class="why">글자로도 음표로도 읽혀서 이름과 마크가 한 번에 외워집니다. 악보를 매일 보는 성가대·찬양팀에게 가장 익숙한 기호이고, 빨간 음표 하나는 지금 마크의 빨간 막대 습관을 이어 갑니다. 흔한 ♫ 기호와 닮은 점이 약점이라, 굵은 직선 이음줄과 완전한 원 머리로 "d"로 읽히게 다듬었습니다.</p>
+      <div class="sizes">
+        <figure><svg width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="var(--bg)" stroke="var(--line)" stroke-width=".8"/><use href="#l1" width="64" height="64"/></svg><figcaption>64</figcaption></figure>
+        <figure><svg width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><use href="#l1" width="64" height="64"/></svg><figcaption>32</figcaption></figure>
+        <figure><svg width="16" height="16"><use href="#l1" width="16" height="16"/></svg><figcaption>16</figcaption></figure>
+      </div>
+      <div class="ctx">
+        <div class="hdr"><svg width="24" height="24"><use href="#l1" width="24" height="24"/></svg><b>Ladida Lab</b><span class="beta mono">Beta</span></div>
+        <div class="ph"><svg width="48" height="48" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#151515"/><use href="#l1" width="64" height="64"/></svg><div><b>Ladida Lab</b><span>Backing tracks that stay full, even through the choir</span></div></div>
+        <div class="tab"><svg width="16" height="16"><use href="#l1" width="16" height="16"/></svg>Ladida Lab</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- L2 -->
+  <section class="logo">
+    <svg class="big" viewBox="0 0 64 64" role="img" aria-label="L2 512px">
+      <rect width="64" height="64" rx="14" fill="var(--bg)" stroke="var(--line)" stroke-width=".25"/>
+      <use href="#l2" width="64" height="64"/>
+    </svg>
+    <div>
+      <p class="name"><span class="id">L2</span>채운 조각</p>
+      <p class="concept">한 조각이 비어 있던 레코드에 빨간 조각이 다시 끼워지는 순간. 합창 구간에서 비던 반주를 원곡에서 되찾아 채운다는 뜻입니다.</p>
+      <p class="why">우리만의 차별점("합창이 빠져도 반주는 꽉 차게")을 그림 하나로 말합니다. 원·조각·구멍뿐이라 16px까지 형태가 무너지지 않고, 음파·이퀄라이저 계열과 완전히 다른 실루엣이라 도구 모음 목록에서 섞이지 않습니다. 같은 문법(원=곡, 조각=소리 한 부분)으로 기능 아이콘 I2까지 이어집니다.</p>
+      <div class="sizes">
+        <figure><svg width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="var(--bg)" stroke="var(--line)" stroke-width=".8"/><use href="#l2" width="64" height="64"/></svg><figcaption>64</figcaption></figure>
+        <figure><svg width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><use href="#l2" width="64" height="64"/></svg><figcaption>32</figcaption></figure>
+        <figure><svg width="16" height="16"><use href="#l2" width="16" height="16"/></svg><figcaption>16</figcaption></figure>
+      </div>
+      <div class="ctx">
+        <div class="hdr"><svg width="24" height="24"><use href="#l2" width="24" height="24"/></svg><b>Ladida Lab</b><span class="beta mono">Beta</span></div>
+        <div class="ph"><svg width="48" height="48" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#151515"/><use href="#l2" width="64" height="64"/></svg><div><b>Ladida Lab</b><span>Backing tracks that stay full, even through the choir</span></div></div>
+        <div class="tab"><svg width="16" height="16"><use href="#l2" width="16" height="16"/></svg>Ladida Lab</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- L3 -->
+  <section class="logo">
+    <svg class="big" viewBox="0 0 64 64" role="img" aria-label="L3 512px">
+      <rect width="64" height="64" rx="14" fill="var(--bg)" stroke="var(--line)" stroke-width=".25"/>
+      <use href="#l3" width="64" height="64"/>
+    </svg>
+    <div>
+      <p class="name"><span class="id">L3</span>라디 (노래하는 얼굴)</p>
+      <p class="concept">눈을 감고 입을 크게 벌려 "라~" 하고 노래하는 얼굴. 흥얼거림 "라디다"를 사람으로 그렸습니다.</p>
+      <p class="why">사용자는 엔지니어가 아니라 노래하는 사람들(성가대·찬양팀·뮤지컬 동호회)이라, 기술 도구보다 "같이 노래하는 친구" 인상이 문턱을 낮춥니다. 얼굴은 작은 크기에서도 가장 빨리 읽히는 형태이고, 나중에 안내 화면·SNS에서 마스코트로 쓰기 쉽습니다. 대신 셋 중 가장 가볍고 귀여운 쪽이라, 정밀한 오디오 도구 인상은 약해집니다.</p>
+      <div class="sizes">
+        <figure><svg width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="var(--bg)" stroke="var(--line)" stroke-width=".8"/><use href="#l3" width="64" height="64"/></svg><figcaption>64</figcaption></figure>
+        <figure><svg width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><use href="#l3" width="64" height="64"/></svg><figcaption>32</figcaption></figure>
+        <figure><svg width="16" height="16"><use href="#l3" width="16" height="16"/></svg><figcaption>16</figcaption></figure>
+      </div>
+      <div class="ctx">
+        <div class="hdr"><svg width="24" height="24"><use href="#l3" width="24" height="24"/></svg><b>Ladida Lab</b><span class="beta mono">Beta</span></div>
+        <div class="ph"><svg width="48" height="48" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#151515"/><use href="#l3" width="64" height="64"/></svg><div><b>Ladida Lab</b><span>Backing tracks that stay full, even through the choir</span></div></div>
+        <div class="tab"><svg width="16" height="16"><use href="#l3" width="16" height="16"/></svg>Ladida Lab</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 기능 아이콘 ===================== -->
+  <h2>기능 아이콘 (홈 3박스)</h2>
+  <p class="lead">세트마다 선 굵기·모서리·크기를 맞췄습니다(32 격자). 빨강은 아이콘마다 "이 기능이 하는 일" 한 군데에만 씁니다. 아래 홈 모형은 지금 FeatureBox와 같은 크기(아이콘 40px)입니다.</p>
+
+  <!-- 지금 (비교용) -->
+  <section class="set now">
+    <div class="set-head"><p class="name"><span class="id" style="background:var(--dim)">지금</span>막대 파형</p></div>
+    <div class="icons">
+      <div class="icon-cell"><svg width="80" height="56"><use href="#i0-cut" width="80" height="56"/></svg><svg width="40" height="28"><use href="#i0-cut" width="40" height="28"/></svg><p>MR 만들기</p></div>
+      <div class="icon-cell"><svg width="80" height="56"><use href="#i0-stem" width="80" height="56"/></svg><svg width="40" height="28"><use href="#i0-stem" width="40" height="28"/></svg><p>악기 분리</p></div>
+      <div class="icon-cell"><svg width="80" height="56"><use href="#i0-bal" width="80" height="56"/></svg><svg width="40" height="28"><use href="#i0-bal" width="40" height="28"/></svg><p>음량 밸런싱</p></div>
+    </div>
+  </section>
+
+  <!-- I1 -->
+  <section class="set">
+    <div class="set-head">
+      <div>
+        <p class="name"><span class="id">I1</span>가는 선</p>
+        <p class="concept">선 2px, 둥근 끝. 마이크에 빨간 사선(목소리 빼기), 한 줄이 세 갈래로(나누기), 페이더 손잡이 셋이 빨간 기준선에 정렬(맞추기).</p>
+        <p class="why">처음 보는 사람도 설명 없이 뜻을 맞히는 가장 안전한 세트. 어느 로고와도 무난하고, L1의 직선·원 조합과 특히 잘 맞습니다.</p>
+      </div>
+      <span class="pair">어울리는 로고: L1</span>
+    </div>
+    <div class="icons">
+      <div class="icon-cell"><svg width="64" height="64"><use href="#i1-cut" width="64" height="64"/></svg><svg width="32" height="32"><use href="#i1-cut" width="32" height="32"/></svg><p>MR 만들기</p></div>
+      <div class="icon-cell"><svg width="64" height="64"><use href="#i1-stem" width="64" height="64"/></svg><svg width="32" height="32"><use href="#i1-stem" width="32" height="32"/></svg><p>악기 분리</p></div>
+      <div class="icon-cell"><svg width="64" height="64"><use href="#i1-bal" width="64" height="64"/></svg><svg width="32" height="32"><use href="#i1-bal" width="32" height="32"/></svg><p>음량 밸런싱</p></div>
+    </div>
+    <div class="home">
+      <div class="hdr"><svg width="24" height="24"><use href="#l1" width="24" height="24"/></svg><b>Ladida Lab</b><span class="beta mono">Beta</span></div>
+      <div class="boxes" data-set="i1"></div>
+    </div>
+  </section>
+
+  <!-- I2 -->
+  <section class="set">
+    <div class="set-head">
+      <div>
+        <p class="name"><span class="id">I2</span>채운 면</p>
+        <p class="concept">원 = 곡. 한 조각(목소리)을 빼내고(MR), 네 조각으로 나누고(악기 분리), 크기가 제각각이던 반원 셋을 한 선 위에 같은 크기로(밸런싱).</p>
+        <p class="why">L2 로고와 같은 문법이라 로고·아이콘이 한 가족으로 보입니다. 면이 꽉 차서 작은 크기에서 가장 또렷하지만, 처음 보는 사람에게는 I1보다 뜻이 한 박자 늦게 읽힙니다.</p>
+      </div>
+      <span class="pair">어울리는 로고: L2</span>
+    </div>
+    <div class="icons">
+      <div class="icon-cell"><svg width="64" height="64"><use href="#i2-cut" width="64" height="64"/></svg><svg width="32" height="32"><use href="#i2-cut" width="32" height="32"/></svg><p>MR 만들기</p></div>
+      <div class="icon-cell"><svg width="64" height="64"><use href="#i2-stem" width="64" height="64"/></svg><svg width="32" height="32"><use href="#i2-stem" width="32" height="32"/></svg><p>악기 분리</p></div>
+      <div class="icon-cell"><svg width="64" height="64"><use href="#i2-bal" width="64" height="64"/></svg><svg width="32" height="32"><use href="#i2-bal" width="32" height="32"/></svg><p>음량 밸런싱</p></div>
+    </div>
+    <div class="home">
+      <div class="hdr"><svg width="24" height="24"><use href="#l2" width="24" height="24"/></svg><b>Ladida Lab</b><span class="beta mono">Beta</span></div>
+      <div class="boxes" data-set="i2"></div>
+    </div>
+  </section>
+
+  <!-- I3 -->
+  <section class="set">
+    <div class="set-head">
+      <div>
+        <p class="name"><span class="id">I3</span>노래하는 사람들</p>
+        <p class="concept">굵은 둥근 선 2.4px. 입을 다문 얼굴 옆에서 음표는 계속(MR), 나란히 선 세 사람이 칸으로 나뉨(악기 분리), 같은 크기 두 사람이 수평 시소 위에(밸런싱).</p>
+        <p class="why">L3 얼굴 로고와 짝. 합창단·찬양팀이 "우리 얘기"라고 느끼게 하는 세트입니다. 대신 악기 분리를 사람으로 그려 "악기"보다 "파트 나누기"에 가깝게 읽힙니다.</p>
+      </div>
+      <span class="pair">어울리는 로고: L3</span>
+    </div>
+    <div class="icons">
+      <div class="icon-cell"><svg width="64" height="64"><use href="#i3-cut" width="64" height="64"/></svg><svg width="32" height="32"><use href="#i3-cut" width="32" height="32"/></svg><p>MR 만들기</p></div>
+      <div class="icon-cell"><svg width="64" height="64"><use href="#i3-stem" width="64" height="64"/></svg><svg width="32" height="32"><use href="#i3-stem" width="32" height="32"/></svg><p>악기 분리</p></div>
+      <div class="icon-cell"><svg width="64" height="64"><use href="#i3-bal" width="64" height="64"/></svg><svg width="32" height="32"><use href="#i3-bal" width="32" height="32"/></svg><p>음량 밸런싱</p></div>
+    </div>
+    <div class="home">
+      <div class="hdr"><svg width="24" height="24"><use href="#l3" width="24" height="24"/></svg><b>Ladida Lab</b><span class="beta mono">Beta</span></div>
+      <div class="boxes" data-set="i3"></div>
+    </div>
+  </section>
+
+  <footer>로고와 아이콘은 섞어 고르셔도 됩니다(예: L2 + I1). 고르신 조합으로 512 등록 파일과 사이트 반영본을 만듭니다.</footer>
+</div>
+
+<script>
+  // 홈 3박스 모형: 지금 FeatureBox 구성을 그대로 따름
+  const boxes = [
+    {k:"cut", t:"MR 만들기", s:"AI Voice Removal · Recovery", badge:"사용 가능", on:true,
+     d:"곡에서 보컬을 지우고, 합창 구간에서 비는 반주를 원곡 기준으로 다시 채워 꽉 찬 MR을 만듭니다.", b:"MR 만들기"},
+    {k:"stem", t:"악기 분리", s:"Stem Separation", badge:"사용 가능", on:true,
+     d:"보컬, 드럼, 베이스, 그 외 악기로 나누어 파트별 연습과 편집에 씁니다.", b:"악기 분리하기"},
+    {k:"bal", t:"음량 밸런싱", s:"Volume Balancing", badge:"준비 중", on:false,
+     d:"여러 파일의 음량 차이를 자동으로 맞춰 일관된 볼륨으로 정돈합니다.", b:"준비 중"}
+  ];
+  document.querySelectorAll(".boxes").forEach(el => {
+    const set = el.dataset.set;
+    el.innerHTML = boxes.map(x => `
+      <a class="box" href="#" onclick="return false" style="color:inherit;text-decoration:none">
+        <div class="top">
+          <svg width="40" height="40" aria-hidden="true"><use href="#${set}-${x.k}" width="40" height="40"/></svg>
+          <span class="badge mono ${x.on ? "on" : "off"}">${x.badge}</span>
+        </div>
+        <div><h3>${x.t}</h3><p class="sub mono">${x.s}</p></div>
+        <p class="desc">${x.d}</p>
+        <span class="btn">[ ${x.b} ]</span>
+      </a>`).join("");
+  });
+</script>
+</body>
+</html>
