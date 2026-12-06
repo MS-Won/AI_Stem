@@ -1,4 +1,4 @@
-You want to sing a song, but there is no karaoke version, or the one you found is a cheap re-recording that sounds nothing like the original. The good news is that you can now make an instrumental version of most songs yourself, for free, in a few minutes. Here is how to do it well.
+You want to sing a song, but there is no karaoke version, or the one you found is a cheap re-recording that sounds nothing like the original. The good news is that you can now make an instrumental version of many songs yourself, for free, often in a few minutes. Here is how to do it well.
 
 ## Step 1: Start with the right file
 
@@ -8,13 +8,13 @@ The single biggest factor in how good your backing track sounds is the file you 
 - **Use the unedited original.** Sped-up, slowed, pitch-shifted, "nightcore" or bass-boosted edits confuse separation models.
 - **Use the highest quality you have.** A WAV or FLAC file, or a high-bitrate MP3, gives the model more detail to work with than a low-quality copy that has been converted many times.
 - **One song per file.** Medleys or several songs joined together give uneven results.
-- **Use a file you have the right to use**, such as a track you bought or your own recording. Downloading audio from streaming video sites usually breaks their terms of service, so we do not recommend it.
+- **Use a file you have the right to use.** Your own recording is the clearest case. Buying a track doesn't by itself give you every right in it, so check that this kind of personal use is allowed where you live. Downloading audio from streaming video sites usually breaks their terms of service, so we do not recommend it.
 
 ## Step 2: Run it through an AI vocal remover
 
 Modern vocal removers use AI source-separation models trained to tell voices apart from instruments. You upload a song, the model splits it, and you get an instrumental (and usually an isolated vocal too).
 
-One example is [Ladida Lab](/en/voice-cut), which we make. You upload an MP3, WAV, FLAC or M4A file (up to 50 MB), and a few minutes later you get the backing track. Alongside vocal removal it adds a restoration step that tries to bring back accompaniment lost during separation, using only sound from the original mix, and it also splits the result into four tracks: vocals, drums, bass and other instruments. During the Beta it is free with no login, and files are deleted after 24 hours.
+One example is [Ladida Lab](/en/voice-cut), which we make. You upload an MP3, WAV, FLAC or M4A file (up to 50 MB), and you usually get the backing track a few minutes later (it can take longer when the queue is busy). Alongside vocal removal it adds a restoration step that tries to bring back accompaniment lost during separation, using only sound from the original mix, and it also splits the result into four tracks: vocals, drums, bass and other instruments. Results vary from song to song. During the Beta it is free with no login, and files are deleted 24 hours after upload.
 
 ## Step 3: Listen before you use it
 
@@ -49,4 +49,4 @@ If the tool lets you switch between the original and the backing track at the sa
 
 ## A note on how you use it
 
-An instrumental you make yourself is great for **practice**. Posting it online, singing over it in a public video, performing with it or selling it involves the rights of the songwriter and the record label. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright) before sharing anything.
+An instrumental you make yourself is best kept to **private practice**, and even that depends on the rules where you live. Posting it online, singing over it in a public video, performing with it or selling it involves the rights of the songwriter and the record label, and usually needs their permission. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright) before sharing anything.

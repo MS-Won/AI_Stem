@@ -8,11 +8,11 @@ For many current worship songs, the publisher or the artist's team releases offi
 - **Single backing tracks and "split tracks".** Some songs are sold as a simple instrumental, or as a split track with the band on one side and a guide vocal on the other.
 - **Choir and choral arrangements.** For choirs, the publisher of the arrangement often sells an accompaniment track that matches the printed score.
 
-Official tracks are made from the original sessions, so they will sound better than anything you can extract, and they come with clear terms of use.
+Official tracks are often made from the original sessions or recorded specially, so they usually sound better than anything you can extract, and they come with terms that say what you may do with them.
 
 ## 2. Understand the licences your church may already have
 
-In many countries, churches hold one or more licences that cover things like projecting lyrics, copying sheet music or streaming services online. **These licences don't automatically cover every backing track.** A licence that covers performing a song in a service is not the same as permission to use a particular recording of it.
+In many countries, churches hold one or more licences that cover things like projecting lyrics, copying sheet music or streaming services online. Some countries also have legal exceptions for performing music during religious services, but these are narrow and differ from place to place. **None of these automatically covers every backing track.** Permission to perform a song in a service is not the same as permission to copy or use a particular recording of it.
 
 Before you use a track in a service, and especially in a livestream:
 
@@ -22,7 +22,7 @@ Before you use a track in a service, and especially in a livestream:
 
 ## 3. When there is no track: make a practice track
 
-If no official track exists, you can make one for **rehearsal** from a recording your church owns, using an AI vocal remover.
+If no official track exists, you can make one for **rehearsal** from a recording using an AI vocal remover. Owning a copy of the recording doesn't by itself give you every right in it, and rules on copying for rehearsal differ by country, so check what applies to your church.
 
 Tips for worship songs specifically:
 
@@ -42,12 +42,12 @@ Tips for worship songs specifically:
 
 ## 5. Livestreams and recordings need extra care
 
-A track you made yourself is a **rehearsal aid**. Using it in a service that is streamed, recorded or posted online involves the rights of the songwriters and of whoever owns the original recording, and your streaming licence (if you have one) may not cover a recording you didn't make. For anything that goes beyond the room, an official licensed track is the safest choice. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright).
+A track you made yourself is a **rehearsal aid**. Using it in a service, and especially one that is streamed, recorded or posted online, involves the rights of the songwriters and of whoever owns the original recording, and your licences (if you have them) may not cover a recording you didn't make. For anything that goes beyond rehearsal, an official licensed track is the safest choice. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright). This is general information, not legal advice.
 
 ## Quick checklist
 
 1. Official track, split track or multitrack available? Use it.
 2. Check your church's licences and the track's terms.
-3. No track? Make a rehearsal track from a studio recording you own.
+3. No track? Make a rehearsal track from a studio recording, after checking what you're allowed to do with it.
 4. Check the chorus and bridge, set the key, add a count-in.
-5. Don't stream or post a self-made track without permission.
+5. Don't use a self-made track in a service, stream or post without permission.

@@ -18,7 +18,7 @@ Where one exists, this is the best option for performance.
 - **Professional backing track sellers** often have the well-known numbers, sometimes in several keys and with or without the cut that is standard for auditions (a 16-bar or 32-bar cut).
 - **Sheet music sellers** sometimes bundle an accompaniment recording with the score.
 
-When you buy one, check the key, the tempo, and whether it matches the arrangement in your sheet music. Musical theatre songs frequently exist in several published versions.
+When you buy one, check the key, the tempo, and whether it matches the arrangement in your sheet music. Musical theatre songs frequently exist in several published versions. Check the terms too, so you know what they allow (for example, a self-tape or a public performance).
 
 ## Option 2: Record a pianist
 
@@ -26,9 +26,9 @@ For auditions especially, a simple piano accompaniment often works better than a
 
 ## Option 3: Make a practice track from the cast recording
 
-If you can't find anything, you can make a practice track from a cast recording you own, using an AI vocal remover. This works well for many solos. A few things to know:
+If you can't find anything, you can make a practice track from a cast recording using an AI vocal remover. Owning the album doesn't by itself give you every right in it, so check that this kind of personal use is allowed where you live. This works well for many solos. A few things to know:
 
-- **Ensemble numbers are harder.** When the full company sings over the orchestra, voices and instruments share the same pitch range. Many vocal removers take part of the orchestra away with the voices, so the track can turn thin right at the big moment.
+- **Ensemble numbers are harder.** When the full company sings over the orchestra, voices and instruments share the same pitch range. Separation can take part of the orchestra away with the voices, so the track can turn thin right at the big moment.
 - **Cast recordings are often live-sounding.** Stage reverb and audience noise on some recordings make separation harder. A studio cast album usually works better than a live capture.
 - **Dialogue and underscoring.** Spoken lines over music won't separate as cleanly as singing. You may need to trim those parts.
 
@@ -43,4 +43,4 @@ If you can't find anything, you can make a practice track from a cast recording 
 
 ## Practice vs. performance
 
-A track you make from a cast recording is for **your own practice**. Singing over it in a public performance, a posted video or a recorded self-tape that will be shared beyond the panel can involve the rights of the writers and the record label. If you need a track for performance, use an officially licensed one, or a pianist. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright).
+A track you make from a cast recording is for **your own practice**. Singing over it in a public performance, a posted video or a recorded self-tape can involve the rights of the writers and the record label, and usually needs their permission. If you need a track for performance or a self-tape, use an officially licensed one whose terms cover that use, or a pianist. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright). This is general information, not legal advice.
