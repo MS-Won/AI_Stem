@@ -1,4 +1,12 @@
+> **In short**
+>
+> - Before looking for a track, check what your audition notice, exam syllabus or director actually requires.
+> - Where to look, in order: official or professional track → record a pianist → a practice track from the cast recording.
+> - A track made from a cast recording is for your own practice. Performances, posted videos and self-tapes usually need permission.
+
 Musical theatre singers know the problem well. You have an audition or an exam coming up, you have chosen your song, and there is no decent backing track anywhere. Maybe the show is new, maybe the song is a deep cut, or maybe the only tracks online are in the wrong key with a cheap synth sound. Here is how to work through it.
+
+![Flowchart for finding a musical theatre track. First, check what is required in the audition notice, syllabus or with the director (they may want sheet music, not a track). Option 1: an official or professional track (check the terms). If none, option 2: record a pianist. If none, option 3: make a practice track from the cast recording, for your own practice only.](/guides/musical-theatre-backing-tracks-1.en.svg)
 
 ## First: check what is actually required
 
@@ -43,4 +51,4 @@ If you can't find anything, you can make a practice track from a cast recording 
 
 ## Practice vs. performance
 
-A track you make from a cast recording is for **your own practice**. Singing over it in a public performance, a posted video or a recorded self-tape can involve the rights of the writers and the record label, and usually needs their permission. If you need a track for performance or a self-tape, use an officially licensed one whose terms cover that use, or a pianist. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright). This is general information, not legal advice.
+> A track you make from a cast recording is for **your own practice**. Singing over it in a public performance, a posted video or a recorded self-tape can involve the rights of the writers and the record label, and usually needs their permission. If you need a track for performance or a self-tape, use an officially licensed one whose terms cover that use, or a pianist. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright). This is general information, not legal advice.

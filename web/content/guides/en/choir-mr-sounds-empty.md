@@ -1,3 +1,9 @@
+> **In short**
+>
+> - A vocal remover deletes the slices it labels as voice. A choir shares wide areas with the band, so the band gets removed too.
+> - That is why the track turns thin and quiet exactly where the choir sings. You need an extra step that puts the lost accompaniment back.
+> - Ladida Lab restores only sound that was in the original recording. It cannot bring back what was never there.
+
 If you have ever run a **song with a choir** — a worship song, an anthem, a musical theatre ensemble number — through a vocal remover, you have probably heard this:
 
 - The solo verses sound fine.
@@ -22,6 +28,8 @@ Choirs are different.
 
 The vocals are gone, but the band has been shaved down with them: the level drops and the sound thins out exactly where the choir sings. This is less a bug in any one tool than a limit of the "remove the vocals" approach itself.
 
+![Timeline diagram. In the original song, the voices spread much wider in the choir section than in the solo sections, while the band stays level. With the vocals removed only, the band in the choir section is cut away too, leaving a gap. After restoring the band, that gap is filled with accompaniment recovered from the original.](/guides/choir-mr-sounds-empty-1.en.svg)
+
 ## Keeping the backing track full
 
 You need an extra step after removal: **finding the lost accompaniment and putting it back.** That is what [Ladida Lab](/en/voice-cut) is built for. It works in five steps.
@@ -32,7 +40,9 @@ You need an extra step after removal: **finding the lost accompaniment and putti
 4. **Match the level** so the track does not suddenly dip when the choir enters.
 5. **Scan for leftover vocals** in the finished track and turn down only the spots where a voice remains.
 
-One rule matters most: **restoration only uses sound that was actually in the original recording.** Nothing is invented by a generative model, and the backing track is never allowed to be louder than the original at any moment or pitch. The result still sounds like the original arrangement, not a different one.
+![Flow diagram of Ladida Lab's five steps: separate the vocals, find the choir sections, restore the band from the original, match the level, turn down leftover vocals. Below, the rule: only sound that was in the original, and never louder than the original at any moment or pitch.](/guides/choir-mr-sounds-empty-2.en.svg)
+
+> One rule matters most: **restoration only uses sound that was actually in the original recording.** Nothing is invented by a generative model, and the backing track is never allowed to be louder than the original at any moment or pitch. The result still sounds like the original arrangement, not a different one.
 
 ## Honest limits
 
@@ -51,4 +61,4 @@ During the Beta it is **free with no login**, and uploads and results are **dele
 
 ## Before you use it
 
-Please use the backing tracks you make **for personal practice**. Performing with them in public, publishing them in videos or selling them requires permission from the rights holder of the original song. See our [copyright notice](/en/copyright) for details.
+> Please use the backing tracks you make **for personal practice**. Performing with them in public, publishing them in videos or selling them requires permission from the rights holder of the original song. See our [copyright notice](/en/copyright) for details.

@@ -56,11 +56,37 @@ describe("가이드 글", () => {
     for (const g of GUIDES) {
       for (const lang of ["ko", "en"] as const) {
         const md = readFileSync(guideFile(g.slug, lang), "utf-8");
-        const links = [...md.matchAll(/\]\((\/[^)\s]*)\)/g)].map((m) => m[1]);
+        // 그림(![..](/guides/..svg))은 언어 주소가 아니라 public 파일이라 따로 검사한다.
+        const links = [...md.matchAll(/(!?)\[[^\]]*\]\((\/[^)\s]*)\)/g)].filter((m) => !m[1]).map((m) => m[2]);
         for (const href of links) {
           expect(href, `${g.slug} ${lang} ${href}`).toBe(localePath(href, lang));
           expect(known.has(localePath(href, "ko")), `${g.slug} ${lang} ${href} 없는 주소`).toBe(true);
         }
+      }
+    }
+  });
+
+  it("글마다 도식이 있고, 그림 파일이 public에 있으며, 언어에 맞는 파일(.ko.svg/.en.svg)과 설명(alt)을 쓴다", () => {
+    for (const g of GUIDES) {
+      for (const lang of ["ko", "en"] as const) {
+        const md = readFileSync(guideFile(g.slug, lang), "utf-8");
+        const images = [...md.matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)];
+        expect(images.length, `${g.slug} ${lang} 도식 없음`).toBeGreaterThan(0);
+        for (const [, alt, src] of images) {
+          expect(alt.trim().length, `${g.slug} ${lang} ${src} alt 비어 있음`).toBeGreaterThan(10);
+          expect(src, `${g.slug} ${lang} ${src}`).toMatch(new RegExp(`^/guides/${g.slug}-\\d+\\.${lang}\\.svg$`));
+          expect(existsSync(path.join("public", src)), `${src} 파일 없음`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("글마다 맨 위에 요약 상자(이 글 요약 / In short)가 있다", () => {
+    for (const g of GUIDES) {
+      for (const lang of ["ko", "en"] as const) {
+        const md = readFileSync(guideFile(g.slug, lang), "utf-8");
+        const label = lang === "ko" ? "> **이 글 요약**" : "> **In short**";
+        expect(md.startsWith(label), `${g.slug} ${lang}`).toBe(true);
       }
     }
   });

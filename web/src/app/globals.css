@@ -57,3 +57,18 @@ body {
 .legal th, .legal td { border: 1px solid var(--line); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
 .legal th { background: var(--surface); color: var(--text); }
 .legal td { color: var(--ink-dim); }
+
+/* 가이드 본문: 도식·표·요약 상자 */
+.guide h2 { margin-top: 2.6rem; }
+.guide img { display: block; width: 100%; max-width: 34rem; height: auto; margin: 1.6rem auto; border-radius: 14px; }
+.guide .table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 12px; }
+.guide .table-wrap table { display: table; width: 100%; min-width: 20rem; margin: 0; border-collapse: collapse; border-style: hidden; }
+.guide blockquote {
+  margin: 1.2rem 0; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 12px; background: var(--surface);
+}
+.guide blockquote p, .guide blockquote li { color: var(--text); }
+.guide blockquote > :first-child { margin-top: 0; }
+.guide blockquote > :last-child { margin-bottom: 0; }
+.guide blockquote ul { margin: 0.3rem 0 0; }
+.guide .table-wrap td:first-child { min-width: 6.5rem; }

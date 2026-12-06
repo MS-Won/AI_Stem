@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ModelCredits } from "@/components/ModelCredits";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -13,6 +13,15 @@ async function loadGuide(slug: string, lang: Lang) {
   "use cache";
   return readGuide(slug, lang);
 }
+
+// 표는 감싸서 좁은 화면에서 가로로 밀어 볼 수 있게 한다(본문 폭을 넘기지 않게).
+const MD_COMPONENTS: Components = {
+  table: ({ children }) => (
+    <div className="table-wrap">
+      <table>{children}</table>
+    </div>
+  ),
+};
 
 function CtaBox({ lang }: { lang: Lang }) {
   const t = dict(lang).guides;
@@ -89,12 +98,14 @@ export async function GuideArticle({ slug, lang }: { slug: string; lang: Lang })
         <Link href={localePath(GUIDES_BASE, lang)} className="font-mono text-xs text-ink-dim hover:text-accent">
           {t.all}
         </Link>
-        <article className="legal mt-6">
+        <article className="legal guide mt-6">
           <h1>{text.title}</h1>
           <p className="font-mono text-xs">
             {t.published} <time dateTime={g.date}>{g.date}</time>
           </p>
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{md}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD_COMPONENTS}>
+            {md}
+          </ReactMarkdown>
         </article>
         <CtaBox lang={lang} />
       </main>

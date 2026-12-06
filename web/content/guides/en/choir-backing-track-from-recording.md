@@ -1,4 +1,12 @@
+> **In short**
+>
+> - Look for an official accompaniment track from the publisher or arranger first. If one exists in your key, use it.
+> - If you make one, start from a studio recording you are allowed to use, and listen through the loudest choir passage after removing the vocals.
+> - A self-made track is a practice aid. Concerts, livestreams, videos or selling usually need permission, and the rules differ by country.
+
 Your choir needs a backing track for rehearsal, the concert is in three weeks, and the piece only exists as a recording. This is one of the most common situations a choir director, accompanist or section leader runs into. Here is a practical order to work through, from the easiest option to making one yourself.
+
+![Flowchart for a choir rehearsal track. If an official track exists in your key, use it. If not: 1 pick the best recording, 2 remove the vocals and listen through the loudest choir part, 3 add a count-in, timestamps and a slower copy, 4 without performance permission, keep it for practice. Rules differ by country.](/guides/choir-backing-track-from-recording-1.en.svg)
 
 ## 1. Check for an official accompaniment track first
 
@@ -24,9 +32,13 @@ If you are going to make a backing track from a recording, the source matters mo
 
 An AI vocal remover separates the voices from the instruments. With a solo singer, the result is often fine. **Choir sections are where it gets harder.** A full choir spreads across a wide range of pitches and often sits right on top of sustained piano, organ or strings, so separation can take part of the accompaniment away along with the voices. The track can suddenly turn thin or quiet exactly when the choir enters. We explain why in more detail in [Why Backing Tracks Sound Empty When the Choir Comes In](/en/guides/choir-mr-sounds-empty).
 
-That gap is the reason we built [Ladida Lab](/en/voice-cut). After separating the vocals, it adds a restoration step that tries to bring back accompaniment from the original recording in the choir sections, using only sound that was actually in the original mix. How much it can recover depends heavily on the recording, so listen and judge for yourself. You can switch between the original and the backing track on the result page, and the same job also gives you four separate tracks (vocals, drums, bass and other instruments) if you want to rebalance them.
+That gap is the reason we built [Ladida Lab](/en/voice-cut).
 
-Whatever tool you use, **listen through the loudest choir passage before you hand the track to the choir.** If the accompaniment drops out there, singers lose the pitch reference exactly when they need it.
+- After separating the vocals, it adds a restoration step that tries to bring back accompaniment from the original recording in the choir sections, using only sound that was actually in the original mix.
+- How much it can recover depends heavily on the recording, so listen and judge for yourself.
+- You can switch between the original and the backing track on the result page, and the same job also gives you four separate tracks (vocals, drums, bass and other instruments) if you want to rebalance them.
+
+> Whatever tool you use, **listen through the loudest choir passage before you hand the track to the choir.** If the accompaniment drops out there, singers lose the pitch reference exactly when they need it.
 
 ## 4. Make the track useful for rehearsal
 
@@ -40,7 +52,12 @@ A backing track for a choir is a rehearsal tool, not just a karaoke file. A few 
 
 ## 5. Practice tracks vs. performance tracks
 
-A track you make from a commercial recording is best kept as a **practice aid**. Even then the rules differ by country: some only allow copying for personal or household use, and a whole choir's rehearsal may go beyond that. **Using it in a concert, a livestream, a recorded video, or selling it usually needs permission from the rights holders**, typically of both the song and the recording. If you plan to perform with a track, an official licensed accompaniment is usually the safest route. See our [copyright notice](/en/copyright), and read [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright) for a plain-English overview. This is general information, not legal advice.
+- A track you make from a commercial recording is best kept as a **practice aid**.
+- Even then the rules differ by country: some only allow copying for personal or household use, and a whole choir's rehearsal may go beyond that.
+- **Using it in a concert, a livestream, a recorded video, or selling it usually needs permission from the rights holders**, typically of both the song and the recording.
+- If you plan to perform with a track, an official licensed accompaniment is usually the safest route.
+
+See our [copyright notice](/en/copyright), and read [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright) for a plain-English overview. This is general information, not legal advice.
 
 ## Quick checklist
 

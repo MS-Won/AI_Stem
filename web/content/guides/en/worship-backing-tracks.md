@@ -1,4 +1,12 @@
+> **In short**
+>
+> - If an official track, split track or multitrack exists, use it. It usually sounds better and comes with terms.
+> - Your church's licences don't automatically cover every backing track. Check permissions and terms first.
+> - With no track available you can make a rehearsal track, but don't use it in a service, stream or post without permission.
+
 Worship teams lean on backing tracks more than ever: small churches without a full band, a youth group with one guitarist, a soloist singing a special song, or a choir learning a new arrangement. The popular songs usually have tracks available. But what about the song your congregation loves that nobody has made a track for, or the older hymn arrangement from a recording you grew up with? Here is a sensible way to approach it.
+
+![Flowchart for preparing a worship track. 1 If an official, split or multitrack exists, use it. 2 Check your church's licences and the track's terms (none covers every track automatically). 3 If there is none, make a rehearsal track from a studio version. 4 Fit it to the room: key, count-in, sections, speakers. Warning below: no self-made track in services, streams, recordings or posts without permission.](/guides/worship-backing-tracks-1.en.svg)
 
 ## 1. Look for official tracks and multitracks first
 
@@ -12,7 +20,9 @@ Official tracks are often made from the original sessions or recorded specially,
 
 ## 2. Understand the licences your church may already have
 
-In many countries, churches hold one or more licences that cover things like projecting lyrics, copying sheet music or streaming services online. Some countries also have legal exceptions for performing music during religious services, but these are narrow and differ from place to place. **None of these automatically covers every backing track.** Permission to perform a song in a service is not the same as permission to copy or use a particular recording of it.
+In many countries, churches hold one or more licences that cover things like projecting lyrics, copying sheet music or streaming services online. Some countries also have legal exceptions for performing music during religious services, but these are narrow and differ from place to place. 
+
+> **None of these automatically covers every backing track.** Permission to perform a song in a service is not the same as permission to copy or use a particular recording of it.
 
 Before you use a track in a service, and especially in a livestream:
 
@@ -42,7 +52,7 @@ Tips for worship songs specifically:
 
 ## 5. Livestreams and recordings need extra care
 
-A track you made yourself is a **rehearsal aid**. Using it in a service, and especially one that is streamed, recorded or posted online, involves the rights of the songwriters and of whoever owns the original recording, and your licences (if you have them) may not cover a recording you didn't make. For anything that goes beyond rehearsal, an official licensed track is the safest choice. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright). This is general information, not legal advice.
+> A track you made yourself is a **rehearsal aid**. Using it in a service, and especially one that is streamed, recorded or posted online, involves the rights of the songwriters and of whoever owns the original recording, and your licences (if you have them) may not cover a recording you didn't make. For anything that goes beyond rehearsal, an official licensed track is the safest choice. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright). This is general information, not legal advice.
 
 ## Quick checklist
 

@@ -1,3 +1,9 @@
+> **In short**
+>
+> - The file you start with matters most. Use the unedited studio original in the highest quality you have.
+> - Upload → process → switch between the original and the track → download. Check the loudest chorus, the quiet parts and the very end.
+> - A self-made instrumental is best kept to private practice. Posting, performing or selling it usually needs permission.
+
 You want to sing a song, but there is no karaoke version, or the one you found is a cheap re-recording that sounds nothing like the original. The good news is that you can now make an instrumental version of many songs yourself, for free, often in a few minutes. Here is how to do it well.
 
 ## Step 1: Start with the right file
@@ -14,7 +20,15 @@ The single biggest factor in how good your backing track sounds is the file you 
 
 Modern vocal removers use AI source-separation models trained to tell voices apart from instruments. You upload a song, the model splits it, and you get an instrumental (and usually an isolated vocal too).
 
-One example is [Ladida Lab](/en/voice-cut), which we make. You upload an MP3, WAV, FLAC or M4A file (up to 50 MB), and you usually get the backing track a few minutes later (it can take longer when the queue is busy). Alongside vocal removal it adds a restoration step that tries to bring back accompaniment lost during separation, using only sound from the original mix, and it also splits the result into four tracks: vocals, drums, bass and other instruments. Results vary from song to song. During the Beta it is free with no login, and files are deleted 24 hours after upload.
+One example is [Ladida Lab](/en/voice-cut), which we make.
+
+- You upload an MP3, WAV, FLAC or M4A file (up to 50 MB), and you usually get the backing track a few minutes later (it can take longer when the queue is busy).
+- Alongside vocal removal it adds a restoration step that tries to bring back accompaniment lost during separation, using only sound from the original mix.
+- It also splits the result into four tracks: vocals, drums, bass and other instruments.
+- Results vary from song to song.
+- During the Beta it is free with no login, and files are deleted 24 hours after upload.
+
+![Four-step flow: 1 upload (MP3, WAV, FLAC or M4A, up to 50 MB), 2 processing (vocal separation and band restoration; time depends on the queue), 3 A/B listen, switching between the original and the backing track at the same spot, 4 download as WAV 16-bit or MP3 320 kbps.](/guides/backing-track-from-existing-song-1.en.svg)
 
 ## Step 3: Listen before you use it
 
@@ -33,10 +47,14 @@ If the tool lets you switch between the original and the backing track at the sa
 - **Keep some of the original vocal for learning.** If you are still learning the song, a mix with the vocal turned down (rather than removed) can help. Separate tracks make this easy.
 - **Rebalance the instruments.** With four separate tracks you can, for example, turn the drums up to lock in the rhythm, or turn the "other" track down if the piano is fighting your melody.
 
+![A song split into four tracks: vocals, drums, bass and other, each with its own volume slider. Vocals: keep a little while learning. Drums: up to lock in the rhythm. Bass: as is. Other: down if the piano clashes. The backing track is drums plus bass plus other.](/guides/backing-track-from-existing-song-2.en.svg)
+
 ## Step 5: Export in the right format
 
-- **WAV** if you are going to edit further, add effects or record over it. It is uncompressed and keeps the most detail.
-- **MP3 (320 kbps)** if you just want to play it on your phone or a speaker. It is much smaller and sounds very close at that bitrate.
+| Format | Use it if | Why |
+|---|---|---|
+| **WAV** | you are going to edit further, add effects or record over it | It is uncompressed and keeps the most detail |
+| **MP3 (320 kbps)** | you just want to play it on your phone or a speaker | It is much smaller and sounds very close at that bitrate |
 
 ## Common problems and quick fixes
 
@@ -49,4 +67,4 @@ If the tool lets you switch between the original and the backing track at the sa
 
 ## A note on how you use it
 
-An instrumental you make yourself is best kept to **private practice**, and even that depends on the rules where you live. Posting it online, singing over it in a public video, performing with it or selling it involves the rights of the songwriter and the record label, and usually needs their permission. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright) before sharing anything.
+> An instrumental you make yourself is best kept to **private practice**, and even that depends on the rules where you live. Posting it online, singing over it in a public video, performing with it or selling it involves the rights of the songwriter and the record label, and usually needs their permission. See our [copyright notice](/en/copyright) and [Is an Instrumental Version of a Song Copyrighted?](/en/guides/instrumental-version-copyright) before sharing anything.

@@ -1,8 +1,14 @@
+> **In short**
+>
+> - This is general information, not legal advice. Copyright law differs from country to country.
+> - An instrumental made from a protected recording is usually still covered by two layers of rights: the song and the recording.
+> - The further you move from private practice toward public, shared or paid use, the more likely you need permission.
+
 People often assume that once the vocals are gone, a song becomes "just music" that anyone can use. That isn't how copyright works. This guide explains the basics in plain English so you can make sensible decisions. **It is general information, not legal advice, and we can't tell you whether a particular use is allowed.** Copyright law differs from country to country, and if you are planning to publish, perform or sell something, check with the rights holders or a qualified lawyer where you live.
 
 ## The short answer
 
-**In most cases, yes.** If the original song and recording are still protected, an instrumental version made from that recording is still covered by those rights. Removing the vocals doesn't create a new, free work. It's a modified copy of the original. (The exceptions are songs and recordings whose protection has expired, which we cover below.)
+> **In most cases, yes.** If the original song and recording are still protected, an instrumental version made from that recording is still covered by those rights. Removing the vocals doesn't create a new, free work. It's a modified copy of the original. (The exceptions are songs and recordings whose protection has expired, which we cover below.)
 
 ## Two layers of rights in every recorded song
 
@@ -14,6 +20,8 @@ Most recorded songs involve at least two separate sets of rights.
 Countries label these rights differently. In the United States, the sound recording has its own copyright. In Korea and many other countries, rights in a recording are handled as "neighbouring" or "related" rights of the producer and performers. Either way, a recording is usually protected separately from the song.
 
 When you make an instrumental from a recording, **both layers are usually still there.** The music (the composition) is still the songwriters' work, and the audio you are using is still the label's recording, minus the voice. Removing the lyrics doesn't remove the composition rights in the music either.
+
+![Diagram of two layers of rights in a recorded song. 1 The composition: melody, harmony and lyrics, belonging to songwriters and music publishers. 2 The sound recording: performances, production and mix, belonging to the label and, in many countries, performers too. After removing the vocals, both layers usually remain; only the voice is gone from the recording. Names and scope differ by country.](/guides/instrumental-version-copyright-1.en.svg)
 
 ## Why the way you use it matters
 
@@ -29,6 +37,8 @@ What is generally acceptable depends a lot on what you do with the track, and on
 | Selling it, or using it in a paid product | Normally requires permission (a licence) from the rights holders |
 
 The further you move from private practice toward public, shared or paid use, the more likely you need permission.
+
+![Four questions to ask yourself (answers differ by country and case; not legal advice). 1 Has protection expired? A newer recording or arrangement of an old song is usually still protected. 2 What will you use it for? From practising alone, private group rehearsal, public performance, posting a video or livestream, sharing the file, to selling: the further down, the more likely you need permission. 3 What are the rules where you live? 4 Do you already have permission? If still unsure, ask the rights holders or a local lawyer.](/guides/instrumental-version-copyright-2.en.svg)
 
 ## Common misunderstandings
 
@@ -59,4 +69,4 @@ If you are a rights holder and believe your work is being used without permissio
 
 ## The bottom line
 
-An instrumental version is usually still covered by the rights in the original song and recording. Keep self-made tracks to private practice, and get permission (or use an officially licensed track) for anything public, shared or paid. When in doubt, ask the rights holders or a lawyer in your country.
+> An instrumental version is usually still covered by the rights in the original song and recording. Keep self-made tracks to private practice, and get permission (or use an officially licensed track) for anything public, shared or paid. When in doubt, ask the rights holders or a lawyer in your country.
