@@ -82,7 +82,7 @@ function GroupTable({ title, groups }: { title: string; groups: Group[] }) {
           <thead className="bg-surface text-ink-dimmer">
             <tr>
               {["입력 품질", "합창", "곡 수", "꺼짐(dB)", "남은 보컬", "A1 위반", "입력 음량(LUFS)", "분석 실패"].map((h) => (
-                <th key={h} className="px-3 py-2 font-medium">
+                <th key={h} className="px-3 py-2 font-medium whitespace-nowrap">
                   {h}
                 </th>
               ))}
@@ -98,8 +98,8 @@ function GroupTable({ title, groups }: { title: string; groups: Group[] }) {
             )}
             {groups.map((g) => (
               <tr key={`${g.input}|${g.choir}`} className="border-t border-line">
-                <td className="px-3 py-2">{g.input}</td>
-                <td className="px-3 py-2">{g.choir}</td>
+                <td className="px-3 py-2 whitespace-nowrap">{g.input}</td>
+                <td className="px-3 py-2 whitespace-nowrap">{g.choir}</td>
                 <td className="px-3 py-2 font-mono">{g.count}</td>
                 <td className="px-3 py-2 font-mono">{fmt(g.hollow, 1)}</td>
                 <td className="px-3 py-2 font-mono">{pct(g.leftover)}</td>

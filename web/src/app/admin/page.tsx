@@ -87,7 +87,7 @@ async function Overview() {
           <thead className="bg-surface text-ink-dimmer">
             <tr>
               {["시각", "사용자", "파일", "상태", "길이", "처리", "합창/잔여", "피드백"].map((h) => (
-                <th key={h} className="px-3 py-2 font-medium">
+                <th key={h} className="px-3 py-2 font-medium whitespace-nowrap">
                   {h}
                 </th>
               ))}
@@ -100,15 +100,21 @@ async function Overview() {
                 <td className="px-3 py-2 whitespace-nowrap">
                   {r.is_anonymous ? `익명 ${r.user_id.slice(0, 6)}` : (r.email ?? r.user_id.slice(0, 6))}
                 </td>
-                <td className="max-w-[240px] px-3 py-2 break-all">{r.original_name}</td>
+                <td className="max-w-[260px] truncate px-3 py-2 whitespace-nowrap" title={r.original_name}>
+                  {r.original_name}
+                </td>
                 <td className="px-3 py-2 whitespace-nowrap">
                   {STATUS[r.status] ?? r.status}
-                  {r.error && <span className="block text-xs text-accent">{r.error}</span>}
+                  {r.error && (
+                    <span className="block max-w-[200px] truncate text-xs text-accent" title={r.error}>
+                      {r.error}
+                    </span>
+                  )}
                 </td>
-                <td className="px-3 py-2 font-mono">{r.duration_s ? mmss(r.duration_s) : "-"}</td>
-                <td className="px-3 py-2 font-mono">{r.process_s ? mmss(r.process_s) : "-"}</td>
-                <td className="px-3 py-2 font-mono">{r.choir != null ? `${r.choir}/${r.residual ?? 0}` : "-"}</td>
-                <td className="px-3 py-2">
+                <td className="px-3 py-2 font-mono whitespace-nowrap">{r.duration_s ? mmss(r.duration_s) : "-"}</td>
+                <td className="px-3 py-2 font-mono whitespace-nowrap">{r.process_s ? mmss(r.process_s) : "-"}</td>
+                <td className="px-3 py-2 font-mono whitespace-nowrap">{r.choir != null ? `${r.choir}/${r.residual ?? 0}` : "-"}</td>
+                <td className="min-w-[280px] px-3 py-2">
                   {(r.feedback ?? []).map((f, i) => (
                     <div key={i} className="mb-1">
                       <span className={f.rating === "bad" ? "text-accent" : "text-text"}>{f.rating === "bad" ? "아쉬움" : "좋음"}</span>
