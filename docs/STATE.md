@@ -1,6 +1,9 @@
 # 현재 상태
 
 ## 대표 확인
+
+- ★ **12-15 알림: r/choir 소개 글 게시일(12-15 또는 PH 당일 12-16).** 글·규칙: `docs/company/marketing/2026-12-08-reddit-choir.md`. 그때까지 대표는 하루 1~2개 댓글. 게시 당일 댓글 답변 초안은 기획실.
+- ★ 12-08: 샘플 복원 r1 판정 기록(드럼 후보, 멜로디 접음, 베이스 블라인드 재확인). 연구소: 현악 분리 하루 집중(23시 보고).
 - **★ 12-07 같은 곡 샘플 복원 연구 1일째**(`docs/company/research/2026-12-07-sample-restore.md`, 커밋 29cd912): 지금 엔진은 드럼·베이스를 거의 안 깎음, 깎이는 건 멜로디(Circle of Life other -13dB). 드럼 복원은 Do You Hear 큰북 3개에서 쓸 만함. 베이스 출렁임은 원래 반주에 있고 남자 목소리가 덮던 것 → 베이스 갈래 접음 제안. 멜로디는 재료 부족. **대표 청취 대기: `listening/rounds/2026-12-07-sample-restore-r1/task.md`(5곡, 3.6분, MP3)**.
 - **★ 12-07 r2 판정 끝**(`listening/rounds/2026-12-07-separation-r2/verdict.md`): **Gabox fullness v3 단독 2승 1무 → 엔진 교체 후보, 라이선스 허락이 먼저.** 절충(MIX)·베이스 보정은 접음. 05 소리 커짐은 원곡 그대로(복구 과다 아님). **12-07 대표가 Gabox에 문의 보냄**(HF 토론 + Discord `@gaboxr7`, 초보·음악 애호가 말투로 다듬은 문구). 답 오면 조건 검토, 그 전엔 반영 안 함.
 - **★ 12-07 밤샘 미세조정 결과(03:57~07:18, 워커 끔)**: `docs/company/research/2026-12-07-finetune-overnight.md`. Kim 미세조정 3회 모두 실제 곡 01에서 드럼 구간을 더 지움 → **운영 후보 아님, 합성 데이터 미세조정은 멈춤**. 막힌 곳은 상업 사용 가능한 진짜 합창 데이터 부재(**Dagstuhl ChoirSet은 CC BY-NC-SA, 비상업 — 이전 문서 정정**). 다시 열 조건: 권리 계약한 합창 녹음, 유료 데이터셋, ChoralSynth SA 법무 확인. 현악 분리 맛보기(합성 SDR 9.3dB) 대표 청취 대기: `engine/out/research/strings/s09|s16/01_strings.wav`. **워커 재시작 필요(대표).**
