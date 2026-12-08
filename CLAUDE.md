@@ -48,7 +48,7 @@
 
 ## Progress (2026-12-09)
 - **방침: 사용자 유입 총력, 연구는 패시브.** 외부 사용자 거의 0. 2주 스프린트 `docs/company/marketing/2026-12-08-acquisition-sprint.md`. PH 12-16은 보너스. r/choir 소개 글 12-15(`2026-12-08-reddit-choir.md`).
-- **12-08~09 완료:** 검색용 페이지 6개 배포(`/mr-key` `/drum-mr` `/wedding-mr` `/bass-extract` `/mr-meaning` `/hymn-mr`, 한·영, 공통 틀 `web/src/lib/landing-pages.ts` + `SearchLandingView` → 새 페이지는 문구 파일+한 줄+page.tsx 2개). 구글 색인 요청 완료(네이버는 대표 몫, 내 브라우저 도구로 searchadvisor 차단). `/yt` → utm_source=youtube 리다이렉트(`web/next.config.ts`). 유튜브 @LPBoi에 쇼츠 6개 공개(누가 죄인인가·보헤미안 랩소디 합창·Seasons of Love·축가 키 -2 마치 오늘처럼·감사·Stem 머무르). 키 조절 −6~+6 배포.
+- **12-08~09 완료:** 검색용 페이지 6개 배포(`/mr-key` `/drum-mr` `/wedding-mr` `/bass-extract` `/mr-meaning` `/hymn-mr`, 한·영, 공통 틀 `web/src/lib/landing-pages.ts` + `SearchLandingView` → 새 페이지는 문구 파일+한 줄+page.tsx 2개). 구글·네이버 색인 요청 완료(네이버는 12-09 대표가 직접). `/yt` → utm_source=youtube 리다이렉트(`web/next.config.ts`). 유튜브 @LPBoi에 쇼츠 6개 공개(누가 죄인인가·보헤미안 랩소디 합창·Seasons of Love·축가 키 -2 마치 오늘처럼·감사·Stem 머무르). 키 조절 −6~+6 배포.
 - **남은 일:** Stem 쇼츠(머무르, 6번째) 12-09 공개 완료. 일주일 뒤(12-16경) 쇼츠 조회수 + `/admin` youtube 유입 점검. 지인 카톡은 대표가 따로 함. Gabox 답 대기.
 - **연구 결론(12-08~09):** 현악 분리 str5 개선(Stem 현악 후보로 보관). 재연주(MIDI+곡 자체 샘플) 접음(음정 문제). 원곡 현악으로 빈 구간 채우기(11번) 차이 없음 + 변환 2배 → 접음, 6(현 엔진) 유지. 판정 `listening/rounds/2026-12-09-*/verdict.md`.
 - **확정된 결정(다시 묻지 말 것):** 유튜브 추출 안 함 / Stem은 복구 MR 4트랙 / Demucs Beta만 / 사업자등록 보류(신호: 외부 사용자 2주 연속 주 30명 또는 실제 주문) / '유료 출시 알림' 버튼 안 함 / 키 조절 Beta 무료 / 크몽 보류 / 쇼츠 영문판 안 만듦(유튜브 번역 기능으로 충분) / 스플릿파크 비교 테스트 안 함 / 쇼츠 저작권 신경 안 씀(대표) / 답변은 한국어만.
