@@ -73,7 +73,10 @@ describe("첫 방문 유입 경로(UTM·referrer)", () => {
 
   it("쿠키로 저장했다가 그대로 읽는다, 깨진 쿠키는 null", () => {
     const t = firstTouchFrom(u("/guides?utm_source=kakao&utm_medium=messenger"), null, HOST)!;
-    expect(decodeFirstTouch(encodeFirstTouch(t))).toEqual(t);
+    // Next.js cookies.set이 값을 한 번 더 인코딩하므로 encodeFirstTouch는 날 JSON, 읽을 때는 인코딩된 값
+    expect(encodeFirstTouch(t)).toBe(JSON.stringify(t));
+    expect(decodeFirstTouch(encodeURIComponent(encodeFirstTouch(t)))).toEqual(t);
+    expect(decodeFirstTouch(encodeURIComponent(encodeURIComponent(encodeFirstTouch(t))))).toEqual(t);
     expect(decodeFirstTouch(undefined)).toBeNull();
     expect(decodeFirstTouch("%%%")).toBeNull();
     expect(decodeFirstTouch(encodeURIComponent(JSON.stringify({ x: 1 })))).toBeNull();

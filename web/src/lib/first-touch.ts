@@ -60,18 +60,29 @@ export function firstTouchFrom(url: URL, referer: string | null, ownHost: string
   return { ...utm, ref, landing: landingPath(url.pathname) };
 }
 
+/** 쿠키 값(날 JSON). Next.js cookies.set이 알아서 URL 인코딩한다(여기서 또 하면 이중 인코딩). */
 export function encodeFirstTouch(t: FirstTouch): string {
-  return encodeURIComponent(JSON.stringify(t));
+  return JSON.stringify(t);
 }
 
 /** 쿠키는 브라우저가 고칠 수 있으므로 읽을 때 다시 거른다(DB 함수도 한 번 더 거른다). */
 export function decodeFirstTouch(raw: string | undefined | null): FirstTouch | null {
   if (!raw) return null;
-  let o: Record<string, unknown>;
-  try {
-    o = JSON.parse(decodeURIComponent(raw));
-  } catch {
-    return null;
+  let o: Record<string, unknown> | null = null;
+  let v = raw;
+  // 인코딩이 한 번이든 두 번이든 읽는다(예전 이중 인코딩 쿠키 포함)
+  for (let i = 0; i < 3 && o === null; i++) {
+    try {
+      o = JSON.parse(v);
+    } catch {
+      try {
+        const d = decodeURIComponent(v);
+        if (d === v) return null;
+        v = d;
+      } catch {
+        return null;
+      }
+    }
   }
   if (!o || typeof o !== "object") return null;
   const t: FirstTouch = {
