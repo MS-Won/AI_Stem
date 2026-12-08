@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 import time
 from pathlib import Path
 from typing import Callable
 
+from mrengine.worker.keys import KeyStore, run_key_loop
 from mrengine.worker.process import EngineFn, process_one
 from mrengine.worker.store import JobStore
 
@@ -83,6 +85,13 @@ def run_loop(
             sleep(poll_s)
 
 
+def start_key_worker(store: KeyStore, tmp_root: Path, thread_factory=threading.Thread):
+    """MR 키 조절 요청을 MR 작업과 따로(데몬 스레드) 처리한다. 키 변환은 CPU 15초라 MR 작업 뒤에 줄 세우지 않는다."""
+    t = thread_factory(target=run_key_loop, args=(store, tmp_root), daemon=True, name="key-worker")
+    t.start()
+    return t
+
+
 def load_stem_splitter(tmp_root: Path, factory=None):
     """Stem 모델을 불러온다. 실패해도 워커는 Stem 없이 MR만 만든다(Stem은 덤)."""
     from mrengine.separate import MODEL_DIR
@@ -136,6 +145,8 @@ def main() -> int:
         log.error("%s. 이 창은 닫아도 됩니다.", e)
         return 1
     store = SupabaseJobStore(url, key)
+    start_key_worker(SupabaseJobStore(url, key), tmp_root)  # 스레드마다 HTTP 클라이언트를 따로 쓴다
+    log.info("키 조절 처리 시작")
     engine = build_engine(tmp_root)
     log.info("워커 시작. 대기열을 기다립니다 (Ctrl+C로 종료)")
     try:

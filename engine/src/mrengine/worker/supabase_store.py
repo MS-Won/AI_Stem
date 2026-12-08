@@ -6,11 +6,19 @@ from pathlib import Path
 
 from supabase import create_client
 
+from mrengine.worker.keys import KeyRequest
 from mrengine.worker.store import Job
 
 
 def _job(row: dict) -> Job:
     return Job(id=row["id"], user_id=row["user_id"], input_path=row["input_path"], original_name=row["original_name"])
+
+
+def _key_request(row: dict) -> KeyRequest:
+    return KeyRequest(
+        id=int(row["id"]), job_id=row["job_id"], user_id=row["user_id"],
+        semitones=int(row["semitones"]), source_path=row.get("source_path"),
+    )
 
 
 class SupabaseJobStore:
@@ -68,3 +76,17 @@ class SupabaseJobStore:
             "p_file_info": analysis.get("file_info", {}),
             "p_quality": {**analysis.get("quality", {}), "elapsed_s": analysis.get("elapsed_s")},
         }).execute()
+
+    # ── MR 키 조절(keys.py): 키 스레드는 이 클래스의 인스턴스를 따로 만들어 쓴다 ──
+    def claim_key_request(self) -> KeyRequest | None:
+        rows = self.c.rpc("claim_next_key_request").execute().data or []
+        return _key_request(rows[0]) if rows else None
+
+    def download_result(self, path: str, dest: Path) -> None:
+        Path(dest).write_bytes(self.c.storage.from_("results").download(path))
+
+    def complete_key_request(self, req_id: int, output_path: str) -> None:
+        self.c.rpc("complete_key_request", {"p_id": req_id, "p_output_path": output_path}).execute()
+
+    def fail_key_request(self, req_id: int, error: str) -> None:
+        self.c.rpc("fail_key_request", {"p_id": req_id, "p_error": error}).execute()
