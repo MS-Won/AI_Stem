@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
-import { DICTS } from "@/lib/dict";
 import { langOfPath, localePath } from "@/lib/i18n";
 import { DRUM_MR_PATH, DRUM_MR_START, drumMrContent, drumMrFaqJsonLd } from "@/lib/drum-mr-page";
 import { pageMetadata } from "@/lib/page-meta";
@@ -78,10 +77,4 @@ describe("드럼 연습용 MR 검색용 페이지(/drum-mr)", () => {
     expect(JSON.stringify(drumMrContent("en"))).not.toMatch(/[가-힣]/);
   });
 
-  it("홈과 악기 분리 페이지에서 이 페이지로 가는 문구가 있다", () => {
-    expect(DICTS.ko.home.drumLink).toContain("드럼");
-    expect(DICTS.en.home.drumLink).toBeTruthy();
-    expect(DICTS.ko.stem.drumLink).toContain("드럼");
-    expect(DICTS.en.stem.drumLink).toBeTruthy();
-  });
 });

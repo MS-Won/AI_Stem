@@ -2,7 +2,9 @@ import Link from "next/link";
 import { estimateProgress, type JobStatus } from "@/lib/job-view";
 import { dict, fill, type Dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
+import { jobCardKind } from "@/lib/job-names";
 import { CancelButton } from "./cancel-button";
+import { JobName } from "./job-name";
 
 export type JobCard = {
   id: string;
@@ -10,8 +12,29 @@ export type JobCard = {
   original_name: string;
   started_at: string | null;
   error: string | null;
+  tool: "mr" | "stem";
+  files_deleted_at: string | null;
+  expires_at: string;
   queuePosition: number | null;
 };
+
+/** 어느 메뉴에서 만든 작업인지(MR 분리 / 악기 분리). */
+function ToolBadge({ tool, t }: { tool: JobCard["tool"]; t: Dict["jobs"] }) {
+  return (
+    <span className="flex-none rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-text-sub">
+      {tool === "stem" ? t.toolStem : t.toolMr}
+    </span>
+  );
+}
+
+function Title({ job, t, dim = false }: { job: JobCard; t: Dict["jobs"]; dim?: boolean }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <ToolBadge tool={job.tool} t={t} />
+      <JobName id={job.id} name={job.original_name} className={`text-[17px] font-semibold break-all ${dim ? "text-text-sub" : ""}`} />
+    </span>
+  );
+}
 
 function StepIcon({ state }: { state: "done" | "now" | "todo" }) {
   if (state === "done")
@@ -43,7 +66,10 @@ function ActiveCard({ job, now, workerAsleep, t }: { job: JobCard; now: Date; wo
   return (
     <div className="flex flex-col gap-6 rounded-[20px] border border-line bg-surface p-5 sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <span className="text-lg font-bold break-all sm:text-xl">{job.original_name}</span>
+        <span className="flex min-w-0 items-center gap-2.5">
+          <ToolBadge tool={job.tool} t={t} />
+          <JobName id={job.id} name={job.original_name} className="text-lg font-bold break-all sm:text-xl" />
+        </span>
         <span className="font-mono text-[13px] text-ink-dimmer">{meta}</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-line">
@@ -91,16 +117,17 @@ export function JobCards({
   return (
     <div className="flex flex-col gap-4">
       {jobs.map((job) => {
-        if (job.status === "queued" || job.status === "processing")
+        const kind = jobCardKind(job, now);
+        if (kind === "active")
           return <ActiveCard key={job.id} job={job} now={now} workerAsleep={workerAsleep} t={t} />;
-        if (job.status === "done")
+        if (kind === "done")
           return (
             <Link
               key={job.id}
               href={`/app/jobs/${job.id}`}
               className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line px-5 py-5 text-text no-underline sm:px-7"
             >
-              <span className="text-[17px] font-semibold break-all">{job.original_name}</span>
+              <Title job={job} t={t} />
               <span className="inline-flex items-center gap-2 text-sm font-bold text-accent">
                 {t.done}
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
@@ -109,16 +136,16 @@ export function JobCards({
               </span>
             </Link>
           );
-        if (job.status === "canceled")
+        if (kind === "expired" || kind === "canceled")
           return (
             <div key={job.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line px-5 py-5 opacity-70 sm:px-7">
-              <span className="text-[17px] font-semibold break-all text-text-sub">{job.original_name}</span>
-              <span className="text-sm text-ink-dimmer">{t.canceled}</span>
+              <Title job={job} t={t} dim />
+              <span className="text-sm text-ink-dimmer">{kind === "expired" ? t.expired : t.canceled}</span>
             </div>
           );
         return (
           <div key={job.id} className="flex flex-col gap-1 rounded-[20px] border border-line px-5 py-5 sm:px-7">
-            <span className="text-[17px] font-semibold break-all">{job.original_name}</span>
+            <Title job={job} t={t} />
             <span className="text-sm text-text-sub">{t.failed} · {job.error ?? t.failedDefault}</span>
           </div>
         );

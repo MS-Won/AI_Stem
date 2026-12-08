@@ -37,7 +37,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/app">, "searchParams
     supabase.from("profiles").select("credits").eq("id", auth.user.id).single(),
     supabase
       .from("jobs")
-      .select("id, status, original_name, started_at, error")
+      .select("id, status, original_name, started_at, error, tool, files_deleted_at, expires_at")
       .order("created_at", { ascending: false }),
     supabase.from("worker_status").select("last_seen").maybeSingle(),
   ]);
@@ -83,7 +83,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/app">, "searchParams
           <h1 className="m-0 text-4xl font-extrabold tracking-tight sm:text-[44px]">{heading.h1}</h1>
           {heading.sub && <p className="m-0 text-base leading-relaxed text-text-sub">{heading.sub}</p>}
         </div>
-        <DropZone userId={auth.user.id} credits={credits} unlimited={beta} lang={lang} />
+        <DropZone userId={auth.user.id} credits={credits} unlimited={beta} lang={lang} tool={tool} />
         <UploadTips lang={lang} />
         <div className="flex items-start gap-3 rounded-[14px] border border-line px-5 py-4 text-sm leading-relaxed text-text-sub">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--text)" strokeWidth="2" className="mt-0.5 flex-none">

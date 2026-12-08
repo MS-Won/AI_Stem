@@ -7,7 +7,8 @@ import { startJob } from "@/lib/start-job";
 import { saveFirstTouch } from "@/lib/first-touch-client";
 import { checkAudioFile } from "@/lib/audio-file";
 import { formatSize, pickDroppedFile } from "@/lib/job-view";
-import { dict } from "@/lib/dict";
+import { dict, type AppTool } from "@/lib/dict";
+import { loadNames, rememberNames, saveNames } from "@/lib/job-names";
 import type { Lang } from "@/lib/i18n";
 
 /** 업로드 영역: 끌어다 놓거나 눌러서 곡을 고르고, "MR 만들기 시작"을 눌러야 올린다(대표 요청 2026-12-03). */
@@ -16,11 +17,13 @@ export function DropZone({
   credits,
   unlimited,
   lang,
+  tool,
 }: {
   userId: string;
   credits: number;
   unlimited: boolean;
   lang: Lang;
+  tool: AppTool;
 }) {
   const t = dict(lang);
   const router = useRouter();
@@ -59,8 +62,16 @@ export function DropZone({
       upload: (path, f) =>
         bucket.upload(path, f, { contentType: f.type || "application/octet-stream", upsert: false }),
       remove: (path) => bucket.remove([path]),
-      createJob: async (jobId, inputPath, originalName) =>
-        await supabase.rpc("create_job", { p_job_id: jobId, p_input_path: inputPath, p_original_name: originalName }),
+      createJob: async (jobId, inputPath, originalName) => {
+        const r = await supabase.rpc("create_job", {
+          p_job_id: jobId,
+          p_input_path: inputPath,
+          p_original_name: originalName,
+          p_tool: tool,
+        });
+        if (!r.error) saveNames(rememberNames(loadNames(), [{ id: jobId, original_name: originalName }]));
+        return r;
+      },
     }, lang);
     setBusy(false);
     if (result.ok) {

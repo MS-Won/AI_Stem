@@ -40,8 +40,6 @@ const ko = {
     stemButton: "악기 분리 보기",
     balanceTitle: "볼륨 밸런싱",
     balanceDesc: "다수의 오디오 파일을 분석해 음량 차이를 자동으로 보정하고, 전체 파일을 일관된 볼륨으로 정돈합니다.",
-    keyLink: "축가·찬양 MR 키 조절도 돼요 →",
-    drumLink: "드럼 연습용 MR — 드럼만 빼고 듣기 →",
     moreTitle: "더 알아보기",
   },
   voiceCut: {
@@ -58,7 +56,6 @@ const ko = {
     p1: "보컬, 드럼, 베이스, 그 밖 악기로 나눠 들어 보고 받을 수 있어요.",
     p2: "곡을 한 번 올리면 4트랙과 MR이 함께 만들어져요. 합창 구간을 복구한 MR을 나누기 때문에 트랙도 꽉 차 있어요.",
     go: "곡 올리러 가기",
-    drumLink: "드럼 연습용 MR 만드는 법(드럼만 빼고 듣기) →",
   },
   balance: {
     h1: "볼륨 밸런싱",
@@ -142,6 +139,9 @@ const ko = {
     no: "계속 진행",
     canceling: "취소하는 중…",
     canceled: "취소됨",
+    expired: "24시간이 지나 파일 삭제됨",
+    toolMr: "MR 분리",
+    toolStem: "악기 분리",
     cancelFailed: "취소하지 못했습니다. 이미 끝났을 수 있어요. 새로고침해 주세요.",
   },
   result: {
@@ -274,8 +274,6 @@ const en: Dict = {
     stemButton: "See stem separation",
     balanceTitle: "Volume Balancing",
     balanceDesc: "Analyzes many audio files, corrects loudness differences automatically, and evens them out to a consistent volume.",
-    keyLink: "Need it in another key? Change the key too →",
-    drumLink: "Drum practice? Make a drumless track →",
     moreTitle: "Learn more",
   },
   voiceCut: {
@@ -292,7 +290,6 @@ const en: Dict = {
     p1: "Split a song into vocals, drums, bass, and other instruments to listen and download.",
     p2: "Upload a song once and you get the 4 stems and the backing track together. The stems are split from the restored track, so they stay full through the choir.",
     go: "Upload a song",
-    drumLink: "How to make a drumless practice track →",
   },
   balance: {
     h1: "Volume Balancing",
@@ -376,6 +373,9 @@ const en: Dict = {
     no: "Keep going",
     canceling: "Canceling…",
     canceled: "Canceled",
+    expired: "Files deleted after 24 hours",
+    toolMr: "Vocal removal",
+    toolStem: "Stem split",
     cancelFailed: "Couldn't cancel. It may have already finished. Please refresh.",
   },
   result: {

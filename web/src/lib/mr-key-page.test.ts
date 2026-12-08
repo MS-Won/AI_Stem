@@ -60,9 +60,7 @@ describe("MR 키 조절 검색용 페이지(/mr-key)", () => {
     expect(JSON.stringify(mrKeyContent("en"))).not.toMatch(/[가-힣]/);
   });
 
-  it("홈과 결과 화면 키 조절 영역에서 이 페이지로 가는 문구가 있다", () => {
-    expect(DICTS.ko.home.keyLink).toContain("키");
+  it("결과 화면 키 조절 영역에서 이 페이지로 가는 문구가 있다", () => {
     expect(DICTS.ko.keyChange.guide).toBeTruthy();
-    expect(DICTS.en.home.keyLink).toBeTruthy();
   });
 });
