@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { startJob } from "@/lib/start-job";
+import { saveFirstTouch } from "@/lib/first-touch-client";
 import { checkAudioFile } from "@/lib/audio-file";
 import { formatSize, pickDroppedFile } from "@/lib/job-view";
 import { dict } from "@/lib/dict";
@@ -50,6 +51,7 @@ export function DropZone({
     setBusy(true);
     setMessage(null);
     const supabase = createClient();
+    await saveFirstTouch(supabase); // 익명 생성 때 못 붙였으면(구글 로그인·기존 사용자) 첫 작업 때 붙인다
     const bucket = supabase.storage.from("uploads");
     const result = await startJob(file, {
       userId,

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { saveFirstTouch } from "@/lib/first-touch-client";
 import { dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
 
@@ -13,9 +14,11 @@ export function AnonStart({ lang }: { lang: Lang }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     void (async () => {
-      const { error } = await createClient().auth.signInAnonymously();
-      if (error) setFailed(true);
-      else router.refresh();
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInAnonymously();
+      if (error) return setFailed(true);
+      await saveFirstTouch(supabase);
+      router.refresh();
     })();
   }, [router]);
   return (

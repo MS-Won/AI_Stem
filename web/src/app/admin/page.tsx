@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
+import { externalLine, sourceLabel, type ExternalStats } from "@/lib/first-touch";
+
+type SourceRow = { source: string; new_7d: number; active_7d: number; jobs_7d: number; users_all: number; jobs_all: number };
 
 type Row = {
   id: string;
@@ -68,6 +71,11 @@ async function Overview() {
   // MR 키 조절 요청 수(유료 기능 후보 판단용). 확인 실패해도 화면은 보인다.
   const keys = await supabase.rpc("admin_key_requests");
   const kr = (keys.data as { total_7d: number; done_7d: number; failed_7d: number }[] | null)?.[0];
+  // 외부 사용자·유입 경로(2주 유입 스프린트 측정용). 확인 실패해도 화면은 보인다.
+  const ext = await supabase.rpc("admin_external");
+  const ex = ext.error ? null : ((ext.data as ExternalStats[] | null)?.[0] ?? null);
+  const src = await supabase.rpc("admin_sources");
+  const sources = src.error ? null : ((src.data ?? []) as SourceRow[]);
 
   return (
     <>
@@ -77,6 +85,11 @@ async function Overview() {
           품질 분석
         </Link>
       </div>
+      <p className="m-0 text-base font-semibold">{externalLine(ex)}</p>
+      <SourceTable rows={sources} />
+      <p className="m-0 text-xs text-ink-dimmer">
+        유입 경로 = 첫 방문의 utm_source, 없으면 referrer 도메인. 새 사용자에는 작업 안 한 방문자가 섞이고, &apos;직접&apos;에는 12-08 이전 사용자도 들어갑니다.
+      </p>
       <StorageLine used={storage.error || !st ? null : Number(st.used_bytes)} skipped={st?.stems_skipped_7d ?? 0} />
       <p className="m-0 text-sm text-text-sub">
         {keys.error || !kr ? "키 변환: 확인 못 함" : `최근 7일 키 변환 ${kr.total_7d}회 (완료 ${kr.done_7d} · 실패 ${kr.failed_7d})`}
@@ -160,5 +173,40 @@ function StorageLine({ used, skipped }: { used: number | null; skipped: number }
     <p className={`m-0 text-sm ${pct >= 70 ? "font-semibold text-accent" : "text-text-sub"}`}>
       저장소 사용 {mb} MB / {STORAGE_LIMIT_MB} MB ({pct}%) · 최근 7일 Stem 건너뜀 {skipped}회
     </p>
+  );
+}
+
+/** 유입 경로별 외부 사용자. 휴대폰에서는 가로로 밀어 본다(줄바꿈 없이). */
+function SourceTable({ rows }: { rows: SourceRow[] | null }) {
+  if (!rows) return <p className="m-0 text-sm text-text-sub">유입 경로: 확인 못 함</p>;
+  const heads = ["유입 경로", "새 사용자 7일", "작업한 사람 7일", "작업 7일", "작업한 사람 전체", "작업 전체"];
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-line">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead className="bg-surface text-ink-dimmer">
+          <tr>
+            {heads.map((h) => (
+              <th key={h} className="px-3 py-2 font-medium whitespace-nowrap">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.source} className="border-t border-line">
+              <td className="max-w-[200px] truncate px-3 py-2 whitespace-nowrap" title={r.source}>
+                {sourceLabel(r.source)}
+              </td>
+              {[r.new_7d, r.active_7d, r.jobs_7d, r.users_all, r.jobs_all].map((n, i) => (
+                <td key={i} className="px-3 py-2 font-mono whitespace-nowrap">
+                  {n}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

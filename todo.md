@@ -1,5 +1,10 @@
 # 할 일
 
+## 유입 측정 (2026-12-08)
+- [x] UTM 첫 방문 저장(`ll_src` 쿠키 30일 → `user_sources`, 사용자당 1회) + `/admin` 외부 사용자 한 줄·유입 경로 표. 마이그레이션 `20261208130000_first_touch.sql` 원격 적용, `npm run verify:source` 통과
+- [ ] (법무 검토 필요) 처리방침 10조 쿠키 항목에 "유입 경로 쿠키(utm·referrer 도메인, 30일)"와 수집 항목 표에 "유입 경로(첫 방문 utm·referrer 도메인)" 추가 여부
+- [ ] 12-21: `/admin` 유입 경로 표로 채널별 성과 정리(마케팅)
+
 ## Phase 1 웹 MVP (2026-11-26 ~ 2026-12-10) — `docs/superpowers/specs/2026-11-26-ms-audio-org-design.md` §8
 - [x] 0단계: 운영 체계 (docs/company, 에이전트 5개, CLAUDE.md 규칙, 첫 보고서)
   - [x] phase0-engine → main 병합·push (2026-11-26)
