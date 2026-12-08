@@ -56,6 +56,9 @@ export function HomeView({ lang }: { lang: Lang }) {
           <Link href={p("/mr-key")} className="text-sm text-ink-dim underline underline-offset-4 hover:text-accent">
             {h.keyLink}
           </Link>
+          <Link href={p("/drum-mr")} className="text-sm text-ink-dim underline underline-offset-4 hover:text-accent">
+            {h.drumLink}
+          </Link>
         </div>
 
         <div className="w-full max-w-5xl flex flex-col sm:flex-row gap-5">
@@ -169,6 +172,9 @@ export function StemView({ lang }: { lang: Lang }) {
             className="self-start inline-flex min-h-11 items-center rounded-full bg-accent px-6 font-bold text-on-accent no-underline"
           >
             {v.go}
+          </Link>
+          <Link href={localePath("/drum-mr", lang)} className="self-start text-sm text-ink-dim underline underline-offset-4 hover:text-accent">
+            {v.drumLink}
           </Link>
         </div>
       </main>

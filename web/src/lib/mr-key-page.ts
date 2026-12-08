@@ -2,31 +2,16 @@
 // 노린 검색어: MR 키 조절, MR 키 낮추기, 축가 MR 키, 노래 키 변경 MR, 반주 키 바꾸기.
 // 확인 안 된 숫자·후기·경쟁사 이름은 넣지 않는다. 키 범위는 key-change.ts(KEY_MIN..KEY_MAX)와 같게.
 import type { Lang } from "@/lib/i18n";
+import { faqJsonLd, type LandingContent } from "@/lib/landing-page";
 
 export const MR_KEY_PATH = "/mr-key";
 
-export type Faq = { q: string; a: string };
-export type MrKeyContent = {
-  title: string;
-  description: string;
-  eyebrow: string;
-  h1: string;
-  lead: string;
-  cta: string;
-  ctaNote: string;
-  stepsTitle: string;
-  steps: { title: string; text: string }[];
-  whyTitle: string;
-  why: { title: string; text: string }[];
+export type { Faq } from "@/lib/landing-page";
+export type MrKeyContent = LandingContent & {
   howMuchTitle: string;
   howMuch: string[];
   genderTitle: string;
   gender: string[];
-  faqTitle: string;
-  faq: Faq[];
-  rights: string;
-  rightsLink: string;
-  bottomTitle: string;
 };
 
 const KO: MrKeyContent = {
@@ -168,14 +153,5 @@ export function mrKeyContent(lang: Lang): MrKeyContent {
 
 /** 검색 결과에 질문·답이 펼쳐질 수 있게 FAQPage 구조화 데이터. 화면의 FAQ와 같은 문구여야 한다. */
 export function mrKeyFaqJsonLd(lang: Lang) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    inLanguage: lang,
-    mainEntity: mrKeyContent(lang).faq.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
+  return faqJsonLd(mrKeyContent(lang).faq, lang);
 }
