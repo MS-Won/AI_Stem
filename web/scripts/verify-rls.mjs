@@ -246,10 +246,18 @@ try {
   const ad2 = await anon.rpc("admin_jobs", { p_limit: 5 });
   check("19 anon admin_jobs 거절", !!ad2.error);
 
-  // 20. 연구용 보관: 파일 삭제 표시 때 원래 이름도 지움, 1년 지난 기록 정리 함수는 service role만
+  // 20. 파일 삭제 표시: 처리방침 개정 시행(2026-12-16 KST) 전 작업은 이름을 지우고, 그 뒤 작업은 '(삭제됨) 원래이름'으로 남김.
+  //     1년 지난 기록 정리 함수는 service role만
+  const { data: before } = await C.client.from("jobs").select("original_name").eq("id", cJobs[2]).single();
   const md = await admin.rpc("mark_files_deleted", { p_job_id: cJobs[2] });
   const { data: nm } = await C.client.from("jobs").select("original_name, files_deleted_at").eq("id", cJobs[2]).single();
-  check("20 파일 삭제 표시 시 원래 이름 지움", !md.error && nm?.original_name === "(삭제됨).mp3" && !!nm?.files_deleted_at, md.error?.message ?? JSON.stringify(nm));
+  const keepName = Date.now() >= Date.parse("2026-12-16T00:00:00+09:00");
+  const ext = before?.original_name?.match(/\.[A-Za-z0-9]{1,5}$/)?.[0] ?? "";
+  const wantName = keepName ? `(삭제됨) ${before?.original_name}` : `(삭제됨)${ext}`;
+  check("20 파일 삭제 표시 시 이름 처리(시행일 기준)", !md.error && nm?.original_name === wantName && !!nm?.files_deleted_at, md.error?.message ?? JSON.stringify(nm));
+  const md2 = await admin.rpc("mark_files_deleted", { p_job_id: cJobs[2] });
+  const { data: nm2 } = await C.client.from("jobs").select("original_name").eq("id", cJobs[2]).single();
+  check("20 두 번 표시해도 이름 그대로", !md2.error && nm2?.original_name === wantName, JSON.stringify(nm2));
   const pu = await admin.rpc("purge_old_jobs");
   check("20 purge_old_jobs 실행(service role)", !pu.error && typeof pu.data === "number", pu.error?.message);
   const puC = await C.client.rpc("purge_old_jobs");

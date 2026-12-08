@@ -2,6 +2,8 @@
 
 Effective date: December 3, 2026
 
+> **Upcoming change (effective December 16, 2026)**: For jobs uploaded from December 16, the **original file name** is kept with the processing record for 1 year after the audio and outputs are deleted (for your own job list and for the operator's error checks). Audio and outputs are still deleted after 24 hours. File names of jobs uploaded before then are still deleted after 24 hours.
+
 > This English version is a translation provided for convenience. If it differs from the Korean original, the Korean version prevails.
 
 The operator of Ladida Lab (Beta) (https://ladidalab.com, the "Service") (an individual, business registration in progress; the "operator") explains how users' personal information is processed, in accordance with Article 30 of the Korean Personal Information Protection Act (PIPA).
@@ -41,8 +43,8 @@ The operator processes personal information only for the following purposes. If 
 | Item | Retention |
 |---|---|
 | Uploaded audio, outputs | **24 hours from upload** |
-| Original file name | **24 hours from upload** |
-| Processing records, job information (excluding file name), quality feedback | **1 year from recording** |
+| Original file name | **24 hours from upload** (for jobs uploaded from December 16, 2026: **1 year from recording**, with the processing record) |
+| Processing records, job information, quality feedback | **1 year from recording** |
 | Anonymous identifier, Google login information | Until the retention period (1 year) of the last processing record ends. If you request deletion, destroyed without delay at that time |
 | Access logs | The period set by the hosting and authentication providers for security and operation. The operator does not separately download or keep them |
 

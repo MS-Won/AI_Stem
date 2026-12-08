@@ -5,6 +5,7 @@ describe("isDeletedName", () => {
   it("서버가 24시간 뒤 바꾼 이름을 알아본다", () => {
     expect(isDeletedName("(삭제됨).mp3")).toBe(true);
     expect(isDeletedName("(삭제됨)")).toBe(true);
+    expect(isDeletedName("(삭제됨) 낡은 침대.mp3")).toBe(true);
     expect(isDeletedName("낡은 침대.mp3")).toBe(false);
   });
 });
