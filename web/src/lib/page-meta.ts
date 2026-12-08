@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import { dict } from "@/lib/dict";
 import { localePath, type Lang } from "@/lib/i18n";
 import { guideBase, guideText, type Guide } from "@/lib/guide-list";
+import { mrKeyContent } from "@/lib/mr-key-page";
 import { SITE_NAME } from "@/lib/site";
 
-export type PageKey = "home" | "voiceCut" | "stem" | "balance" | "guides" | "terms" | "privacy" | "copyright";
+export type PageKey = "home" | "voiceCut" | "stem" | "balance" | "mrKey" | "guides" | "terms" | "privacy" | "copyright";
 
 const PATH: Record<PageKey, string> = {
   home: "/",
   voiceCut: "/voice-cut",
   stem: "/stem",
   balance: "/balance",
+  mrKey: "/mr-key",
   guides: "/guides",
   terms: "/terms",
   privacy: "/privacy",
@@ -27,7 +29,9 @@ export function pageMetadata(page: PageKey, lang: Lang): Metadata {
         ? [`${m.voiceCutTitle} | ${SITE_NAME}`, m.voiceCutDesc]
         : page === "stem"
           ? [`${m.stemTitle} | ${SITE_NAME}`, m.stemDesc]
-          : page === "balance"
+          : page === "mrKey"
+            ? [`${mrKeyContent(lang).title} | ${SITE_NAME}`, mrKeyContent(lang).description]
+            : page === "balance"
             ? [`${m.balanceTitle} | ${SITE_NAME}`, m.balanceDesc]
             : page === "guides"
               ? [`${m.guidesTitle} | ${SITE_NAME}`, m.guidesDesc]

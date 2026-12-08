@@ -53,6 +53,9 @@ export function HomeView({ lang }: { lang: Lang }) {
           >
             {h.cta}
           </a>
+          <Link href={p("/mr-key")} className="text-sm text-ink-dim underline underline-offset-4 hover:text-accent">
+            {h.keyLink}
+          </Link>
         </div>
 
         <div className="w-full max-w-5xl flex flex-col sm:flex-row gap-5">

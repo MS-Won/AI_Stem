@@ -40,6 +40,7 @@ const ko = {
     stemButton: "악기 분리 보기",
     balanceTitle: "볼륨 밸런싱",
     balanceDesc: "다수의 오디오 파일을 분석해 음량 차이를 자동으로 보정하고, 전체 파일을 일관된 볼륨으로 정돈합니다.",
+    keyLink: "축가·찬양 MR 키 조절도 돼요 →",
   },
   voiceCut: {
     h1: "보컬제거 · MR 만들기",
@@ -205,6 +206,7 @@ const ko = {
     error: "요청하지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.",
     download: "{key} MP3 받기",
     preview: "{key} 미리 듣기",
+    guide: "몇 키가 자연스러울까요? 키 고르는 팁 →",
   },
   feedback: {
     thanks: "고맙습니다. 연구소가 확인합니다.",
@@ -269,6 +271,7 @@ const en: Dict = {
     stemButton: "See stem separation",
     balanceTitle: "Volume Balancing",
     balanceDesc: "Analyzes many audio files, corrects loudness differences automatically, and evens them out to a consistent volume.",
+    keyLink: "Need it in another key? Change the key too →",
   },
   voiceCut: {
     h1: "Vocal Remover · Make an Instrumental",
@@ -435,6 +438,7 @@ const en: Dict = {
     error: "Couldn't send the request. Please refresh and try again.",
     download: "Download {key} MP3",
     preview: "Preview {key}",
+    guide: "How far should you shift? Tips on picking a key →",
   },
   feedback: {
     thanks: "Thank you. Our lab will take a look.",

@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { dict, fill } from "@/lib/dict";
-import type { Lang } from "@/lib/i18n";
+import { localePath, type Lang } from "@/lib/i18n";
 import {
   KEY_POLL_MS,
   keyDownloadName,
@@ -99,6 +100,9 @@ export function KeyChange({ jobId, originalName, ttl, initial, lang }: Props) {
       <div className="flex flex-col gap-1">
         <h2 className="m-0 text-[22px] font-bold">{t.title}</h2>
         <p className="m-0 text-sm text-text-sub">{t.desc}</p>
+        <Link href={localePath("/mr-key", lang)} className="w-fit text-sm text-text-sub underline underline-offset-4 hover:text-accent">
+          {t.guide}
+        </Link>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
