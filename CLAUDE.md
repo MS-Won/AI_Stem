@@ -46,10 +46,11 @@
 - 큰 작업 단위(계획서 하나, 또는 하루 작업)가 끝나면: `auditor` 점검 → 대표 보고서 → `decisions.md`·STATE.md·todo.md 갱신 → 커밋 → **push** (평일 아침 예약 알림이 GitHub main을 읽는다).
 - 오래 걸리는 작업이 끝나거나 대표 결정이 필요해지면 푸시 알림을 보낸다.
 
-## Progress (2026-12-08)
-- **다음 세션 첫 일: 대표 답 대기 4건** — ① 지인 성가대·찬양팀 1:1 카톡을 첫 할 일로(연결된 지인 있는지) ② 유튜브 쇼츠·채널 만들지(PD 미 육군 합창단 「Hark! The Herald Angels Sing」, 클립은 기획실이 엔진+ffmpeg로) ③ 다음 검색 페이지 '드럼 연습용 MR' ④ 대표가 `/mr-key`를 네이버·구글에 수집 요청. 그리고 `/admin` 외부 사용자 2명이 대표 본인(로그인 없이 사용)인지 확인.
-- **대표 방침(12-08): 사용자 유입에 총력, 연구는 패시브로.** 외부 사용자 0명. 2주 스프린트 `docs/company/marketing/2026-12-08-acquisition-sprint.md`(목표 누적 20명). PH 12-16은 보너스. r/choir 소개 글 12-15(`2026-12-08-reddit-choir.md`, 댓글 3개 완료, 하루 1~2개 더).
-- 12-08 배포: MR 키 조절 −6~+6(워커 09:33 재시작해 반영), 검색 페이지 https://ladidalab.com/mr-key (+/en), UTM 첫 방문 저장 + `/admin` 외부 사용자·유입 경로 표, admin 휴대폰 표 수정.
-- 연구: **현악 분리 r1 완료·대표 청취 대기**(앱 전송, `listening/rounds/2026-12-08-strings-r1/`, 오늘 모델 str5 크게 개선·오케스트라는 미분리). 샘플 복원 r1: 드럼 후보·멜로디 접음·베이스 블라인드 재확인. Gabox fullness v3 사용 허락 답 대기. 다음 패시브 연구 후보: 박수·환호 분리, 6트랙, 드럼 복원 범위.
-- **확정된 결정(다시 묻지 말 것):** 유튜브 추출 안 함 / Stem은 복구 MR을 4트랙으로 / Demucs는 Beta만 / 반복 채우기·음량 완화 접음 / 로고 L1 / 네이버 블로그 안 만듦 / 마케팅은 대표 할 일을 하나씩 / **사업자등록 보류**(신호: 외부 사용자 2주 연속 주 30명 또는 실제 주문) / **'유료 출시 알림 받기' 버튼 안 함** / 키 조절은 Beta 무료(결제 시 포함 여부는 미정, 추천은 MR 크레딧에 포함) / 크몽 보류 / 가격안 `2026-12-08-pricing-revenue-plan.md`(결정은 사용자 생긴 뒤) / **답변은 한국어만**.
-- 운영 메모: verify-rls는 워커 끄고 1분 뒤. DB 조회는 PowerShell `npx.cmd supabase db query --remote --read-only`. 링크는 PC에선 Start-Process·크롬으로 열어 줌. 워커 `engine/run_worker.bat`(대표 승인 시 내가 Stop-Process로 재시작 가능했음). 대표가 휴대폰일 땐 청취 파일은 MP3로 SendUserFile. Reddit·지식iN은 내 도구로 안 열림 → 대표가 붙여 넣음. 12-15 10:07 알림 예약은 세션 한정(재시작 시 사라짐).
+## Progress (2026-12-09)
+- **방침: 사용자 유입 총력, 연구는 패시브.** 외부 사용자 거의 0. 2주 스프린트 `docs/company/marketing/2026-12-08-acquisition-sprint.md`. PH 12-16은 보너스. r/choir 소개 글 12-15(`2026-12-08-reddit-choir.md`).
+- **12-08~09 완료:** 검색용 페이지 6개 배포(`/mr-key` `/drum-mr` `/wedding-mr` `/bass-extract` `/mr-meaning` `/hymn-mr`, 한·영, 공통 틀 `web/src/lib/landing-pages.ts` + `SearchLandingView` → 새 페이지는 문구 파일+한 줄+page.tsx 2개). 구글 색인 요청 완료(네이버는 대표 몫, 내 브라우저 도구로 searchadvisor 차단). `/yt` → utm_source=youtube 리다이렉트(`web/next.config.ts`). 유튜브 @LPBoi에 쇼츠 5개 공개(누가 죄인인가·보헤미안 랩소디 합창·Seasons of Love·축가 키 -2 마치 오늘처럼·감사). 키 조절 −6~+6 배포.
+- **남은 일:** 머무르 「꿈꾸던 어른이 되었나요」 Stem 쇼츠(사비 40초: 원곡→보컬→드럼→베이스→그 밖→반주). 테스트 작업 job 4ceaa6bb 넣어 둠(결과는 Storage results, `mr_restored_mp3`·stem mp3 키). 대표가 "모두 완료"라 함 → 다음 세션에 필요 여부만 확인. 일주일 뒤(12-16경) 쇼츠 조회수 + `/admin` youtube 유입 점검. 지인 카톡은 대표가 따로 함. Gabox 답 대기.
+- **연구 결론(12-08~09):** 현악 분리 str5 개선(Stem 현악 후보로 보관). 재연주(MIDI+곡 자체 샘플) 접음(음정 문제). 원곡 현악으로 빈 구간 채우기(11번) 차이 없음 + 변환 2배 → 접음, 6(현 엔진) 유지. 판정 `listening/rounds/2026-12-09-*/verdict.md`.
+- **확정된 결정(다시 묻지 말 것):** 유튜브 추출 안 함 / Stem은 복구 MR 4트랙 / Demucs Beta만 / 사업자등록 보류(신호: 외부 사용자 2주 연속 주 30명 또는 실제 주문) / '유료 출시 알림' 버튼 안 함 / 키 조절 Beta 무료 / 크몽 보류 / 쇼츠 영문판 안 만듦(유튜브 번역 기능으로 충분) / 스플릿파크 비교 테스트 안 함 / 쇼츠 저작권 신경 안 씀(대표) / 답변은 한국어만.
+- **쇼츠 만드는 법:** 스크립트 scratchpad(세션 한정)라 재작성 필요. 1080x1920, 배경 0x14121f, showwaves cline 0xf5c86b, 맑은고딕 Bold(`C\:/Windows/Fonts/malgunbd.ttf`), 원곡 8초→MR 8초→끝 화면 3초(`Ladidalab.com/yt`, 무료 사용 가능). '−' 글자는 안 나오니 '-' 사용. 업로드 파일 <10MB(crf 26). 유튜브 업로드는 claude-in-chrome(studio → 만들기 → 동영상 업로드, file_upload). **제목·설명 끝을 해시태그로 끝내면 추천창이 떠 입력이 꼬임, Escape는 창을 닫아 버림** → 해시태그는 설명 중간 줄에.
+- 운영 메모: verify-rls는 워커 끄고 1분 뒤. DB 조회는 PowerShell `npx.cmd supabase db query --remote --read-only`. 워커 `engine/run_worker.bat`(대표 승인 시 재시작). 테스트 곡은 `engine/scripts/enqueue_test.py <파일>`(테스트 계정), 결과는 engine/.env 서비스 키로 Storage `results`에서 받음(`mr_restored_mp3` 키, baseline 아님). 대표가 휴대폰일 땐 MP3/MP4를 SendUserFile.
