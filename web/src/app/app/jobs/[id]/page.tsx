@@ -17,6 +17,8 @@ import {
   type Report,
 } from "@/lib/job-view";
 import { ABPlayer } from "./ab-player";
+import { KeyChange } from "./key-change";
+import type { KeyRow } from "@/lib/key-change";
 import { dict, fill, type Dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
 import { requestLang } from "@/lib/lang-server";
@@ -150,6 +152,12 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
       url: await sign(paths[d.key], downloadName(job.original_name, d.key, t)),
     })),
   );
+  // 키 조절: 이미 만든 키·진행 중 요청. 조회가 실패해도 결과 화면은 그대로 보인다.
+  const { data: keyRows } = await supabase
+    .from("key_requests")
+    .select("semitones, status, output_path, created_at")
+    .eq("job_id", job.id);
+  const keyInitial = Object.fromEntries((keyRows ?? []).map((r) => [r.semitones as number, r as KeyRow]));
   const hoursLeft = Math.max(1, Math.ceil((new Date(job.expires_at).getTime() - now.getTime()) / 3_600_000));
   const zones = choirZones(report);
   const marks = residualMarks(report);
@@ -207,6 +215,8 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
           <p className="text-sm text-text-sub">{t.losslessOmitted}</p>
         )}
       </section>
+
+      <KeyChange jobId={job.id} originalName={job.original_name} ttl={ttl} initial={keyInitial} lang={lang} />
     </>
   );
 }

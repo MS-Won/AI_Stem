@@ -65,6 +65,9 @@ async function Overview() {
   // 저장소: 70%를 넘으면 워커가 Stem 업로드만 건너뛴다(대표 결정 2026-12-06). 확인 실패해도 화면은 보인다.
   const storage = await supabase.rpc("admin_storage");
   const st = (storage.data as { used_bytes: number; stems_skipped_7d: number }[] | null)?.[0];
+  // MR 키 조절 요청 수(유료 기능 후보 판단용). 확인 실패해도 화면은 보인다.
+  const keys = await supabase.rpc("admin_key_requests");
+  const kr = (keys.data as { total_7d: number; done_7d: number; failed_7d: number }[] | null)?.[0];
 
   return (
     <>
@@ -75,6 +78,9 @@ async function Overview() {
         </Link>
       </div>
       <StorageLine used={storage.error || !st ? null : Number(st.used_bytes)} skipped={st?.stems_skipped_7d ?? 0} />
+      <p className="m-0 text-sm text-text-sub">
+        {keys.error || !kr ? "키 변환: 확인 못 함" : `최근 7일 키 변환 ${kr.total_7d}회 (완료 ${kr.done_7d} · 실패 ${kr.failed_7d})`}
+      </p>
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         <Stat label="오늘 작업" value={today.length} />
         <Stat label="전체 작업(최근 500)" value={rows.length} />
