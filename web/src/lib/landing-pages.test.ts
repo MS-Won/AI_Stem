@@ -1,0 +1,121 @@
+import { describe, expect, it } from "vitest";
+import sitemap from "@/app/sitemap";
+import { DICTS } from "@/lib/dict";
+import { langOfPath, localePath } from "@/lib/i18n";
+import { LANDINGS, LANDING_KEYS, NEW_LANDING_KEYS, homeLandingLinks, relatedLinks, type LandingKey } from "@/lib/landing-pages";
+import { faqJsonLd } from "@/lib/landing-page";
+import { pageMetadata } from "@/lib/page-meta";
+
+const all = (k: LandingKey, lang: "ko" | "en" = "ko") => JSON.stringify(LANDINGS[k].content(lang));
+
+describe("검색용 페이지 4개(/wedding-mr, /bass-extract, /mr-meaning, /hymn-mr) 공통", () => {
+  it.each(NEW_LANDING_KEYS)("%s: 두 언어 주소·sitemap·메타(canonical·hreflang·OG)", (k) => {
+    const { path } = LANDINGS[k];
+    expect(langOfPath(path)).toBe("ko");
+    expect(localePath(path, "en")).toBe(`/en${path}`);
+    const urls = sitemap().map((e) => e.url);
+    expect(urls).toContain(`https://ladidalab.com${path}`);
+    expect(urls).toContain(`https://ladidalab.com/en${path}`);
+    const m = pageMetadata(k, "ko");
+    expect(m.title).toEqual({ absolute: `${LANDINGS[k].content("ko").title} | Ladida Lab` });
+    expect(m.description).toBe(LANDINGS[k].content("ko").description);
+    expect(m.alternates).toEqual({ canonical: path, languages: { ko: path, en: `/en${path}`, "x-default": `/en${path}` } });
+    expect(m.openGraph).toMatchObject({ locale: "ko_KR", url: path });
+    expect(pageMetadata(k, "en").alternates?.canonical).toBe(`/en${path}`);
+  });
+
+  it.each(NEW_LANDING_KEYS)("%s: FAQ 5~7개, 두 언어 같은 개수, FAQPage JSON-LD", (k) => {
+    const ko = LANDINGS[k].content("ko").faq;
+    expect(ko.length).toBeGreaterThanOrEqual(5);
+    expect(ko.length).toBeLessThanOrEqual(7);
+    expect(LANDINGS[k].content("en").faq.length).toBe(ko.length);
+    const ld = faqJsonLd(ko, "ko");
+    expect(ld["@type"]).toBe("FAQPage");
+    expect(ld.mainEntity).toHaveLength(ko.length);
+  });
+
+  it.each(NEW_LANDING_KEYS)("%s: 3단계, 영어판에 한글 없음, 저작권 한 줄은 /copyright로", (k) => {
+    for (const lang of ["ko", "en"] as const) {
+      const c = LANDINGS[k].content(lang);
+      expect(c.steps).toHaveLength(3);
+      expect(c.rightsHref).toBe("/copyright");
+      expect(c.rights.length).toBeGreaterThan(20);
+    }
+    expect(all(k, "en")).not.toMatch(/[가-힣]/);
+  });
+
+  it.each(NEW_LANDING_KEYS)("%s: 관련 페이지 링크가 있고 모두 실제 공개 주소다", (k) => {
+    const sm = new Set(sitemap().map((e) => e.url));
+    for (const lang of ["ko", "en"] as const) {
+      const links = relatedLinks(k, lang);
+      expect(links.length).toBeGreaterThanOrEqual(2);
+      for (const l of links) {
+        expect(sm.has(`https://ladidalab.com${l.href}`)).toBe(true);
+        expect(l.label.length).toBeGreaterThan(3);
+      }
+      for (const n of LANDINGS[k].content(lang).notes) {
+        if (n.link) expect(sm.has(`https://ladidalab.com${localePath(n.link.href, lang)}`)).toBe(true);
+      }
+    }
+  });
+
+  it("얇은 복붙이 아니다: 새 페이지의 FAQ 질문·제목·설명은 다른 검색용 페이지와 겹치지 않는다", () => {
+    for (const lang of ["ko", "en"] as const) {
+      for (const k of NEW_LANDING_KEYS) {
+        const mine = LANDINGS[k].content(lang);
+        for (const other of LANDING_KEYS.filter((o) => o !== k)) {
+          const o = LANDINGS[other].content(lang);
+          expect(o.title).not.toBe(mine.title);
+          expect(o.description).not.toBe(mine.description);
+          const oq = new Set(o.faq.map((f) => f.q));
+          for (const f of mine.faq) expect(oq.has(f.q), `${k}/${lang}: "${f.q}"가 ${other}와 겹침`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("홈 하단 '더 알아보기'에 검색용 페이지 6개가 모두 있다", () => {
+    expect(DICTS.ko.home.moreTitle).toBeTruthy();
+    expect(DICTS.en.home.moreTitle).toBeTruthy();
+    const ko = homeLandingLinks("ko").map((l) => l.href);
+    for (const k of LANDING_KEYS) expect(ko).toContain(LANDINGS[k].path);
+    expect(homeLandingLinks("en").map((l) => l.href)).toContain("/en/wedding-mr");
+  });
+});
+
+describe("페이지별 내용", () => {
+  it("축가 MR: 검색어, 준비 순서(USB·리허설), 키는 /mr-key 한 단락+링크", () => {
+    const c = LANDINGS.weddingMr.content("ko");
+    expect(LANDINGS.weddingMr.path).toBe("/wedding-mr");
+    expect(c.title).toContain("축가 MR");
+    for (const w of ["축가 MR 만들기", "축가 MR 준비", "USB", "리허설"]) expect(all("weddingMr")).toContain(w);
+    expect(c.notes.some((n) => n.link?.href === "/mr-key")).toBe(true);
+    expect(LANDINGS.weddingMr.content("en").title.toLowerCase()).toContain("wedding");
+    expect(LANDINGS.weddingMr.start).toBe("/app");
+  });
+
+  it("베이스 추출: 4트랙 솔로·받기, 악보는 만들지 않는다고 밝힌다, 시작은 악기 분리", () => {
+    expect(LANDINGS.bassExtract.path).toBe("/bass-extract");
+    expect(LANDINGS.bassExtract.content("ko").title).toContain("베이스 추출");
+    const ko = all("bassExtract");
+    for (const w of ["음원 베이스 추출", "솔로", "베이스 · MP3", "음소거"]) expect(ko).toContain(w);
+    expect(ko).toContain("악보는 만들지 않");
+    expect(all("bassExtract", "en").toLowerCase()).toContain("sheet music");
+    expect(LANDINGS.bassExtract.start).toBe("/app?tool=stem");
+  });
+
+  it("MR 뜻 정리: MR·AR·보컬 제거·Stem, 'MR 제거'는 보컬 제거", () => {
+    expect(LANDINGS.mrMeaning.path).toBe("/mr-meaning");
+    const ko = all("mrMeaning");
+    for (const w of ["MR 제거", "노래방 MR", "AR", "스템 분리", "보컬 제거"]) expect(ko).toContain(w);
+    expect(LANDINGS.mrMeaning.content("ko").title).toContain("뜻");
+  });
+
+  it("성가 MR: 가톨릭 성가·복음성가, 공식 반주 먼저, 공개 영상 권리 주의, 유튜브 주소로는 못 만든다", () => {
+    expect(LANDINGS.hymnMr.path).toBe("/hymn-mr");
+    const ko = all("hymnMr");
+    for (const w of ["가톨릭 성가", "복음성가", "공식 반주", "영상"]) expect(ko).toContain(w);
+    expect(ko).toContain("유튜브 주소");
+    expect(LANDINGS.hymnMr.content("ko").title).toContain("성가 MR");
+  });
+});

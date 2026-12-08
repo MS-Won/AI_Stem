@@ -44,6 +44,8 @@
   - [ ] (대표) 네이버 서치어드바이저·구글 Search Console에 `https://ladidalab.com/mr-key` 수집 요청
   - [x] 검색용 페이지 `/drum-mr`·`/en/drum-mr`(드럼 연습용 MR·드럼리스·드럼 트랙 분리, FAQ JSON-LD, sitemap, 홈·/stem 내부 링크) 배포 (12-08)
   - [ ] (대표) 네이버·구글에 `https://ladidalab.com/drum-mr` 수집 요청
+  - [x] 검색용 페이지 4개 `/wedding-mr`·`/bass-extract`·`/mr-meaning`·`/hymn-mr`(+`/en/...`, FAQ JSON-LD, sitemap, 하단 '더 알아보기' 상호 링크, 홈 하단 묶음) 배포 (12-08)
+  - [ ] (대표) 네이버·구글에 `https://ladidalab.com/wedding-mr`·`/bass-extract`·`/mr-meaning`·`/hymn-mr` 수집 요청
   - [ ] (기획실 판단) "드럼만 뺀 한 파일 받기"(지금 믹서 상태 그대로 받기) — 지금은 트랙별 받기만 있음, 스프린트 뒤 검토 후보
 - [ ] (개발) 4트랙 결과 화면에 A/B(복구 vs 일반 분리) 비교 다시 넣기 — 차별점 노출(12-06)
 - [ ] (Minor) 힙합 랩을 합창으로 잘못 잡음(born hater 32/44, lose yourself 9/13). 대표 청취로 차이 거의 안 들림(12-06) → 우선순위 낮음

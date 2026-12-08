@@ -42,6 +42,7 @@ const ko = {
     balanceDesc: "다수의 오디오 파일을 분석해 음량 차이를 자동으로 보정하고, 전체 파일을 일관된 볼륨으로 정돈합니다.",
     keyLink: "축가·찬양 MR 키 조절도 돼요 →",
     drumLink: "드럼 연습용 MR — 드럼만 빼고 듣기 →",
+    moreTitle: "더 알아보기",
   },
   voiceCut: {
     h1: "보컬제거 · MR 만들기",
@@ -275,6 +276,7 @@ const en: Dict = {
     balanceDesc: "Analyzes many audio files, corrects loudness differences automatically, and evens them out to a consistent volume.",
     keyLink: "Need it in another key? Change the key too →",
     drumLink: "Drum practice? Make a drumless track →",
+    moreTitle: "Learn more",
   },
   voiceCut: {
     h1: "Vocal Remover · Make an Instrumental",

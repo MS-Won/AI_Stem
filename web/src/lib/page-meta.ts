@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { dict } from "@/lib/dict";
 import { localePath, type Lang } from "@/lib/i18n";
 import { guideBase, guideText, type Guide } from "@/lib/guide-list";
-import { drumMrContent } from "@/lib/drum-mr-page";
-import { mrKeyContent } from "@/lib/mr-key-page";
+import { LANDINGS, type LandingKey } from "@/lib/landing-pages";
 import { SITE_NAME } from "@/lib/site";
 
-export type PageKey = "home" | "voiceCut" | "stem" | "balance" | "mrKey" | "drumMr" | "guides" | "terms" | "privacy" | "copyright";
+export type PageKey = "home" | "voiceCut" | "stem" | "balance" | LandingKey | "guides" | "terms" | "privacy" | "copyright";
 
 const PATH: Record<PageKey, string> = {
   home: "/",
@@ -15,6 +14,10 @@ const PATH: Record<PageKey, string> = {
   balance: "/balance",
   mrKey: "/mr-key",
   drumMr: "/drum-mr",
+  weddingMr: "/wedding-mr",
+  bassExtract: "/bass-extract",
+  mrMeaning: "/mr-meaning",
+  hymnMr: "/hymn-mr",
   guides: "/guides",
   terms: "/terms",
   privacy: "/privacy",
@@ -24,22 +27,20 @@ const PATH: Record<PageKey, string> = {
 /** 언어별 제목·설명과 hreflang(같은 페이지의 다른 언어 주소). 영어가 아닌 나라 사람도 영어를 보므로 x-default는 영어. */
 export function pageMetadata(page: PageKey, lang: Lang): Metadata {
   const m = dict(lang).meta;
-  const [title, description] =
-    page === "home"
+  const landing = page in LANDINGS ? LANDINGS[page as LandingKey].content(lang) : null;
+  const [title, description] = landing
+    ? [`${landing.title} | ${SITE_NAME}`, landing.description]
+    : page === "home"
       ? [m.title, m.description]
       : page === "voiceCut"
         ? [`${m.voiceCutTitle} | ${SITE_NAME}`, m.voiceCutDesc]
         : page === "stem"
           ? [`${m.stemTitle} | ${SITE_NAME}`, m.stemDesc]
-          : page === "mrKey"
-            ? [`${mrKeyContent(lang).title} | ${SITE_NAME}`, mrKeyContent(lang).description]
-            : page === "drumMr"
-              ? [`${drumMrContent(lang).title} | ${SITE_NAME}`, drumMrContent(lang).description]
-              : page === "balance"
+          : page === "balance"
             ? [`${m.balanceTitle} | ${SITE_NAME}`, m.balanceDesc]
             : page === "guides"
               ? [`${m.guidesTitle} | ${SITE_NAME}`, m.guidesDesc]
-              : [`${m[page]} | ${SITE_NAME}`, m.description];
+              : [`${m[page as "terms" | "privacy" | "copyright"]} | ${SITE_NAME}`, m.description];
   const base = PATH[page];
   const url = localePath(base, lang);
   const en = localePath(base, "en");

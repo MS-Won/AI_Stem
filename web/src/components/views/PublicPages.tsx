@@ -6,6 +6,7 @@ import { BetaBadge, LogoMark } from "@/components/SiteHeader";
 import { UploadTips } from "@/components/UploadTips";
 import { dict } from "@/lib/dict";
 import { localePath, type Lang } from "@/lib/i18n";
+import { homeLandingLinks } from "@/lib/landing-pages";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 
 export function HomeView({ lang }: { lang: Lang }) {
@@ -93,6 +94,19 @@ export function HomeView({ lang }: { lang: Lang }) {
             button={h.soon}
           />
         </div>
+
+        <nav aria-label={h.moreTitle} className="w-full max-w-5xl flex flex-col gap-3">
+          <h2 className="m-0 font-mono text-xs tracking-[0.12em] text-ink-dim">{h.moreTitle}</h2>
+          <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
+            {homeLandingLinks(lang).map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="text-sm text-ink-dim underline underline-offset-4 hover:text-accent">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </main>
       <ModelCredits lang={lang} />
     </>

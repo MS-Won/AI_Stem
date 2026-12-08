@@ -6,7 +6,7 @@ export type Lang = (typeof LANGS)[number];
 export const LANG_COOKIE = "lang";
 
 /** 영어 주소(/en/...)가 따로 있는 공개 페이지. */
-export const LOCALIZED_PATHS = ["/", "/voice-cut", "/stem", "/balance", "/mr-key", "/drum-mr", "/terms", "/privacy", "/copyright"] as const;
+export const LOCALIZED_PATHS = ["/", "/voice-cut", "/stem", "/balance", "/mr-key", "/drum-mr", "/wedding-mr", "/bass-extract", "/mr-meaning", "/hymn-mr", "/terms", "/privacy", "/copyright"] as const;
 
 export function isLang(v: unknown): v is Lang {
   return typeof v === "string" && (LANGS as readonly string[]).includes(v);

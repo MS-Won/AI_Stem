@@ -26,10 +26,12 @@ type Props = {
   notes: LandingNote[];
   /** 시작 버튼이 가는 곳(예: "/app", "/app?tool=stem"). */
   startHref: string;
+  /** FAQ 아래 '더 알아보기'에 거는 관련 페이지(이미 언어 주소로 바꾼 것). */
+  related?: { href: string; label: string }[];
 };
 
 /** 검색용 랜딩 공통 화면: 첫 화면 → 3단계 → 장점 → 덧붙임 절 → FAQ → 시작 버튼·저작권. */
-export function LandingView({ lang, path, content: c, notes, startHref }: Props) {
+export function LandingView({ lang, path, content: c, notes, startHref, related = [] }: Props) {
   const appLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -93,6 +95,11 @@ export function LandingView({ lang, path, content: c, notes, startHref }: Props)
                 <li key={t}>{t}</li>
               ))}
             </ul>
+            {n.link && (
+              <Link href={localePath(n.link.href, lang)} className="self-start text-sm text-accent underline underline-offset-4">
+                {n.link.label}
+              </Link>
+            )}
           </section>
         ))}
 
@@ -108,12 +115,27 @@ export function LandingView({ lang, path, content: c, notes, startHref }: Props)
           </div>
         </section>
 
+        {related.length > 0 && (
+          <nav aria-label={lang === "en" ? "Learn more" : "더 알아보기"} className="flex flex-col gap-3">
+            <h2 className={h2}>{lang === "en" ? "Learn more" : "더 알아보기"}</h2>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {related.map((r) => (
+                <li key={r.href}>
+                  <Link href={r.href} className="text-sm text-ink-dim underline underline-offset-4 hover:text-accent sm:text-base">
+                    {r.label} →
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
         <section className="flex flex-col items-start gap-4 rounded-xl border border-line bg-surface px-6 py-6">
           <p className="m-0 text-lg font-bold">{c.bottomTitle}</p>
           <StartButton label={c.cta} href={startHref} />
           <p className="m-0 text-xs leading-relaxed text-ink-dimmer">
             {c.rights}{" "}
-            <Link href={localePath("/terms", lang)} className="underline hover:text-accent">
+            <Link href={localePath(c.rightsHref ?? "/terms", lang)} className="underline hover:text-accent">
               {c.rightsLink}
             </Link>
           </p>
