@@ -23,25 +23,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import idata as D  # noqa: E402
 import ft_common as F  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "overnight"))
+from train_ft import own_loss  # noqa: E402
+
 OUTROOT = F.ENGINE / "models" / "research_ft"
 
 
 class Synth(torch.utils.data.IterableDataset):
-    def __init__(self, n, seed, task, lead_p=0.2, none_p=0.22):
-        self.n, self.seed, self.task, self.lead_p, self.none_p = n, seed, task, lead_p, none_p
+    def __init__(self, n, seed, task, lead_p=0.2, none_p=0.22, choir_p=0.2):
+        self.n, self.seed, self.task, self.lead_p, self.none_p, self.choir_p = n, seed, task, lead_p, none_p, choir_p
 
     def __iter__(self):
         wi = torch.utils.data.get_worker_info()
         rng = np.random.default_rng(self.seed + (wi.id if wi else 0) * 7919 + int(time.time()) % 100000)
-        D.LEAD_P, D.NONE_P = self.lead_p, self.none_p  # 워커 프로세스(Windows spawn)에도 전달
-        P = D.pools("train", self.task)
+        D.LEAD_P, D.NONE_P, D.CHOIR_P = self.lead_p, self.none_p, self.choir_p  # 워커 프로세스(Windows spawn)에도 전달
+        if self.task == "mr":  # MR fullness(mr1): 목표 = 보컬, 반주에 실연 녹음
+            import mdata as MD
+            P, mk = MD.MPools("train"), MD.make
+        else:
+            P, mk = D.pools("train", self.task), D.make
         while True:
-            M, S = D.make(P, self.n, rng)
+            M, S = mk(P, self.n, rng)
             yield torch.from_numpy(M), torch.from_numpy(S)
 
 
 def val_set(n, task, count=32, seed=1234):
     rng = np.random.default_rng(seed)
+    if task == "mr":
+        import mdata as MD
+        P = MD.MPools("val")
+        return [MD.make(P, n, rng) for _ in range(count)]
     P = D.pools("val", task)
     return [D.make(P, n, rng)[:2] for _ in range(count)]
 
@@ -79,7 +90,9 @@ def main():
     ap.add_argument("--task", default="piano")
     ap.add_argument("--lead-p", type=float, default=0.2, help="리드 보컬 혼동 상대 비율(str6에서 올림)")
     ap.add_argument("--none-p", type=float, default=0.22, help="목표 악기 없는 예 비율")
+    ap.add_argument("--choir-p", type=float, default=0.2, help="합창 혼동 상대 비율(gtr1 8000부터 0.35)")
     ap.add_argument("--keep-every", type=int, default=4000)
+    ap.add_argument("--over-w", type=float, default=0.0, help="보컬 과대추정(=반주 지움) 벌점(12-07 r2 방식, mr에서 씀)")
     ap.add_argument("--probe", type=int, default=0, help="N 스텝만 돌려 메모리·속도만 잼")
     a = ap.parse_args()
     torch.cuda.set_per_process_memory_fraction(a.frac, 0)
@@ -106,7 +119,7 @@ def main():
         opt.load_state_dict(ck["opt"])
     scaler = torch.amp.GradScaler("cuda")
     sched = lambda s: min(1.0, (s + 1) / 300) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(s, a.steps) / a.steps)))
-    dl = torch.utils.data.DataLoader(Synth(n, 42 + step0, a.task, a.lead_p, a.none_p), batch_size=1, num_workers=a.workers,
+    dl = torch.utils.data.DataLoader(Synth(n, 42 + step0, a.task, a.lead_p, a.none_p, a.choir_p), batch_size=1, num_workers=a.workers,
                                      persistent_workers=True, prefetch_factor=4)
     vs = None if a.probe else val_set(10 * F.SR, a.task)
     log = open(out / "log.jsonl", "a", encoding="utf-8")
@@ -136,10 +149,15 @@ def main():
         M, S = M.cuda(non_blocking=True), S.cuda(non_blocking=True)
         for g in opt.param_groups:
             g["lr"] = a.lr * sched(step)
-        with torch.autocast("cuda", dtype=torch.float16):
-            loss = model(M, target=S)
-            if isinstance(loss, tuple):
-                loss = loss[0]
+        if a.over_w > 0:
+            with torch.autocast("cuda", dtype=torch.float16):
+                pred = model(M)
+            loss = own_loss(pred, S, a.over_w)
+        else:
+            with torch.autocast("cuda", dtype=torch.float16):
+                loss = model(M, target=S)
+                if isinstance(loss, tuple):
+                    loss = loss[0]
         lv = float(loss.detach())
         med = float(np.median(losses[-200:])) if len(losses) > 50 else None
         if not math.isfinite(lv) or (med is not None and lv > 20 * med):

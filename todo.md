@@ -3,6 +3,10 @@
 ## 악기 분리 확장 (2026-12-09, 직접 학습)
 - [x] 피아노 모델 pno1 학습(12-09 밤, `models/research_ft/pno1/keep_24000.pt`) + 청취 r1 준비
 - [ ] 피아노 청취 r1 판정(대표) `listening/rounds/2026-12-10-piano-r1/task.md`
+- [x] 기타 모델 gtr1 학습(`models/research_ft/gtr1/keep_24000.pt`) + 청취 r1 준비
+- [ ] 기타 청취 r1 판정(대표) `listening/rounds/2026-12-10-guitar-r1/task.md`
+- [ ] MR 모델 mr1(Gabox 대체, 실연 반주로 학습) 1차 → 실제 곡 6곳 비교
+- [ ] 현악 str6(리드 보컬·리드 악기 혼동 보강)
 - [ ] 기타 모델(일렉·어쿠스틱 한 트랙) 학습 + 청취
 - [ ] 현악 str6(리드 보컬 누출 보강) + 청취
 - [ ] 일렉/어쿠스틱 구분(데이터 확인 뒤)

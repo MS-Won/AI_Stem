@@ -190,13 +190,15 @@ class Pools:
             if r < GTR_CONF_P + 0.12:
                 return seg(_ld(self.quartet[rng.integers(len(self.quartet))]), n, rng)
         elif task == "guitar":
-            if r < 0.2:  # 현악 트레몰로(6s 약점)
-                q = seg(_ld(self.quartet[rng.integers(len(self.quartet))]), n, rng)
-                return q
-            if r < 0.3:
+            # 12-09 08시 gtr1@8000 청취 구간 확인: 낡은 침대 0:24(피아노 주인)를 기타로 -2dB 뽑음, 보헤미안 3:09(합창)도 → 피아노 30%로 올림
+            if r < 0.15:  # 현악 트레몰로(6s 약점)
+                return seg(_ld(self.quartet[rng.integers(len(self.quartet))]), n, rng)
+            if r < 0.25:
                 return self.slakh_one(self.sl_tremolo, n, rng)
-            if r < 0.5:  # 피아노
-                return seg(_ld(self.piano[rng.integers(len(self.piano))]), n, rng) if rng.random() < 0.6 else self.slakh_one(self.sl_piano, n, rng)
+            if r < 0.55:  # 피아노(실연 위주)
+                return seg(_ld(self.piano[rng.integers(len(self.piano))]), n, rng) if rng.random() < 0.7 else self.slakh_one(self.sl_piano, n, rng)
+            if r < 0.63:  # 리드 악기
+                return _nonsilent(lambda: self.slakh_one(self.sl_lead, n, rng))
         elif task == "strings":
             if r < 0.35:  # 피아노 실연(str5와 같은 비중)
                 return seg(_ld(self.piano[rng.integers(len(self.piano))]), n, rng)
@@ -223,8 +225,33 @@ class Pools:
         return sum(p / rms(p) * np.float32(10 ** (rng.uniform(-6, 3) / 20)) for p in parts)
 
 
+def make_strings6(pools: Pools, n: int, rng):
+    """str6: str5 조리법(sdata.make) 그대로 + 리드 보컬·리드 악기·잔향 긴 합창을 '나머지'에 더함.
+    근거(12-09): r1 Raise you up 2:04 str5가 가져간 '리드'는 Kim 보컬 모델로 -80dB = 리드 악기로 추정,
+    Nella fantasia 2:09 str5 출력 일부는 라이브 합창 잔향."""
+    M, S, _ = SD.make(pools._sp, n, rng)
+    r = rng.random()
+    ref = max(rms(M), 1e-4)
+    if r < 0.3:
+        V = pools.lead(n, rng)
+    elif r < 0.55:
+        V = _nonsilent(lambda: pools.slakh_one(pools.sl_lead, n, rng))
+    elif r < 0.75:
+        V = F.make_choir(pools.voc, n, int(rng.integers(3, 10)), rng)
+        if rng.random() < 0.6:
+            V = reverb(V, rng, rng.uniform(2.0, 4.0))
+    else:
+        V = None
+    if V is not None and rms(V) > 1e-4:
+        M = M + V / rms(V) * np.float32(ref * 10 ** (rng.uniform(-15, 6) / 20))
+    g = min(1.0, 0.9 / max(float(np.max(np.abs(M))), 1e-6))
+    return (M * g).astype(np.float32), (S * g).astype(np.float32)
+
+
 def make(pools: Pools, n: int, rng):
     """-> mix, target (2, n) float32."""
+    if pools.task == "strings":
+        return make_strings6(pools, n, rng)
     T, Tc = pools.target(n, rng)
     if T is None or rms(T) < 1e-4:
         T = np.zeros((2, n), np.float32)
@@ -260,10 +287,10 @@ def make(pools: Pools, n: int, rng):
     ref = max(rms(T), rms(O))
     if rng.random() < CHOIR_P:  # 합창(A2)
         V = F.make_choir(pools.voc, n, int(rng.integers(2, 10)), rng)
-        O = O + V / rms(V) * np.float32(ref * 10 ** (rng.uniform(-18, 6) / 20))
+        O = O + V / rms(V) * np.float32(ref * 10 ** (rng.uniform(-18, 12) / 20))
     if rng.random() < LEAD_P:  # 리드 보컬(A2, str5 약점)
         V = pools.lead(n, rng)
-        O = O + V * np.float32(ref * 10 ** (rng.uniform(-18, 6) / 20))
+        O = O + V * np.float32(ref * 10 ** (rng.uniform(-18, 12) / 20))
     if rng.random() < 0.15:  # 드럼·베이스 찌꺼기(htdemucs '그 밖'에 남는 것)
         _, _, DB = pools.sl[rng.integers(len(pools.sl))]
         if DB:
