@@ -1,6 +1,8 @@
 # 현재 상태
 
 ## 대표 확인
+- ★ 12-10 **기타 r1 판정: gtr1 매우 부족, Stem 안 넣음**(`listening/rounds/2026-12-10-guitar-r1/verdict.md`). 보헤미안 일렉 솔로 못 뽑음, 피아노를 기타로 착각(3곡), RaiseYouUp 먹먹·끊김. 트레몰로는 우리가 맞고 6s가 틀림. 다음: gtr2 한 번 더 할지 대표 결정 대기.
+- ★ 12-10 **PC 블루스크린(12-09 14:2x, 0x1A MEMORY_MANAGEMENT)** → RAM 불안정 의심(11-29 0x0A, 12-06 1비트 오류와 같은 쪽). 대표 할 일: BIOS XMP 끄기, `mdsched` 메모리 검사, (선택) `nvidia-smi -pl 140`. str6 학습은 크래시 전 10k 완료, 숫자 평가: str5와 거의 같고 리드 보컬 누출만 -57.3→-60.6dB(`engine/out/research/strings6/eval_str6.log`). 실제 곡 청취 파일은 아직.
 - ★ 12-09 **Gabox 안 씀 → 우리 MR 모델(mr1) 직접 개발**(decisions.md). 연구 순서: pno1(대표 청취 대기, 파일 보냄 `listening/rounds/2026-12-10-piano-r1/task.md`) → gtr1 → mr1 → str6.
 - 12-09 삭제된 작업 이름: **2026-12-16부터 올린 작업**은 파일 삭제 뒤 `(삭제됨) 원래이름.mp3`로 남김(관리 화면·내 작업). 처리방침 변경 예고 게시(7일 전 고지 원칙), 그 전 작업은 종전대로 이름 지움. 마이그레이션 `20261209130000_keep_deleted_name.sql` 원격 적용.
 - ★ 12-10 **기타 gtr1 1차 완료 → 청취 대기** `listening/rounds/2026-12-10-guitar-r1/task.md`(음원 `engine/out/research/guitar/send/`, 12개). 6s 대비: 실연 기타 13.9dB(6s 8.2), 현악 착각 -36.5(6s -15.9)로 r1 약점은 숫자상 해결. 그러나 합창 누출 -28(6s -38), 실제 곡에서 보헤미안 솔로로 보이는 기타를 놓치고 피아노를 기타로 착각 → Stem 투입 전 gtr2 필요 예상. 일렉/어쿠스틱 구분은 상업 가능 어쿠스틱 실연이 GuitarSet뿐이라 계획만. 문서 `docs/company/research/2026-12-10-guitar.md`. 다음: MR 모델 mr1 학습 중(12-09 11:00~).
