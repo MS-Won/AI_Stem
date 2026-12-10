@@ -278,3 +278,44 @@ def test_pipeline_without_splitter_unchanged(tmp_path, song):
     assert "stems_skipped" not in rep and "stems_extra_gain_db" not in rep
     assert "stems" not in rep["timings_s"]
     assert (out / "vocals.mp3").exists()
+
+
+class _Inst:
+    """가짜 악기 추출기: 입력의 일정 비율을 돌려준다(실패 옵션)."""
+
+    def __init__(self, k, fail=False):
+        self.k, self.fail = k, fail
+
+    def extract(self, x):
+        if self.fail:
+            raise RuntimeError("inst boom")
+        return (x * self.k).astype(np.float32)
+
+
+def test_pipeline_writes_six_tracks_with_instruments(tmp_path, song, mp3_capture):
+    path, seps = song(2)
+    out = tmp_path / "o"
+    inst = {"piano": _Inst(0.5), "strings": _Inst(0.5)}
+    rep = run_pipeline(path, out, seps, stem_splitter=_Splitter(), instruments=inst)
+    names = ("drums", "bass", "piano", "strings", "other")
+    for k in names:
+        assert (out / f"{k}.mp3").exists()
+    mr = load_audio(out / "mr_restored.wav")
+    extra = 10 ** (rep["stems_extra_gain_db"] / 20)
+    tracks = [mp3_capture[f"{k}.mp3"] for k in names]
+    assert np.max(np.abs(sum(tracks) - mr * extra)) < 1e-3
+    # 피아노는 원래 '그 밖'의 절반, 현악은 나머지의 절반
+    np.testing.assert_allclose(mp3_capture["piano.mp3"], mp3_capture["strings.mp3"] * 2, atol=1e-4)
+    assert "instruments_error" not in rep
+
+
+def test_pipeline_instrument_failure_falls_back_to_four_tracks(tmp_path, song, mp3_capture):
+    path, seps = song(2)
+    out = tmp_path / "o"
+    inst = {"piano": _Inst(0.5), "strings": _Inst(0.5, fail=True)}
+    rep = run_pipeline(path, out, seps, stem_splitter=_Splitter(), instruments=inst)
+    for k in ("drums", "bass", "other"):
+        assert (out / f"{k}.mp3").exists()
+    assert not (out / "piano.mp3").exists() and not (out / "strings.mp3").exists()
+    assert rep["instruments_error"] == "RuntimeError"
+    assert "stems_skipped" not in rep

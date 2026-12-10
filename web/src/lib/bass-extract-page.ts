@@ -11,7 +11,7 @@ export const BASS_EXTRACT_PATH = "/bass-extract";
 const KO: LandingPageContent = {
   title: "베이스 추출 — 노래에서 베이스만 듣고 받기 · 베이스 연습용 MR (무료 Beta)",
   description:
-    "음원 베이스 추출: 노래 파일을 올리면 보컬·드럼·베이스·그 밖 악기 4트랙으로 나눠, 베이스만 솔로로 듣거나 베이스 MP3로 받을 수 있습니다. 베이스를 끄고 연습할 수도 있어요. 악보는 만들지 않습니다.",
+    "음원 베이스 추출: 노래 파일을 올리면 보컬·드럼·베이스·피아노·현악·그 밖 악기 6트랙으로 나눠, 베이스만 솔로로 듣거나 베이스 MP3로 받을 수 있습니다. 베이스를 끄고 연습할 수도 있어요. 악보는 만들지 않습니다.",
   eyebrow: "BASS EXTRACT · 베이스 카피 · 베이스 연습",
   h1: "노래에서 베이스만 추출하기 — 베이스 카피·연습용",
   lead: "섞인 곡에서는 베이스 라인이 잘 안 들려 카피하기 어렵죠. 노래 파일 하나를 올려 베이스를 따로 떼어 듣고, 받아서 반복해 들으세요. 반대로 베이스만 끄면 내가 칠 자리가 빈 연습용 MR이 됩니다.",
@@ -24,8 +24,8 @@ const KO: LandingPageContent = {
       text: "가지고 있는 노래 파일(MP3, WAV, FLAC, M4A, 50MB까지)을 올립니다. 휴대폰에서도 됩니다.",
     },
     {
-      title: "4트랙으로 나누기",
-      text: "AI가 곡을 보컬·드럼·베이스·그 밖 악기로 나눕니다. 곡 길이에 따라 몇 분 걸려요.",
+      title: "6트랙으로 나누기",
+      text: "AI가 곡을 보컬·드럼·베이스·피아노·현악·그 밖 악기로 나눕니다. 곡 길이에 따라 몇 분 걸려요.",
     },
     {
       title: "베이스 솔로로 듣고 받기",
@@ -40,7 +40,7 @@ const KO: LandingPageContent = {
     },
     {
       title: "베이스 끈 연습용 MR",
-      text: "베이스 줄의 M(음소거)을 누르면 보컬·드럼·그 밖 악기는 그대로 나오고 베이스 자리만 비어, 그 위에 직접 쳐 볼 수 있습니다.",
+      text: "베이스 줄의 M(음소거)을 누르면 보컬·드럼·피아노·현악·그 밖 악기는 그대로 나오고 베이스 자리만 비어, 그 위에 직접 쳐 볼 수 있습니다.",
     },
     {
       title: "드럼과 베이스만 함께",
@@ -63,7 +63,7 @@ const KO: LandingPageContent = {
     {
       title: "베이스만 뺀 파일 하나가 필요할 때",
       items: [
-        "베이스만 뺀 믹스를 한 번에 받는 버튼은 아직 없습니다. 보컬·드럼·그 밖 악기 MP3를 받아 편집 프로그램에서 0초부터 겹쳐 내보내면 됩니다. 같은 방법을 드럼 연습용 MR 페이지에 자세히 적었어요.",
+        "베이스만 뺀 믹스를 한 번에 받는 버튼은 아직 없습니다. 보컬·드럼·피아노·현악·그 밖 악기 MP3를 받아 편집 프로그램에서 0초부터 겹쳐 내보내면 됩니다. 같은 방법을 드럼 연습용 MR 페이지에 자세히 적었어요.",
       ],
       link: { href: "/drum-mr", label: "트랙 합치는 법 자세히 보기 →" },
     },
@@ -86,11 +86,11 @@ const KO: LandingPageContent = {
     },
     {
       q: "베이스 트랙만 파일로 받을 수 있나요?",
-      a: "네. 결과 화면 받기 목록의 '베이스 · MP3'를 누르면 베이스 트랙만 받습니다. 보컬·드럼·그 밖 악기도 따로 받을 수 있어요.",
+      a: "네. 결과 화면 받기 목록의 '베이스 · MP3'를 누르면 베이스 트랙만 받습니다. 보컬·드럼·피아노·현악·그 밖 악기도 따로 받을 수 있어요.",
     },
     {
       q: "베이스만 빼고 나머지로 연습할 수 있나요?",
-      a: "네. '트랙별로 듣기'에서 베이스 줄의 M(음소거)을 누르면 됩니다. 파일로 필요하면 보컬·드럼·그 밖 악기 MP3를 받아 편집 프로그램에서 0초부터 겹쳐 내보내세요.",
+      a: "네. '트랙별로 듣기'에서 베이스 줄의 M(음소거)을 누르면 됩니다. 파일로 필요하면 보컬·드럼·피아노·현악·그 밖 악기 MP3를 받아 편집 프로그램에서 0초부터 겹쳐 내보내세요.",
     },
     {
       q: "베이스가 너무 작게 들려요.",
@@ -102,7 +102,7 @@ const KO: LandingPageContent = {
     },
     {
       q: "받은 베이스 파일을 편집 프로그램에서 원곡과 맞출 수 있나요?",
-      a: "네. 네 트랙 모두 원곡과 길이가 같아서, 원곡과 함께 0초에 놓으면 박자가 그대로 맞습니다.",
+      a: "네. 모든 트랙이 원곡과 길이가 같아서, 원곡과 함께 0초에 놓으면 박자가 그대로 맞습니다.",
     },
   ],
   rights:
@@ -115,7 +115,7 @@ const KO: LandingPageContent = {
 const EN: LandingPageContent = {
   title: "Bass Extractor — Isolate the Bass From a Song to Learn or Play Along (Free Beta)",
   description:
-    "Upload a song and it is split into vocals, drums, bass and other instruments. Solo the bass, download it as an MP3, or mute it to play along. It does not make sheet music or tabs. Free during Beta, no sign-in.",
+    "Upload a song and it is split into vocals, drums, bass, piano, strings and other instruments. Solo the bass, download it as an MP3, or mute it to play along. It does not make sheet music or tabs. Free during Beta, no sign-in.",
   eyebrow: "BASS EXTRACTOR · LEARN BASS LINES · PLAY ALONG",
   h1: "Isolate the bass from a song — to learn it or play along",
   lead: "Bass lines are hard to hear in a full mix. Upload one song, listen to the bass on its own, and download it to loop in your own player. Mute it instead and you get a backing track with room for your bass.",
@@ -128,8 +128,8 @@ const EN: LandingPageContent = {
       text: "Upload a song file you have (MP3, WAV, FLAC, M4A, up to 50MB). Works on a phone too.",
     },
     {
-      title: "Split into 4 tracks",
-      text: "AI splits the song into vocals, drums, bass and other instruments. It takes a few minutes depending on the length.",
+      title: "Split into 6 tracks",
+      text: "AI splits the song into vocals, drums, bass, piano, strings and other instruments. It takes a few minutes depending on the length.",
     },
     {
       title: "Solo the bass and download",
@@ -144,7 +144,7 @@ const EN: LandingPageContent = {
     },
     {
       title: "A bassless practice track",
-      text: "Press M (mute) on the bass row: vocals, drums and other instruments keep playing with a gap for you to fill.",
+      text: "Press M (mute) on the bass row: vocals, drums, piano, strings and other instruments keep playing with a gap for you to fill.",
     },
     {
       title: "Bass and drums together",
@@ -167,7 +167,7 @@ const EN: LandingPageContent = {
     {
       title: "When you need one file without bass",
       items: [
-        "There is no button yet to download a bassless mix in one go. Download the vocals, drums and other MP3s and line them up from 0:00 in an editor, then export one file. The drumless track page explains the same method in detail.",
+        "There is no button yet to download a bassless mix in one go. Download the vocals, drums, piano, strings and other MP3s and line them up from 0:00 in an editor, then export one file. The drumless track page explains the same method in detail.",
       ],
       link: { href: "/drum-mr", label: "How to combine tracks →" },
     },
@@ -190,11 +190,11 @@ const EN: LandingPageContent = {
     },
     {
       q: "Can I download only the bass track?",
-      a: "Yes. Press 'Bass · MP3' in the download list on the result page. Vocals, drums and other instruments can be downloaded separately too.",
+      a: "Yes. Press 'Bass · MP3' in the download list on the result page. Vocals, drums, piano, strings and other instruments can be downloaded separately too.",
     },
     {
       q: "Can I practise with everything except the bass?",
-      a: "Yes. Press M (mute) on the bass row under 'Listen by track'. For a file, download the vocals, drums and other MP3s and combine them from 0:00 in an editor.",
+      a: "Yes. Press M (mute) on the bass row under 'Listen by track'. For a file, download the vocals, drums, piano, strings and other MP3s and combine them from 0:00 in an editor.",
     },
     {
       q: "The bass sounds very quiet. What can I do?",
@@ -206,7 +206,7 @@ const EN: LandingPageContent = {
     },
     {
       q: "Will the bass file line up with the original in my editor?",
-      a: "Yes. All four tracks are exactly as long as the original, so placing them at 0:00 keeps them in time.",
+      a: "Yes. All tracks are exactly as long as the original, so placing them at 0:00 keeps them in time.",
     },
   ],
   rights:

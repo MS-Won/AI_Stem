@@ -22,6 +22,14 @@ SDR은 목록이 보고하는 값이며 곡 품질 판정이 아니다(Task 9 �
 - 가중치 라이선스: **확인 중 — Beta(무료)만, 유료 전 결론**(코드는 MIT, 가중치 문구 없음. 위 htdemucs_ft와 같은 사정). 결제 오픈 전 교체 후보 비교는 todo.
 - 스모크(RTX 3060, pop-choir 3:36): Stem 단계 31초(파이프라인 약 109초 → 140초), Stem 중 GPU 최대 할당 1.39GB(보컬 모델 2개 상주 0.86GB, 분리 단계 최대 1.97GB), 트랙 MP3 각 8.6MB. 트랙 합 − 복구 MR: MP3 전 -160.7 dB, MP3 3개를 다시 디코딩해 더하면 -37.0 dB(인코딩 오차). 모델 원 출력 합 오차는 -35.5 dB라 합 보정이 필요했다.
 
+## 피아노·현악 트랙 모델 (2026-12-11, Stem v2)
+- 구조: Kim Mel-Band RoFormer(MIT, `vocals_mel_band_roformer.yaml`)를 연구소가 미세조정. 가중치는 우리 것.
+  - `models/stem_piano.pt` ← `research_ft/pno1/keep_24000.pt`(fp16, sha256 앞 0473b4f862eb695c). 청취 r1 합격(12-10, 6s와 비슷).
+  - `models/stem_strings.pt` ← `research_ft/str5/step_14000.pt`(fp16, sha256 앞 90ee9018ce12fb41). 청취 r1(12-08), str6은 접음.
+- 학습 데이터: 상업 사용 가능한 것만(Slakh2100·GuitarSet·Guitar-TECHS·EGFxSet CC BY 4.0, Musopen 퍼블릭 도메인, VocalSet CC BY 4.0, EnsembleSet). 출처·라이선스 원문 확인은 `docs/company/legal/2026-12-09-piano-guitar-license.md`. 평가 전용(비상업) PHENICX는 학습에 안 씀.
+- 내보내기 `scripts/inst/export_stem_weights.py`. 파일이 없으면 워커는 Stem 4트랙으로 동작.
+- 기타 트랙은 넣지 않음(12-10 대표 판정: 일렉 솔로 못 뽑음).
+
 ## 상업 이용 판단 (2026-12-02, 1차 출처만)
 | 모델 | 확인한 1차 출처 | 문구 | 판단 |
 |---|---|---|---|

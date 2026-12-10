@@ -33,9 +33,11 @@ OUTPUTS: dict[str, tuple[str, str]] = {
     # 악기 분리 트랙: 선택 항목. 없거나 저장소가 차거나 업로드가 실패해도 작업은 완료한다(Stem은 덤)
     "drums_mp3": ("drums.mp3", "audio/mpeg"),
     "bass_mp3": ("bass.mp3", "audio/mpeg"),
+    "piano_mp3": ("piano.mp3", "audio/mpeg"),  # Stem v2(12-11): 피아노·현악 모델이 있을 때만
+    "strings_mp3": ("strings.mp3", "audio/mpeg"),
     "other_mp3": ("other.mp3", "audio/mpeg"),
 }
-STEM_KEYS = ("drums_mp3", "bass_mp3", "other_mp3")
+STEM_KEYS = ("drums_mp3", "bass_mp3", "piano_mp3", "strings_mp3", "other_mp3")
 STORAGE_LIMIT_BYTES = 1024**3  # Supabase 무료 요금제 전체 저장소
 STEM_SKIP_RATIO = 0.7  # 이보다 많이 차 있으면 Stem 업로드만 건너뛴다(대표 결정 2026-12-06)
 

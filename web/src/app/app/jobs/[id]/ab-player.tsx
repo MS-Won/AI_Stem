@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { DRIFT_S, MAX_BARS, barCount, downsamplePeaks, driftFix, trackGains, type Channel, type Track } from "@/lib/job-view";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DRIFT_S, MAX_BARS, barCount, downsamplePeaks, driftFix, trackGains, type Channel, type StemTrack, type Track } from "@/lib/job-view";
 import { FeedbackBox } from "./feedback-box";
 import { dict, fill } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
@@ -14,8 +14,8 @@ type Props = {
   baselineUrl: string;
   /** 보컬 트랙. 믹서가 생기기 전에 만든 작업에는 없다. */
   vocalsUrl: string | null;
-  /** 악기 분리 트랙. 있으면 보컬·드럼·베이스·그 밖 4트랙 믹서로 듣고 A/B는 숨긴다(4트랙은 복구 MR 기준). */
-  stemUrls: { drums: string; bass: string; other: string } | null;
+  /** 악기 분리 트랙(보컬 제외, 순서대로). 있으면 보컬 + 트랙 믹서로 듣고 A/B는 숨긴다(트랙은 복구 MR 기준). */
+  stemUrls: { track: Exclude<StemTrack, "vocals">; url: string }[] | null;
   zones: { leftPct: number; widthPct: number }[];
   marks: { leftPct: number }[];
   durationS: number;
@@ -28,7 +28,6 @@ function mmss(s: number): string {
 }
 
 const FULL: Channel = { volume: 1, mute: false, solo: false };
-const STEM_TRACKS = ["vocals", "drums", "bass", "other"] as const;
 const AB_TRACKS = ["vocals", "mr"] as const;
 const pick = <K extends Track>(ch: Record<Track, Channel>, keys: readonly K[]) =>
   Object.fromEntries(keys.map((k) => [k, ch[k]])) as Record<K, Channel>;
@@ -57,14 +56,13 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
   const restored = useRef<HTMLAudioElement>(null);
   const baseline = useRef<HTMLAudioElement>(null);
   const vocals = useRef<HTMLAudioElement>(null);
-  const drums = useRef<HTMLAudioElement>(null);
-  const bass = useRef<HTMLAudioElement>(null);
-  const other = useRef<HTMLAudioElement>(null);
+  const trackEls = useRef<Partial<Record<Track, HTMLAudioElement | null>>>({});
   const stems = !!(stemUrls && vocalsUrl);
+  const STEM_TRACKS = useMemo<Track[]>(() => (stems && stemUrls ? ["vocals", ...stemUrls.map((s) => s.track)] : []), [stems, stemUrls]);
   const clock = stems ? vocals : restored; // 재생 위치의 기준 트랙
   const graph = useRef<Graph | null>(null);
   const [graphReady, setGraphReady] = useState(false);
-  const [ch, setCh] = useState<Record<Track, Channel>>({ vocals: FULL, mr: FULL, drums: FULL, bass: FULL, other: FULL });
+  const [ch, setCh] = useState<Record<Track, Channel>>({ vocals: FULL, mr: FULL, drums: FULL, bass: FULL, piano: FULL, strings: FULL, other: FULL });
   const [master, setMaster] = useState(1);
   const [mode, setMode] = useState<"restored" | "baseline">("restored");
   const [playing, setPlaying] = useState(false);
@@ -105,18 +103,21 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
   useEffect(() => {
     if (stems) {
       const g = trackGains(pick(ch, STEM_TRACKS), master);
-      const els = { vocals, drums, bass, other };
-      for (const k of STEM_TRACKS) if (els[k].current) setGain(els[k].current, g[k], graph.current);
+      for (const k of STEM_TRACKS) {
+        const el = k === "vocals" ? vocals.current : trackEls.current[k];
+        if (el) setGain(el, g[k], graph.current);
+      }
       return;
     }
     const g = trackGains(vocalsUrl ? pick(ch, AB_TRACKS) : { vocals: FULL, mr: FULL }, master);
     if (restored.current) setGain(restored.current, mode === "restored" ? g.mr : 0, graph.current);
     if (baseline.current) setGain(baseline.current, mode === "baseline" ? g.mr : 0, graph.current);
     if (vocals.current) setGain(vocals.current, g.vocals, graph.current);
-  }, [mode, ch, master, vocalsUrl, stems, graphReady]);
+  }, [mode, ch, master, vocalsUrl, stems, graphReady, STEM_TRACKS]);
 
   function each(fn: (a: HTMLAudioElement) => void) {
-    for (const r of [restored, baseline, vocals, drums, bass, other]) if (r.current) fn(r.current);
+    for (const r of [restored, baseline, vocals]) if (r.current) fn(r.current);
+    for (const el of Object.values(trackEls.current)) if (el) fn(el);
   }
 
   /** 첫 재생(사용자 터치) 때 한 번 Web Audio 연결을 만든다. 전체 볼륨이 있어 보컬 트랙이 없는 예전 작업도 만든다. */
@@ -173,8 +174,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
     if (stems) {
       const v = vocals.current;
       if (!v) return;
-      for (const r of [drums, bass, other]) {
-        const a = r.current;
+      for (const a of Object.values(trackEls.current)) {
         if (a && Math.abs(a.currentTime - v.currentTime) > DRIFT_S) a.currentTime = v.currentTime; // 모두 보컬에 맞춘다
       }
       setTime(v.currentTime);
@@ -202,9 +202,18 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
       {stems && stemUrls && vocalsUrl ? (
         <>
           <audio ref={vocals} src={vocalsUrl} crossOrigin="anonymous" preload="auto" onTimeUpdate={onTime} onEnded={() => setPlaying(false)} onError={() => setLoadError(true)} />
-          <audio ref={drums} src={stemUrls.drums} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />
-          <audio ref={bass} src={stemUrls.bass} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />
-          <audio ref={other} src={stemUrls.other} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />
+          {stemUrls.map((s) => (
+            <audio
+              key={s.track}
+              ref={(el) => {
+                trackEls.current[s.track] = el;
+              }}
+              src={s.url}
+              crossOrigin="anonymous"
+              preload="auto"
+              onError={() => setLoadError(true)}
+            />
+          ))}
         </>
       ) : (
         <>

@@ -21,10 +21,10 @@ export type DrumMrContent = LandingContent & {
 const KO: DrumMrContent = {
   title: "드럼 연습용 MR 만들기 — 드럼 빼고 듣는 드럼리스 MR · 드럼 트랙 분리",
   description:
-    "가진 노래 파일을 올리면 보컬·드럼·베이스·그 밖 악기 4트랙으로 나눕니다. 드럼만 끄고 들으며 드럼 커버를 연습하거나, 트랙별 MP3로 받으세요. 지금 Beta는 로그인 없이 무료입니다.",
+    "가진 노래 파일을 올리면 보컬·드럼·베이스·피아노·현악·그 밖 악기 6트랙으로 나눕니다. 드럼만 끄고 들으며 드럼 커버를 연습하거나, 트랙별 MP3로 받으세요. 지금 Beta는 로그인 없이 무료입니다.",
   eyebrow: "DRUMLESS · 드럼 연습 · 드럼 커버",
   h1: "드럼 연습용 MR 만들기 — 노래에서 드럼만 빼고 듣기",
-  lead: "드럼 커버나 입시 곡 연습에 드럼 없는 반주가 필요하다면, 노래 파일 하나를 올려 보컬·드럼·베이스·그 밖 악기로 나누고 드럼 트랙만 꺼 보세요. 원곡 드럼 파트만 따로 들으며 카피할 수도 있어요.",
+  lead: "드럼 커버나 입시 곡 연습에 드럼 없는 반주가 필요하다면, 노래 파일 하나를 올려 보컬·드럼·베이스·피아노·현악·그 밖 악기로 나누고 드럼 트랙만 꺼 보세요. 원곡 드럼 파트만 따로 들으며 카피할 수도 있어요.",
   cta: "곡 올리고 드럼 트랙 분리하기",
   ctaNote: "지금은 Beta — 로그인 없이 무료",
   stepsTitle: "3단계면 끝나요",
@@ -34,8 +34,8 @@ const KO: DrumMrContent = {
       text: "가지고 있는 노래 파일(MP3, WAV, FLAC, M4A, 50MB까지)을 고르고 'MR 만들기 시작'을 누릅니다. 휴대폰에서도 됩니다.",
     },
     {
-      title: "4트랙으로 나누기",
-      text: "AI가 곡을 보컬·드럼·베이스·그 밖 악기 4트랙으로 나누고, 보컬을 지운 MR도 함께 만듭니다. 곡 길이에 따라 몇 분 걸려요.",
+      title: "6트랙으로 나누기",
+      text: "AI가 곡을 보컬·드럼·베이스·피아노·현악·그 밖 악기 6트랙으로 나누고, 보컬을 지운 MR도 함께 만듭니다. 곡 길이에 따라 몇 분 걸려요.",
     },
     {
       title: "드럼 끄고 연습하기",
@@ -46,7 +46,7 @@ const KO: DrumMrContent = {
   why: [
     {
       title: "드럼만 빼고 나머지는 그대로",
-      text: "보컬·베이스·그 밖 악기는 살려 두고 드럼만 끕니다. 원곡을 들으며 치는 느낌 그대로 드럼 커버를 연습할 수 있어요.",
+      text: "보컬·베이스·피아노·현악·그 밖 악기는 살려 두고 드럼만 끕니다. 원곡을 들으며 치는 느낌 그대로 드럼 커버를 연습할 수 있어요.",
     },
     {
       title: "드럼 트랙 분리로 카피",
@@ -54,7 +54,7 @@ const KO: DrumMrContent = {
     },
     {
       title: "보컬 없는 드럼 MR도",
-      text: "보컬과 드럼을 함께 끄면 베이스와 그 밖 악기만 남는 반주가 됩니다. 드럼 MR 만들기를 따로 할 필요가 없어요.",
+      text: "보컬과 드럼을 함께 끄면 베이스·피아노·현악·그 밖 악기만 남는 반주가 됩니다. 드럼 MR 만들기를 따로 할 필요가 없어요.",
     },
     {
       title: "무료 Beta, 로그인 없음",
@@ -64,8 +64,8 @@ const KO: DrumMrContent = {
   tipsTitle: "드럼만 뺀 파일 하나가 필요할 때",
   tips: [
     "드럼만 뺀 믹스를 한 번에 받는 버튼은 아직 없습니다. 지금은 결과 화면에서 드럼을 끄고 바로 들으며 연습하는 방법이 가장 간단해요.",
-    "파일로 가지고 다니려면 보컬·베이스·그 밖 악기 MP3를 트랙별로 받아, 쓰는 편집 프로그램(DAW·멀티트랙 앱)에 세 트랙을 0초부터 나란히 놓고 하나로 내보내세요. 네 트랙은 원곡과 길이가 같아 시작점만 맞추면 됩니다.",
-    "보컬 없는 드럼리스 반주가 필요하면 베이스와 그 밖 악기 두 트랙만 합치면 됩니다.",
+    "파일로 가지고 다니려면 보컬·베이스·피아노·현악·그 밖 악기 MP3를 트랙별로 받아, 쓰는 편집 프로그램(DAW·멀티트랙 앱)에 나머지 트랙을 0초부터 나란히 놓고 하나로 내보내세요. 모든 트랙은 원곡과 길이가 같아 시작점만 맞추면 됩니다.",
+    "보컬 없는 드럼리스 반주가 필요하면 베이스·피아노·현악·그 밖 악기 두 트랙만 합치면 됩니다.",
   ],
   limitsTitle: "솔직한 한계",
   limits: [
@@ -78,7 +78,7 @@ const KO: DrumMrContent = {
   faq: [
     {
       q: "드럼만 뺀 MR을 파일 하나로 받을 수 있나요?",
-      a: "드럼만 뺀 믹스를 한 번에 받는 버튼은 아직 없습니다. 결과 화면에서 드럼을 음소거하고 바로 들으며 연습할 수 있고, 파일이 필요하면 보컬·베이스·그 밖 악기 MP3를 트랙별로 받아 편집 프로그램에서 0초부터 겹쳐 내보내면 됩니다.",
+      a: "드럼만 뺀 믹스를 한 번에 받는 버튼은 아직 없습니다. 결과 화면에서 드럼을 음소거하고 바로 들으며 연습할 수 있고, 파일이 필요하면 보컬·베이스·피아노·현악·그 밖 악기 MP3를 트랙별로 받아 편집 프로그램에서 0초부터 겹쳐 내보내면 됩니다.",
     },
     {
       q: "드럼 트랙만 따로 들을 수 있나요?",
@@ -86,7 +86,7 @@ const KO: DrumMrContent = {
     },
     {
       q: "보컬도 빼고 드럼 없는 반주만 들을 수 있나요?",
-      a: "네. 보컬과 드럼을 함께 음소거하면 베이스와 그 밖 악기만 남습니다. 파일로는 베이스·그 밖 악기 MP3를 받아 합치면 됩니다.",
+      a: "네. 보컬과 드럼을 함께 음소거하면 베이스·피아노·현악·그 밖 악기만 남습니다. 파일로는 베이스·피아노·현악·그 밖 악기 MP3를 받아 합치면 됩니다.",
     },
     {
       q: "라이브 영상에서 뽑은 음원도 되나요?",
@@ -114,10 +114,10 @@ const KO: DrumMrContent = {
 const EN: DrumMrContent = {
   title: "Drumless Track Maker — Remove Drums From a Song for Drum Practice (Free Beta)",
   description:
-    "Upload a song you own and get four tracks: vocals, drums, bass and other instruments. Mute the drums to play along, or download each track as an MP3. Free during Beta, no sign-in.",
+    "Upload a song you own and get six tracks: vocals, drums, bass, piano, strings and other instruments. Mute the drums to play along, or download each track as an MP3. Free during Beta, no sign-in.",
   eyebrow: "DRUMLESS · DRUM PRACTICE · DRUM COVERS",
   h1: "Make a drumless practice track — take the drums out of a song",
-  lead: "Need a backing track without drums for a drum cover or an audition piece? Upload one song file, split it into vocals, drums, bass and other instruments, and mute the drums. You can also solo the original drum part to learn it.",
+  lead: "Need a backing track without drums for a drum cover or an audition piece? Upload one song file, split it into vocals, drums, bass, piano, strings and other instruments, and mute the drums. You can also solo the original drum part to learn it.",
   cta: "Upload a song and split the drums",
   ctaNote: "Free during Beta, no sign-in",
   stepsTitle: "Three steps",
@@ -127,8 +127,8 @@ const EN: DrumMrContent = {
       text: "Pick a song file you have (MP3, WAV, FLAC, M4A, up to 50MB) and press Start. Works on a phone too.",
     },
     {
-      title: "Split into 4 tracks",
-      text: "AI splits the song into vocals, drums, bass and other instruments, and makes a vocal-free instrumental too. It takes a few minutes depending on the song length.",
+      title: "Split into 6 tracks",
+      text: "AI splits the song into vocals, drums, bass, piano, strings and other instruments, and makes a vocal-free instrumental too. It takes a few minutes depending on the song length.",
     },
     {
       title: "Mute the drums and practise",
@@ -139,7 +139,7 @@ const EN: DrumMrContent = {
   why: [
     {
       title: "Only the drums go",
-      text: "Vocals, bass and other instruments stay; only the drums are muted. Practise your drum cover as if playing along with the record.",
+      text: "Vocals, bass, piano, strings and other instruments stay; only the drums are muted. Practise your drum cover as if playing along with the record.",
     },
     {
       title: "Solo the drums to learn the part",
@@ -147,7 +147,7 @@ const EN: DrumMrContent = {
     },
     {
       title: "No vocals either, if you like",
-      text: "Mute vocals and drums together and only bass and other instruments remain.",
+      text: "Mute vocals and drums together and only bass, piano, strings and other instruments remain.",
     },
     {
       title: "Free Beta, no sign-in",
@@ -157,7 +157,7 @@ const EN: DrumMrContent = {
   tipsTitle: "When you need one drumless file",
   tips: [
     "There is no button yet to download a drumless mix in one go. Right now the simplest way is to mute the drums on the result page and play along.",
-    "To keep a file, download the vocals, bass and other MP3s and line the three tracks up from 0:00 in your editor (a DAW or multitrack app), then export one file. All four tracks are the same length as the original, so only the start point needs to match.",
+    "To keep a file, download the vocals, bass, piano, strings and other MP3s and line the tracks up from 0:00 in your editor (a DAW or multitrack app), then export one file. All tracks are the same length as the original, so only the start point needs to match.",
     "For a drumless track without vocals, combine just the bass and other tracks.",
   ],
   limitsTitle: "Honest limits",
@@ -171,7 +171,7 @@ const EN: DrumMrContent = {
   faq: [
     {
       q: "Can I download the song without drums as one file?",
-      a: "There is no button yet to download a drumless mix in one go. You can mute the drums on the result page and play along, or download the vocals, bass and other MP3s and line them up from 0:00 in an editor to export one file.",
+      a: "There is no button yet to download a drumless mix in one go. You can mute the drums on the result page and play along, or download the vocals, bass, piano, strings and other MP3s and line them up from 0:00 in an editor to export one file.",
     },
     {
       q: "Can I hear just the drum track?",
@@ -179,7 +179,7 @@ const EN: DrumMrContent = {
     },
     {
       q: "Can I remove the vocals as well as the drums?",
-      a: "Yes. Mute vocals and drums together and only bass and other instruments remain. As a file, download the bass and other MP3s and combine them.",
+      a: "Yes. Mute vocals and drums together and only bass, piano, strings and other instruments remain. As a file, download the bass, piano, strings and other MP3s and combine them.",
     },
     {
       q: "Does it work with audio from a live video?",

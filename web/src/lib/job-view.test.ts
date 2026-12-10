@@ -5,6 +5,7 @@ import {
   DEFAULT_PROCESS_S,
   formatSize,
   hasStems,
+  stemTracks,
   addMark,
   choirZones,
   driftFix,
@@ -263,4 +264,19 @@ describe("resultDownloads 트랙", () => {
 
 describe("예상 처리 시간", () => {
   it("트랙 분리 시간을 더해 10분", () => expect(DEFAULT_PROCESS_S).toBe(600));
+});
+
+describe("Stem v2 피아노·현악", () => {
+  const four = { vocals_mp3: "v", drums_mp3: "d", bass_mp3: "b", other_mp3: "o" };
+  it("있는 트랙만 순서대로: 보컬·드럼·베이스·피아노·현악·그 밖", () => {
+    expect(stemTracks(four)).toEqual(["vocals", "drums", "bass", "other"]);
+    expect(stemTracks({ ...four, strings_mp3: "s", piano_mp3: "p" })).toEqual(["vocals", "drums", "bass", "piano", "strings", "other"]);
+    expect(stemTracks({ drums_mp3: "d" })).toEqual([]);
+  });
+  it("다운로드: 베이스 뒤에 피아노·현악, 그 밖은 마지막", () => {
+    const d = resultDownloads({ ...four, piano_mp3: "p", strings_mp3: "s", mr_restored_mp3: "r" });
+    expect(d.map((x) => x.key).slice(-4)).toEqual(["bass_mp3", "piano_mp3", "strings_mp3", "other_mp3"]);
+    expect(d.slice(-3, -1).map((x) => x.label)).toEqual(["피아노 · MP3", "현악 · MP3"]);
+    expect(resultDownloads({ piano_mp3: "p", strings_mp3: "s" }, "en").map((x) => x.label)).toEqual(["Piano · MP3", "Strings · MP3"]);
+  });
 });

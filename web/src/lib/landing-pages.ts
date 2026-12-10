@@ -88,7 +88,7 @@ export type RelatedLink = { href: string; label: string };
 
 const OTHER_LABELS: Record<string, Record<Lang, string>> = {
   "/voice-cut": { ko: "보컬제거 · MR 만들기", en: "Vocal remover · make an instrumental" },
-  "/stem": { ko: "악기 분리(Stem) — 4트랙으로 나누기", en: "Stem separation — split into 4 tracks" },
+  "/stem": { ko: "악기 분리(Stem) — 6트랙으로 나누기", en: "Stem separation — split into 6 tracks" },
 };
 
 /** 한국어 기준 주소 → 언어별 링크(검색용 페이지·가이드·기능 페이지). 모르는 주소는 오류로 알린다. */

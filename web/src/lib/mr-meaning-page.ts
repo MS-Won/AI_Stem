@@ -1,7 +1,7 @@
 // 검색용 페이지 "MR·AR·보컬 제거·Stem 뜻 정리"(대표 지시 2026-12-08, 유입 스프린트 제안 5의 4순위).
 // 노린 검색어: MR 뜻, MR 제거 뜻, 노래방 MR 뜻, 노래방 MR 차이, 스템 분리 뜻, AR 뜻, 인스트 뜻.
 // 넓은 말로 들어온 사람을 보컬 제거·MR 만들기로 안내하는 입구. 저작권·합창 MR 이야기는 가이드에 있으니 한 단락 + 링크만.
-// 실제 제품: 결과로 복구 MR·일반 분리 MR·보컬·드럼·베이스·그 밖 악기를 받는다(2026-12-08 코드 기준).
+// 실제 제품: 결과로 복구 MR·일반 분리 MR·보컬·드럼·베이스·피아노·현악·그 밖 악기를 받는다(2026-12-08 코드 기준).
 import type { Lang } from "@/lib/i18n";
 import type { LandingPageContent } from "@/lib/landing-page";
 
@@ -24,7 +24,7 @@ const KO: LandingPageContent = {
     },
     {
       title: "보컬 제거",
-      text: "AI가 목소리를 지우고, 그때 함께 비어 버린 반주를 원곡에서 되살려 MR을 만듭니다. 동시에 보컬·드럼·베이스·그 밖 악기 4트랙(Stem)으로도 나눠요.",
+      text: "AI가 목소리를 지우고, 그때 함께 비어 버린 반주를 원곡에서 되살려 MR을 만듭니다. 동시에 보컬·드럼·베이스·피아노·현악·그 밖 악기 6트랙(Stem)으로도 나눠요.",
     },
     {
       title: "듣고 받기",
@@ -55,7 +55,7 @@ const KO: LandingPageContent = {
     },
     {
       title: "Stem (스템) · 스템 분리",
-      text: "곡을 보컬·드럼·베이스·그 밖 악기처럼 소리 묶음별로 나눈 트랙을 스템이라고 하고, 섞인 곡을 AI로 다시 이렇게 나누는 것을 스템 분리라고 합니다.",
+      text: "곡을 보컬·드럼·베이스·피아노·현악·그 밖 악기처럼 소리 묶음별로 나눈 트랙을 스템이라고 하고, 섞인 곡을 AI로 다시 이렇게 나누는 것을 스템 분리라고 합니다.",
     },
   ],
   notes: [
@@ -99,7 +99,7 @@ const KO: LandingPageContent = {
     },
     {
       q: "스템 분리(Stem 분리)는 무슨 뜻인가요?",
-      a: "섞여 있는 곡을 보컬·드럼·베이스·그 밖 악기 같은 소리 묶음별 트랙으로 다시 나누는 것입니다. Ladida Lab은 곡을 올리면 MR과 함께 이 4트랙도 만들어요.",
+      a: "섞여 있는 곡을 보컬·드럼·베이스·피아노·현악·그 밖 악기 같은 소리 묶음별 트랙으로 다시 나누는 것입니다. Ladida Lab은 곡을 올리면 MR과 함께 이 6트랙도 만들어요.",
     },
     {
       q: "멀티트랙과 스템은 같은 말인가요?",
@@ -138,7 +138,7 @@ const EN: LandingPageContent = {
     },
     {
       title: "Remove the vocals",
-      text: "AI removes the voice and restores the accompaniment that went missing with it. It also splits the song into 4 stems: vocals, drums, bass and other instruments.",
+      text: "AI removes the voice and restores the accompaniment that went missing with it. It also splits the song into 6 stems: vocals, drums, bass, piano, strings and other instruments.",
     },
     {
       title: "Listen and download",
@@ -169,7 +169,7 @@ const EN: LandingPageContent = {
     },
     {
       title: "Stems and stem separation",
-      text: "Stems are tracks grouped by sound, such as vocals, drums, bass and other instruments. Stem separation is splitting a mixed song back into them with AI.",
+      text: "Stems are tracks grouped by sound, such as vocals, drums, bass, piano, strings and other instruments. Stem separation is splitting a mixed song back into them with AI.",
     },
   ],
   notes: [
@@ -213,7 +213,7 @@ const EN: LandingPageContent = {
     },
     {
       q: "What is stem separation?",
-      a: "Splitting a mixed song back into tracks grouped by sound, such as vocals, drums, bass and other instruments. Ladida Lab makes these four stems along with the backing track when you upload a song.",
+      a: "Splitting a mixed song back into tracks grouped by sound, such as vocals, drums, bass, piano, strings and other instruments. Ladida Lab makes these six stems along with the backing track when you upload a song.",
     },
     {
       q: "Are multitracks and stems the same thing?",

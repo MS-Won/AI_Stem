@@ -282,3 +282,20 @@ def test_mr_upload_error_still_fails_job(tmp_path):
     store.fail_upload_for = {"mr_restored.mp3"}
     process_one(store, stem_engine(), tmp_path)
     assert store.count("fail") == 1
+
+
+def test_piano_strings_uploaded_when_present(tmp_path):
+    base = fake_engine()
+
+    def run(inp, out, should_stop=lambda: False):
+        rep = base(inp, out, should_stop)
+        for n in ["drums.mp3", "bass.mp3", "piano.mp3", "strings.mp3", "other.mp3"]:
+            (out / n).write_bytes(b"x")
+        return rep
+
+    store = FakeStore([make_job()])
+    process_one(store, run, tmp_path)
+    paths, _ = store.completed["j-1"]
+    assert paths["piano_mp3"] == f"{USER}/j-1/piano.mp3"
+    assert paths["strings_mp3"] == f"{USER}/j-1/strings.mp3"
+    assert STEM_KEYS <= set(paths)

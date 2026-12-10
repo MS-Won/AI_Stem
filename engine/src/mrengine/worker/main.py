@@ -107,6 +107,22 @@ def load_stem_splitter(tmp_root: Path, factory=None):
     return splitter
 
 
+def load_instrument_models(loader=None):
+    """피아노·현악 모델(Stem v2)을 불러온다. 없거나 실패하면 None → Stem은 4트랙(덤이라 워커는 계속)."""
+    if loader is None:
+        from mrengine.instruments import load_instruments as loader
+    try:
+        inst = loader(device="cuda")
+    except Exception as exc:
+        log.warning("피아노·현악 모델 로드 실패(%s), Stem은 4트랙으로 동작합니다", type(exc).__name__)
+        return None
+    if inst is None:
+        log.info("피아노·현악 모델 파일 없음, Stem은 4트랙")
+    else:
+        log.info("피아노·현악 모델 로드 완료: %s", ", ".join(inst))
+    return inst
+
+
 def build_engine(tmp_root: Path) -> EngineFn:
     from mrengine.pipeline import PipelineConfig, run_pipeline
     from mrengine.separate import DEFAULT_MODELS, MODEL_DIR, AudioSeparatorBackend
@@ -115,9 +131,11 @@ def build_engine(tmp_root: Path) -> EngineFn:
     cfg = PipelineConfig(strength=1.0, ensemble_method="avg")
     log.info("모델 로드 완료: %s", ", ".join(DEFAULT_MODELS))
     splitter = load_stem_splitter(tmp_root)
+    instruments = load_instrument_models() if splitter is not None else None
 
     def run(inp: Path, out: Path, should_stop) -> dict:
-        return run_pipeline(inp, out, separators, cfg, should_stop=should_stop, stem_splitter=splitter)
+        return run_pipeline(inp, out, separators, cfg, should_stop=should_stop, stem_splitter=splitter,
+                            instruments=instruments)
 
     return run
 

@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ModelCredits } from "@/components/ModelCredits";
 import {
   choirZones,
-  hasStems,
+  stemTracks,
   processingMinutes,
   residualMarks,
   resultDownloads,
@@ -73,6 +73,8 @@ const EXT: Record<string, string> = {
   vocals_mp3: "mp3",
   drums_mp3: "mp3",
   bass_mp3: "mp3",
+  piano_mp3: "mp3",
+  strings_mp3: "mp3",
   other_mp3: "mp3",
 };
 
@@ -83,6 +85,8 @@ function downloadName(original: string, key: string, t: Dict["result"]): string 
     vocals_mp3: t.fileVocals,
     drums_mp3: t.fileDrums,
     bass_mp3: t.fileBass,
+    piano_mp3: t.filePiano,
+    strings_mp3: t.fileStrings,
     other_mp3: t.fileOther,
   };
   const kind = kinds[key] ?? t.fileMr;
@@ -136,16 +140,18 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
   const sign = async (path: string, download?: string) =>
     (await results.createSignedUrl(path, ttl, download ? { download } : undefined)).data?.signedUrl ?? null;
 
-  const withStems = hasStems(paths);
-  const [restoredUrl, baselineUrl, vocalsUrl, drumsUrl, bassUrl, otherUrl] = await Promise.all([
+  const tracks = stemTracks(paths).filter((k) => k !== "vocals");
+  const [restoredUrl, baselineUrl, vocalsUrl, ...trackUrls] = await Promise.all([
     sign(paths.mr_restored_mp3),
     sign(paths.mr_baseline_mp3),
     paths.vocals_mp3 ? sign(paths.vocals_mp3) : null,
-    withStems ? sign(paths.drums_mp3) : null,
-    withStems ? sign(paths.bass_mp3) : null,
-    withStems ? sign(paths.other_mp3) : null,
+    ...tracks.map((k) => sign(paths[`${k}_mp3`])),
   ]);
-  const stemUrls = drumsUrl && bassUrl && otherUrl ? { drums: drumsUrl, bass: bassUrl, other: otherUrl } : null;
+  // 트랙 주소 하나라도 못 만들면 믹서 대신 A/B(복구 MR 기준)로 보여 준다
+  const stemUrls =
+    tracks.length && trackUrls.every(Boolean)
+      ? tracks.map((k, i) => ({ track: k, url: trackUrls[i] as string }))
+      : null;
   const downloads = await Promise.all(
     resultDownloads(paths, lang).map(async (d) => ({
       ...d,

@@ -96,3 +96,18 @@ def test_stem_splitter_load_uses_stem_model(tmp_path):
     seen = []
     assert load_stem_splitter(tmp_path, factory=lambda *a: seen.append(a) or "sp") == "sp"
     assert seen[0][0] == STEM_MODEL and seen[0][2] == tmp_path / "_stem"
+
+
+def test_load_instruments_failure_returns_none(tmp_path):
+    from mrengine.worker.main import load_instrument_models
+
+    def boom(**kw):
+        raise RuntimeError("no gpu")
+
+    assert load_instrument_models(loader=boom) is None
+
+
+def test_load_instruments_missing_files_returns_none(tmp_path):
+    from mrengine.instruments import load_instruments
+
+    assert load_instruments(device="cpu", model_dir=tmp_path) is None

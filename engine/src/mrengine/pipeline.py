@@ -22,7 +22,7 @@ from mrengine.residual import scan_and_reduce
 from mrengine.restore import restore_choir
 from mrengine.sections import detect_vocal_sections
 from mrengine.separate import Separator, Stems
-from mrengine.stems import STEM_NAMES, StemSplitter, split_restored
+from mrengine.stems import EXTRA_STEMS, STEM_NAMES, InstrumentsFailed, StemSplitter, split_restored
 from mrengine.spectral import frame_times
 
 
@@ -82,24 +82,29 @@ STEM_LIMIT = 10.0 ** (-1.0 / 20.0)
 
 
 def _write_stems(out_dir: Path, restored: np.ndarray, vocals_scaled: np.ndarray,
-                 splitter: StemSplitter, write_mp3_files: bool) -> dict:
+                 splitter: StemSplitter, write_mp3_files: bool, instruments: dict | None = None) -> dict:
     """확정된 복구 MR을 세 트랙으로 나눠 쓴다. 트랙 하나만 따로 낮추지 않고 보컬 포함 4트랙에 같은 추가 배율을
     걸어 합 관계(4트랙 합 = 원곡 × 같은 배율)를 지킨다. 실패하면 트랙 파일을 지우고 건너뜀을 기록한다."""
-    paths = [out_dir / f"{k}.mp3" for k in STEM_NAMES]
+    paths = [out_dir / f"{k}.mp3" for k in (*STEM_NAMES, *EXTRA_STEMS)]
+    info: dict = {}
     try:
-        tracks = split_restored(restored, splitter)
+        try:
+            tracks = split_restored(restored, splitter, instruments)
+        except InstrumentsFailed as f:  # 피아노·현악만 포기하고 4트랙으로(Stem은 덤)
+            tracks = f.tracks
+            info["instruments_error"] = type(f.cause).__name__
         peak = max(float(np.max(np.abs(x))) if x.size else 0.0 for x in [*tracks.values(), vocals_scaled])
         extra = min(1.0, STEM_LIMIT / peak) if peak > 0 else 1.0
         e = np.float32(extra)
         vocals = (vocals_scaled * e).astype(np.float32)
         if write_mp3_files:
-            for k, path in zip(STEM_NAMES, paths):
-                write_mp3(path, (tracks[k] * e).astype(np.float32))
+            for k, x in tracks.items():
+                write_mp3(out_dir / f"{k}.mp3", (x * e).astype(np.float32))
         # 트랙이 있으면 믹서 보컬도 4트랙과 같은 배율 체계를 따른다(보컬만 따로 낮추지 않음).
         write_wav(out_dir / "vocals.wav", vocals)
         if write_mp3_files:
             write_mp3(out_dir / "vocals.mp3", vocals)
-        return {"stems_extra_gain_db": float(20 * np.log10(extra))}
+        return {"stems_extra_gain_db": float(20 * np.log10(extra)), **info}
     except JobCanceled:
         raise
     except Exception as exc:  # 로그·report에 파일 이름을 남기지 않는다(처리방침): 예외 클래스 이름만
@@ -116,6 +121,7 @@ def run_pipeline(
     stems: list[Stems] | None = None,
     should_stop: Callable[[], bool] | None = None,
     stem_splitter: StemSplitter | None = None,
+    instruments: dict | None = None,
 ) -> dict:
     config = config or PipelineConfig()
     timings: dict[str, float] = {}
@@ -184,7 +190,7 @@ def run_pipeline(
     # Stem은 MR을 다 쓴 뒤의 덤이다. 여기서 무엇이 실패해도 MR·보컬은 이미 정상 저장돼 있다.
     stem_info: dict = {}
     if stem_splitter is not None:
-        stem_info = _write_stems(out_dir, restored, vocals_scaled, stem_splitter, config.write_mp3)
+        stem_info = _write_stems(out_dir, restored, vocals_scaled, stem_splitter, config.write_mp3, instruments)
         lap("stems")
 
     report = {

@@ -64,6 +64,8 @@ const DOWNLOAD_ORDER = [
   ["vocals_mp3", "dlVocalsMp3"],
   ["drums_mp3", "dlDrumsMp3"],
   ["bass_mp3", "dlBassMp3"],
+  ["piano_mp3", "dlPianoMp3"],
+  ["strings_mp3", "dlStringsMp3"],
   ["other_mp3", "dlOtherMp3"],
 ] as const;
 
@@ -71,6 +73,15 @@ const DOWNLOAD_ORDER = [
 export function hasStems(outputPaths: Record<string, string>): boolean {
   return ["vocals_mp3", "drums_mp3", "bass_mp3", "other_mp3"].every((k) => !!outputPaths[k]);
 }
+
+/** 믹서 트랙(있는 것만, 순서 고정). 4트랙이 다 없으면 빈 목록. 피아노·현악은 Stem v2(12-11) 이후 작업에만 있다. */
+export function stemTracks(outputPaths: Record<string, string>): StemTrack[] {
+  if (!hasStems(outputPaths)) return [];
+  return STEM_ORDER.filter((k) => !!outputPaths[`${k}_mp3`]);
+}
+
+export type StemTrack = "vocals" | "drums" | "bass" | "piano" | "strings" | "other";
+const STEM_ORDER: StemTrack[] = ["vocals", "drums", "bass", "piano", "strings", "other"];
 
 export function resultDownloads(outputPaths: Record<string, string>, lang: Lang = "ko"): Download[] {
   const t = dict(lang).result;
@@ -173,7 +184,7 @@ export function addMark(marks: number[], t: number): number[] {
 
 /** 믹서 한 줄(트랙)의 상태. volume은 0~1. */
 export type Channel = { volume: number; mute: boolean; solo: boolean };
-export type Track = "vocals" | "mr" | "drums" | "bass" | "other";
+export type Track = "vocals" | "mr" | "drums" | "bass" | "piano" | "strings" | "other";
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 

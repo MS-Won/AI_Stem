@@ -16,6 +16,8 @@ from mrengine.audio_io import SR, fit_length
 from mrengine.separate import _STEM_RE, INPUT_HEADROOM, _match_channels
 
 STEM_NAMES: tuple[str, ...] = ("drums", "bass", "other")
+# Stem v2(12-11): '그 밖'에서 더 뽑는 트랙(있을 때만). 파일 순서 = 드럼·베이스·피아노·현악·그 밖
+EXTRA_STEMS: tuple[str, ...] = ("piano", "strings")
 
 # Demucs v4 htdemucs(4트랙). audio-separator 0.48.0 model-checksums.json에 있는 이름.
 # 모델을 바꿀 때는 이 상수만 고친다(가중치 라이선스는 engine/MODELS.md).
@@ -28,8 +30,10 @@ class StemSplitter(Protocol):
     def split(self, mix: np.ndarray) -> dict[str, np.ndarray]: ...
 
 
-def split_restored(restored: np.ndarray, splitter: StemSplitter) -> dict[str, np.ndarray]:
-    """복구 MR을 STEM_NAMES 세 트랙으로 나눈다. 채널·길이는 restored에 맞추고 other = restored - drums - bass."""
+def split_restored(restored: np.ndarray, splitter: StemSplitter, instruments: dict | None = None) -> dict[str, np.ndarray]:
+    """복구 MR을 STEM_NAMES 세 트랙으로 나눈다. 채널·길이는 restored에 맞추고 other = restored - drums - bass.
+    instruments(피아노·현악 추출기)가 있으면 '그 밖'을 다시 나눠 piano·strings를 더한다(합 보정 유지).
+    악기 추출이 실패하면 예외를 InstrumentsFailed로 감싸 올리고, 4트랙 결과를 함께 실어 보낸다."""
     raw = splitter.split(restored)
     missing = [k for k in ("drums", "bass") if k not in raw]
     if missing:
@@ -41,7 +45,24 @@ def split_restored(restored: np.ndarray, splitter: StemSplitter) -> dict[str, np
 
     drums, bass = fix(raw["drums"]), fix(raw["bass"])
     other = (restored.astype(np.float32) - drums - bass).astype(np.float32)
-    return {"drums": drums, "bass": bass, "other": other}
+    four = {"drums": drums, "bass": bass, "other": other}
+    if not instruments:
+        return four
+    from mrengine.instruments import split_instruments
+
+    try:
+        more = split_instruments(other, instruments)
+    except Exception as exc:
+        raise InstrumentsFailed(four, exc) from exc
+    return {"drums": drums, "bass": bass, **more}
+
+
+class InstrumentsFailed(Exception):
+    """피아노·현악 추출 실패. tracks = 그래도 쓸 수 있는 4트랙(드럼·베이스·그 밖)."""
+
+    def __init__(self, tracks: dict[str, np.ndarray], cause: Exception):
+        super().__init__(type(cause).__name__)
+        self.tracks, self.cause = tracks, cause
 
 
 class DemucsSplitter:
