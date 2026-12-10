@@ -30,7 +30,7 @@ from mrengine.spectral import frame_times
 class PipelineConfig:
     strength: float = 0.5
     ensemble_method: EnsembleMethod = "avg"
-    max_gain_db: float = 6.0
+    max_gain_db: float = 1.5  # 12-10 합창 시험지(정답 MR)로 6 → 1.5 (대표 확정)
     residual_threshold_db: float = -30.0
     write_mp3: bool = True
     residual: bool = True  # False면 잔여 보컬 스캔(재분리, 가장 느림)을 건너뛴다. Phase 0 조합 탐색용
