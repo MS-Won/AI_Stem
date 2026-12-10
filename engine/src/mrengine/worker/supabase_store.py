@@ -7,6 +7,7 @@ from pathlib import Path
 from supabase import create_client
 
 from mrengine.worker.keys import KeyRequest
+from mrengine.worker.retry import retry
 from mrengine.worker.store import Job
 
 
@@ -43,12 +44,12 @@ class SupabaseJobStore:
         self.c.table("worker_status").update({"last_seen": now}).eq("id", 1).execute()
 
     def download_input(self, path: str, dest: Path) -> None:
-        Path(dest).write_bytes(self.c.storage.from_("uploads").download(path))
+        Path(dest).write_bytes(retry(lambda: self.c.storage.from_("uploads").download(path)))
 
     def upload_result(self, path: str, src: Path, content_type: str) -> None:
-        self.c.storage.from_("results").upload(
+        retry(lambda: self.c.storage.from_("results").upload(
             path, Path(src), {"content-type": content_type, "upsert": "true"}
-        )
+        ))
 
     def expired(self, limit: int) -> list[Job]:
         rows = self.c.rpc("expired_jobs", {"p_limit": limit}).execute().data or []
