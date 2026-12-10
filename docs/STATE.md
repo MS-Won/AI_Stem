@@ -1,6 +1,8 @@
 # 현재 상태
 
 ## 대표 확인
+- ★ 12-10 밤 **기타 r2 청취 대기** `listening/rounds/2026-12-10-guitar-r2/task.md`(음원 `engine/out/research/guitar/send_gtr2b/`, 앱 전송 완료). gtr2b(gtr1에서 이어 12k): 피아노 착각 3곳 중 2곳 고침, 보헤미안 솔로는 조금만 뽑고 보헤미안 피아노는 여전히 착각. 판정 뒤 **Stem 확장(피아노 pno1 + 현악 str5 + 기타?) 한 번에 개발**(대표 결정 12-10: 기타 결과 보고 추가).
+- ★ 12-10 판정: 피아노 pno1 합격(6s와 비슷), 현악 str6 접음(str5 유지). 워커 업로드 3회 재시도 반영·재시작(19:02). RAM 16GB가 학습 병목(메모리 부족으로 학습 강제 종료 1회) → 32GB 교체 권고.
 - ★ 12-10 **기타 r1 판정: gtr1 매우 부족, Stem 안 넣음**(`listening/rounds/2026-12-10-guitar-r1/verdict.md`). 보헤미안 일렉 솔로 못 뽑음, 피아노를 기타로 착각(3곡), RaiseYouUp 먹먹·끊김. 트레몰로는 우리가 맞고 6s가 틀림. 다음: gtr2 한 번 더 할지 대표 결정 대기.
 - ★ 12-10 **PC 블루스크린(12-09 14:2x, 0x1A MEMORY_MANAGEMENT)** → RAM 불안정 의심(11-29 0x0A, 12-06 1비트 오류와 같은 쪽). 대표 할 일: BIOS XMP 끄기, `mdsched` 메모리 검사, (선택) `nvidia-smi -pl 140`. str6 학습은 크래시 전 10k 완료, 숫자 평가: str5와 거의 같고 리드 보컬 누출만 -57.3→-60.6dB(`engine/out/research/strings6/eval_str6.log`). 실제 곡 청취 파일은 아직.
 - ★ 12-09 **Gabox 안 씀 → 우리 MR 모델(mr1) 직접 개발**(decisions.md). 연구 순서: pno1(대표 청취 대기, 파일 보냄 `listening/rounds/2026-12-10-piano-r1/task.md`) → gtr1 → mr1 → str6.
