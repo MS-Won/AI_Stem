@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -42,6 +43,10 @@ GTR_CONF_P = 0.45
 NONE_P = 0.22  # 목표 악기가 없는 예(오검출 방지)
 LEAD_P = 0.2
 CHOIR_P = 0.2
+# gtr2(12-10 대표 청취 r1): 보헤미안 일렉 솔로를 못 뽑고, 피아노를 기타로 착각(3곡). 환경변수 GTR_RECIPE=2로 켬(워커 프로세스에도 전달).
+GTR2 = os.environ.get("GTR_RECIPE") == "2"
+LEADGTR_P = 0.35   # 기타 목표 중 '일렉 리드·솔로'(디스토션, 앞에 크게) 비율
+PNONE_P = 0.12     # '피아노가 주인이고 기타 없음' 예 비율(조용해야 한다)
 
 
 def is_target(task, s):
@@ -62,12 +67,14 @@ def is_skip(task, s):
     return p in SYNTH_STR_SKIP
 
 
-def amp_sim(x, rng):
+def amp_sim(x, rng, dist=False):
     """다이렉트 기타 신호 → 간단한 앰프 흉내(우리가 짠 것, 외부 앰프 모델·IR 안 씀): 하이패스 → 드라이브(tanh) → 캐비닛 EQ."""
     from scipy.signal import butter, sosfilt
     x = sosfilt(butter(2, rng.uniform(80, 200), "highpass", fs=SR, output="sos"), x, axis=-1)
     x = x / (np.abs(x).max() + 1e-6)
     r = rng.random()
+    if dist:
+        r = rng.uniform(0.45, 1.0)  # 리드: 크런치~하이게인만
     if r < 0.35:
         y = x  # 클린
     else:
@@ -109,6 +116,7 @@ class Pools:
         tracks = tracks[:-15] if split == "train" else tracks[-15:]
         self.sl = []  # (목표 스템들, 나머지 스템들, 드럼·베이스)
         self.sl_guitar, self.sl_piano, self.sl_tremolo, self.sl_lead = [], [], [], []
+        self.sl_gdist = []  # Slakh 오버드라이브·디스토션 기타(리드 톤)
         for t in tracks:
             st = sl[t]["stems"]
             acc = [s for s in st if s["inst_class"] not in NO_ACC and not is_skip(task, s)]
@@ -117,6 +125,7 @@ class Pools:
             DB = [s["file"] for s in st if s["inst_class"] in NO_ACC]
             self.sl.append((T, O, DB))
             self.sl_guitar += [s["file"] for s in st if s["inst_class"] == "Guitar"]
+            self.sl_gdist += [s["file"] for s in st if s["program"] in ("Overdriven Guitar", "Distortion Guitar")]
             self.sl_piano += [s["file"] for s in st if s["program"] in PIANO_PROGRAMS]
             self.sl_lead += [s["file"] for s in st if s["inst_class"] in ("Synth Lead", "Brass", "Reed", "Pipe", "Organ")]
             self.sl_tremolo += [s["file"] for s in st if s["program"] in ("Tremolo Strings", "String Ensemble 1", "String Ensemble 2", "Violin")]
@@ -143,6 +152,24 @@ class Pools:
             x = amp_sim(x, rng)
         return x
 
+    def lead_guitar(self, n, rng):
+        """gtr2: 일렉 리드·솔로. 실연 다이렉트/단음/마이크를 디스토션 앰프 흉내로, 또는 Slakh 디스토션 기타. 딜레이·잔향 조금."""
+        if self.guitar and rng.random() < 0.6:
+            ks = [k for k in ("techs_di", "egfx", "techs_mic") if k in self.guitar]
+            k = ks[rng.integers(len(ks))]
+            fs = self.guitar[k]
+            x = _nonsilent(lambda: amp_sim(seg(_ld(fs[rng.integers(len(fs))]), n, rng), rng, dist=True))
+        else:
+            x = _nonsilent(lambda: self.slakh_one(self.sl_gdist, n, rng))
+        if x is None:
+            return None
+        if rng.random() < 0.5:  # 리드 딜레이
+            d = int(rng.uniform(0.18, 0.45) * SR)
+            y = x.copy()
+            y[:, d:] += x[:, :-d] * np.float32(rng.uniform(0.2, 0.45))
+            x = y
+        return x.astype(np.float32)
+
     def slakh_one(self, files, n, rng):
         if not files:
             return None
@@ -166,6 +193,11 @@ class Pools:
             if r < 0.55 and self.piano:
                 return _nonsilent(lambda: seg(_ld(self.piano[rng.integers(len(self.piano))]), n, rng)), None
         elif self.task == "guitar":
+            if GTR2 and rng.random() < LEADGTR_P:
+                x = self.lead_guitar(n, rng)
+                if x is not None:
+                    self._lead = True
+                    return x, None
             if r < 0.6 and self.guitar:
                 return _nonsilent(lambda: self.real_guitar(n, rng)), None
         elif self.task == "strings":
@@ -248,10 +280,31 @@ def make_strings6(pools: Pools, n: int, rng):
     return (M * g).astype(np.float32), (S * g).astype(np.float32)
 
 
+def _piano_none(pools: Pools, n: int, rng):
+    """gtr2: 피아노가 주인(실연 70%), 그 아래 반주·합창 약간, 기타 없음 → 목표는 0."""
+    P = seg(_ld(pools.piano[rng.integers(len(pools.piano))]), n, rng) if rng.random() < 0.7 else _nonsilent(lambda: pools.slakh_one(pools.sl_piano, n, rng))
+    if P is None or rms(P) < 1e-4:
+        P = seg(_ld(pools.piano[0]), n, rng)
+    P = shelf_eq(P, rng)
+    P = P / (rms(P) + 1e-6)
+    O = pools.others(n, rng) if rng.random() < 0.6 else None
+    M = P if O is None or rms(O) < 1e-4 else P + O / rms(O) * np.float32(10 ** (rng.uniform(-18, -3) / 20))
+    if rng.random() < 0.4:
+        V = F.make_choir(pools.voc, n, int(rng.integers(2, 10)), rng)
+        M = M + V / rms(V) * np.float32(10 ** (rng.uniform(-18, 3) / 20))
+    if rng.random() < 0.4:
+        M = reverb(M, rng, rng.uniform(0.5, 2.0))
+    g = rng.uniform(0.3, 0.9) / max(float(np.max(np.abs(M))), 1e-6)
+    return (M * g).astype(np.float32), np.zeros_like(M, dtype=np.float32)
+
+
 def make(pools: Pools, n: int, rng):
     """-> mix, target (2, n) float32."""
     if pools.task == "strings":
         return make_strings6(pools, n, rng)
+    pools._lead = False
+    if GTR2 and pools.task == "guitar" and rng.random() < PNONE_P:
+        return _piano_none(pools, n, rng)
     T, Tc = pools.target(n, rng)
     if T is None or rms(T) < 1e-4:
         T = np.zeros((2, n), np.float32)
@@ -272,7 +325,9 @@ def make(pools: Pools, n: int, rng):
             O = reverb(O, rng, rng.uniform(0.8, 2.5))
         O = O / rms(O)
     r = rng.random()
-    if r < 0.15:
+    if pools._lead:
+        lo, hi = -3, 12  # 솔로: 앞에 크게
+    elif r < 0.15:
         lo, hi = -24, -6  # 목표가 작게 깔림
     elif r < 0.3:
         lo, hi = 0, 15  # 목표가 주인
