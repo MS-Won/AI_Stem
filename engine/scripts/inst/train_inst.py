@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "overnight"))
 from train_ft import own_loss  # noqa: E402
 
 OUTROOT = F.ENGINE / "models" / "research_ft"
+REAL_P = 0.5
 
 
 class Synth(torch.utils.data.IterableDataset):
@@ -40,6 +41,11 @@ class Synth(torch.utils.data.IterableDataset):
         if self.task == "mr":  # MR fullness(mr1): 목표 = 보컬, 반주에 실연 녹음
             import mdata as MD
             P, mk = MD.MPools("train"), MD.make
+        elif self.task == "mr2":  # 합창 MR(mr2, 12-11): 동호회 실제 합창 REAL_P + mr1 합성 나머지
+            import cdata as CD
+            import mdata as MD
+            P, C = MD.MPools("train"), CD.CPools()
+            mk = lambda P_, n_, r_: CD.make_real(C, n_, r_) if r_.random() < REAL_P else MD.make(P_, n_, r_)  # noqa: E731
         else:
             P, mk = D.pools("train", self.task), D.make
         while True:
@@ -49,7 +55,7 @@ class Synth(torch.utils.data.IterableDataset):
 
 def val_set(n, task, count=32, seed=1234):
     rng = np.random.default_rng(seed)
-    if task == "mr":
+    if task in ("mr", "mr2"):  # mr2 검증도 합성만(실제 시험곡은 bench로 따로)
         import mdata as MD
         P = MD.MPools("val")
         return [MD.make(P, n, rng) for _ in range(count)]
