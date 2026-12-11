@@ -5,8 +5,11 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { externalLine, sourceLabel, type ExternalStats } from "@/lib/first-touch";
+import { visitorLine, type VisitStats } from "@/lib/visit";
 
 type SourceRow = { source: string; new_7d: number; active_7d: number; jobs_7d: number; users_all: number; jobs_all: number };
+
+type PathRow = { path: string; visitors_7d: number; views_7d: number };
 
 type Row = {
   id: string;
@@ -76,6 +79,11 @@ async function Overview() {
   const ex = ext.error ? null : ((ext.data as ExternalStats[] | null)?.[0] ?? null);
   const src = await supabase.rpc("admin_sources");
   const sources = src.error ? null : ((src.data ?? []) as SourceRow[]);
+  // 방문자(하루 단위, 대표 브라우저·로봇 제외). 확인 실패해도 화면은 보인다.
+  const vis = await supabase.rpc("admin_visits");
+  const vs = vis.error ? null : ((vis.data as VisitStats[] | null)?.[0] ?? null);
+  const vp = await supabase.rpc("admin_visit_paths");
+  const paths = vp.error ? null : ((vp.data ?? []) as PathRow[]);
 
   return (
     <>
@@ -85,6 +93,11 @@ async function Overview() {
           품질 분석
         </Link>
       </div>
+      <p className="m-0 text-xl font-extrabold">{visitorLine(vs)}</p>
+      <PathTable rows={paths} />
+      <p className="m-0 text-xs text-ink-dimmer">
+        방문자 = 같은 브라우저를 하루 1명으로 센 합(12-11부터). 관리 화면을 연 브라우저와 검색 로봇은 세지 않습니다. 경로 = 페이지별 방문자(그날 처음 들어온 페이지)·페이지뷰.
+      </p>
       <p className="m-0 text-base font-semibold">{externalLine(ex)}</p>
       <SourceTable rows={sources} />
       <p className="m-0 text-xs text-ink-dimmer">
@@ -149,7 +162,7 @@ async function Overview() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-ink-dimmer">음원은 24시간 뒤 삭제되고, 처리 기록과 피드백만 남습니다. 방문자 수는 Vercel Analytics에서 봅니다.</p>
+      <p className="text-xs text-ink-dimmer">음원은 24시간 뒤 삭제되고, 처리 기록과 피드백만 남습니다.</p>
     </>
   );
 }
@@ -203,6 +216,38 @@ function SourceTable({ rows }: { rows: SourceRow[] | null }) {
                   {n}
                 </td>
               ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** 최근 7일 페이지별 방문자·페이지뷰(상위 30). */
+function PathTable({ rows }: { rows: PathRow[] | null }) {
+  if (!rows) return <p className="m-0 text-sm text-text-sub">페이지별 방문: 확인 못 함</p>;
+  if (rows.length === 0) return <p className="m-0 text-sm text-text-sub">페이지별 방문: 아직 기록 없음</p>;
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-line">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead className="bg-surface text-ink-dimmer">
+          <tr>
+            {["페이지", "방문자 7일", "페이지뷰 7일"].map((h) => (
+              <th key={h} className="px-3 py-2 font-medium whitespace-nowrap">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.path} className="border-t border-line">
+              <td className="max-w-[260px] truncate px-3 py-2 font-mono whitespace-nowrap" title={r.path}>
+                {r.path}
+              </td>
+              <td className="px-3 py-2 font-mono whitespace-nowrap">{r.visitors_7d}</td>
+              <td className="px-3 py-2 font-mono whitespace-nowrap">{r.views_7d}</td>
             </tr>
           ))}
         </tbody>

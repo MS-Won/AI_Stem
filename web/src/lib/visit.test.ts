@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { VISIT_DAY_KEY, INTERNAL_KEY, kstDay, isBot, visitArgs, visitorLine } from "@/lib/visit";
+
+describe("방문자 집계(브라우저당 하루 1명, 개인 식별 정보 없음)", () => {
+  it("저장 키 이름", () => {
+    expect(VISIT_DAY_KEY).toBe("ll_visit_day");
+    expect(INTERNAL_KEY).toBe("ll_internal");
+  });
+
+  it("날짜는 한국 시간 기준", () => {
+    expect(kstDay(new Date("2026-12-11T14:59:00Z"))).toBe("2026-12-11");
+    expect(kstDay(new Date("2026-12-11T15:00:00Z"))).toBe("2026-12-12");
+  });
+
+  it("로봇·자동화 브라우저는 세지 않는다", () => {
+    expect(isBot("Mozilla/5.0 (compatible; Googlebot/2.1)", false)).toBe(true);
+    expect(isBot("Mozilla/5.0 Yeti/1.1 (Naver Corp)", false)).toBe(true);
+    expect(isBot("Mozilla/5.0 HeadlessChrome/120", false)).toBe(true);
+    expect(isBot("Mozilla/5.0 (Windows NT 10.0) Chrome/131 Safari/537.36", true)).toBe(true);
+    expect(isBot("Mozilla/5.0 (iPhone) Safari/604.1", false)).toBe(false);
+  });
+
+  it("오늘 처음이면 새 방문자, 같은 날 다시 오면 페이지뷰만", () => {
+    expect(visitArgs("/mr-key", null, "2026-12-11")).toEqual({ p_path: "/mr-key", p_new: true });
+    expect(visitArgs("/mr-key", "2026-12-10", "2026-12-11")).toEqual({ p_path: "/mr-key", p_new: true });
+    expect(visitArgs("/app", "2026-12-11", "2026-12-11")).toEqual({ p_path: "/app", p_new: false });
+  });
+
+  it("경로는 쿼리를 떼고 안전한 글자만, 관리 화면은 세지 않는다", () => {
+    expect(visitArgs("/mr-key?utm_source=x", null, "d")?.p_path).toBe("/mr-key");
+    expect(visitArgs("/en/stem#top", null, "d")?.p_path).toBe("/en/stem");
+    expect(visitArgs("/admin", null, "d")).toBeNull();
+    expect(visitArgs("/admin/quality", null, "d")).toBeNull();
+  });
+
+  it("관리 화면 한 줄", () => {
+    expect(visitorLine({ today: 3, d7: 20, total: 150, views_total: 400 })).toBe(
+      "방문자 오늘 3명 · 최근 7일 20명 · 누적 150명 (페이지뷰 누적 400)",
+    );
+    expect(visitorLine(null)).toBe("방문자: 확인 못 함");
+  });
+});
