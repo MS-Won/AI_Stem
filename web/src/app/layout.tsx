@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { JetBrains_Mono, TASA_Orbiter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-bg text-text font-sans">
         {children}
         <Analytics />
-        <VisitBeacon />
+        <Suspense fallback={null}>
+          <VisitBeacon />
+        </Suspense>
       </body>
     </html>
   );
