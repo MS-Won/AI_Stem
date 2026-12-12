@@ -18,6 +18,7 @@ const PATH: Record<PageKey, string> = {
   bassExtract: "/bass-extract",
   mrMeaning: "/mr-meaning",
   hymnMr: "/hymn-mr",
+  mrCopyright: "/mr-copyright",
   guides: "/guides",
   terms: "/terms",
   privacy: "/privacy",

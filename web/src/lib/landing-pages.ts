@@ -7,10 +7,11 @@ import { hymnMrContent, HYMN_MR_PATH } from "@/lib/hymn-mr-page";
 import { localePath, type Lang } from "@/lib/i18n";
 import type { LandingPageContent } from "@/lib/landing-page";
 import { mrKeyContent, MR_KEY_PATH } from "@/lib/mr-key-page";
+import { mrCopyrightContent, MR_COPYRIGHT_PATH } from "@/lib/mr-copyright-page";
 import { mrMeaningContent, MR_MEANING_PATH } from "@/lib/mr-meaning-page";
 import { weddingMrContent, WEDDING_MR_PATH } from "@/lib/wedding-mr-page";
 
-export type LandingKey = "mrKey" | "drumMr" | "weddingMr" | "bassExtract" | "mrMeaning" | "hymnMr";
+export type LandingKey = "mrKey" | "drumMr" | "weddingMr" | "bassExtract" | "mrMeaning" | "hymnMr" | "mrCopyright";
 
 type Landing = {
   /** 한국어 기준 주소. */
@@ -78,6 +79,12 @@ export const LANDINGS: Record<LandingKey, Landing> = {
     start: "/app",
     content: hymnMrContent,
     label: { ko: "성가 MR이 없을 때 — 가톨릭 성가·복음성가", en: "Hymn backing tracks" },
+  },
+  mrCopyright: {
+    path: MR_COPYRIGHT_PATH,
+    start: "/app",
+    content: mrCopyrightContent,
+    label: { ko: "MR·반주 저작권 Q&A", en: "Instrumental copyright Q&A" },
   },
 };
 

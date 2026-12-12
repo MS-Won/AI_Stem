@@ -82,7 +82,7 @@ const KO: LandingPageContent = {
       link: { href: "/guides/instrumental-version-copyright", label: "MR 저작권 쉽게 보기 →" },
     },
   ],
-  related: ["/voice-cut", "/stem", "/guides/backing-track-from-existing-song"],
+  related: ["/voice-cut", "/stem", "/guides/backing-track-from-existing-song", "/mr-copyright"],
   faqTitle: "MR 용어 자주 묻는 질문",
   faq: [
     {
@@ -196,7 +196,7 @@ const EN: LandingPageContent = {
       link: { href: "/guides/instrumental-version-copyright", label: "Instrumental copyright, explained →" },
     },
   ],
-  related: ["/voice-cut", "/stem", "/guides/backing-track-from-existing-song"],
+  related: ["/voice-cut", "/stem", "/guides/backing-track-from-existing-song", "/mr-copyright"],
   faqTitle: "Glossary FAQ",
   faq: [
     {

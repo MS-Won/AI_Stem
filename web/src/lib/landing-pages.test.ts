@@ -74,7 +74,7 @@ describe("검색용 페이지 4개(/wedding-mr, /bass-extract, /mr-meaning, /hym
     }
   });
 
-  it("홈 하단 '더 알아보기'에 검색용 페이지 6개가 모두 있다", () => {
+  it("홈 하단 '더 알아보기'에 검색용 페이지가 모두 있다", () => {
     expect(DICTS.ko.home.moreTitle).toBeTruthy();
     expect(DICTS.en.home.moreTitle).toBeTruthy();
     const ko = homeLandingLinks("ko").map((l) => l.href);
@@ -117,5 +117,51 @@ describe("페이지별 내용", () => {
     for (const w of ["가톨릭 성가", "복음성가", "공식 반주", "영상"]) expect(ko).toContain(w);
     expect(ko).toContain("유튜브 주소");
     expect(LANDINGS.hymnMr.content("ko").title).toContain("성가 MR");
+  });
+});
+
+describe("MR·반주 저작권 Q&A(/mr-copyright, 12-12)", () => {
+  const k = "mrCopyright" as const;
+
+  it("두 언어 주소·sitemap·메타", () => {
+    expect(LANDINGS[k].path).toBe("/mr-copyright");
+    const urls = sitemap().map((e) => e.url);
+    expect(urls).toContain("https://ladidalab.com/mr-copyright");
+    expect(urls).toContain("https://ladidalab.com/en/mr-copyright");
+    expect(pageMetadata(k, "en").alternates?.canonical).toBe("/en/mr-copyright");
+  });
+
+  it("서치콘솔 검색어를 영문 질문·제목에 그대로 담는다", () => {
+    const en = LANDINGS[k].content("en");
+    const qs = en.faq.map((f) => f.q.toLowerCase());
+    expect(en.title.toLowerCase()).toContain("are instrumental versions of songs copyrighted");
+    expect(qs).toContain("is instrumental music copyright free?");
+    expect(qs.some((q) => q.includes("youtube"))).toBe(true);
+  });
+
+  it("FAQ 10~12개, 두 언어 같은 개수, 영어판에 한글 없음, 법률 자문 아님을 밝힌다", () => {
+    const ko = LANDINGS[k].content("ko");
+    const en = LANDINGS[k].content("en");
+    expect(ko.faq.length).toBeGreaterThanOrEqual(10);
+    expect(ko.faq.length).toBeLessThanOrEqual(12);
+    expect(en.faq.length).toBe(ko.faq.length);
+    expect(ko.steps).toHaveLength(3);
+    expect(all(k, "en")).not.toMatch(/[가-힣]/);
+    expect(ko.lead + ko.rights).toContain("법률 자문이 아닙니다");
+    expect(en.lead + en.rights).toContain("not legal advice");
+    expect(ko.rightsHref).toBe("/copyright");
+  });
+
+  it("다른 검색용 페이지와 FAQ 질문·제목이 겹치지 않고, 관련 링크는 실제 주소", () => {
+    const sm = new Set(sitemap().map((e) => e.url));
+    for (const lang of ["ko", "en"] as const) {
+      const mine = LANDINGS[k].content(lang);
+      for (const o of LANDING_KEYS.filter((x) => x !== k)) {
+        const other = LANDINGS[o].content(lang);
+        expect(other.title).not.toBe(mine.title);
+        for (const f of mine.faq) expect(other.faq.map((x) => x.q)).not.toContain(f.q);
+      }
+      for (const l of relatedLinks(k, lang)) expect(sm.has(`https://ladidalab.com${l.href}`)).toBe(true);
+    }
   });
 });

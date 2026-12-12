@@ -76,7 +76,7 @@ const KO: LandingPageContent = {
       ],
     },
   ],
-  related: ["/guides/choir-backing-track-from-recording", "/guides/worship-backing-tracks", "/mr-key"],
+  related: ["/guides/choir-backing-track-from-recording", "/guides/worship-backing-tracks", "/mr-key", "/mr-copyright"],
   faqTitle: "성가 MR 자주 묻는 질문",
   faq: [
     {
@@ -183,7 +183,7 @@ const EN: LandingPageContent = {
       ],
     },
   ],
-  related: ["/guides/choir-backing-track-from-recording", "/guides/worship-backing-tracks", "/mr-key"],
+  related: ["/guides/choir-backing-track-from-recording", "/guides/worship-backing-tracks", "/mr-key", "/mr-copyright"],
   faqTitle: "Hymn backing track FAQ",
   faq: [
     {

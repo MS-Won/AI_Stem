@@ -87,7 +87,7 @@ const KO: LandingPageContent = {
       ],
     },
   ],
-  related: ["/mr-key", "/guides/backing-track-from-existing-song", "/guides/instrumental-version-copyright"],
+  related: ["/mr-key", "/guides/backing-track-from-existing-song", "/mr-copyright"],
   faqTitle: "축가 MR 자주 묻는 질문",
   faq: [
     {
@@ -205,7 +205,7 @@ const EN: LandingPageContent = {
       ],
     },
   ],
-  related: ["/mr-key", "/guides/backing-track-from-existing-song", "/guides/instrumental-version-copyright"],
+  related: ["/mr-key", "/guides/backing-track-from-existing-song", "/mr-copyright"],
   faqTitle: "Wedding backing track FAQ",
   faq: [
     {
