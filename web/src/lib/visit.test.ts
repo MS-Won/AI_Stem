@@ -21,9 +21,14 @@ describe("방문자 집계(브라우저당 하루 1명, 개인 식별 정보 없
   });
 
   it("오늘 처음이면 새 방문자, 같은 날 다시 오면 페이지뷰만", () => {
-    expect(visitArgs("/mr-key", null, "2026-12-11")).toEqual({ p_path: "/mr-key", p_new: true });
-    expect(visitArgs("/mr-key", "2026-12-10", "2026-12-11")).toEqual({ p_path: "/mr-key", p_new: true });
-    expect(visitArgs("/app", "2026-12-11", "2026-12-11")).toEqual({ p_path: "/app", p_new: false });
+    expect(visitArgs("/mr-key", null, "2026-12-11")).toEqual({ p_path: "/mr-key", p_new: true, p_src: null, p_ref: null });
+    expect(visitArgs("/mr-key", "2026-12-10", "2026-12-11")?.p_new).toBe(true);
+    expect(visitArgs("/app", "2026-12-11", "2026-12-11")?.p_new).toBe(false);
+  });
+
+  it("유입 경로는 첫 방문 쿠키에서", () => {
+    expect(visitArgs("/", null, "d", { source: "youtube", ref: null })).toMatchObject({ p_src: "youtube", p_ref: null });
+    expect(visitArgs("/", null, "d", { source: null, ref: "google.com" })).toMatchObject({ p_src: null, p_ref: "google.com" });
   });
 
   it("경로는 쿼리를 떼고 안전한 글자만, 관리 화면은 세지 않는다", () => {

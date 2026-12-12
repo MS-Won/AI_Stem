@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { FIRST_TOUCH_COOKIE, cookieValue, decodeFirstTouch } from "@/lib/first-touch";
 import { INTERNAL_KEY, VISIT_DAY_KEY, isBot, kstDay, visitArgs } from "@/lib/visit";
 
 /** 페이지마다 방문 합계를 1 올린다(오늘 처음이면 방문자도 1). 실패해도 화면은 막지 않는다. */
@@ -13,7 +14,8 @@ export function VisitBeacon() {
       if (pathname.startsWith("/admin")) localStorage.setItem(INTERNAL_KEY, "1");
       if (localStorage.getItem(INTERNAL_KEY) || isBot(navigator.userAgent, navigator.webdriver)) return;
       const today = kstDay(new Date());
-      const args = visitArgs(pathname, localStorage.getItem(VISIT_DAY_KEY), today);
+      const touch = decodeFirstTouch(cookieValue(document.cookie, FIRST_TOUCH_COOKIE));
+      const args = visitArgs(pathname, localStorage.getItem(VISIT_DAY_KEY), today, touch);
       if (!args) return;
       localStorage.setItem(VISIT_DAY_KEY, today);
       createClient()

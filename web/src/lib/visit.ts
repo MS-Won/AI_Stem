@@ -20,10 +20,16 @@ export function isBot(ua: string, webdriver: boolean): boolean {
 }
 
 /** 보낼 RPC 인자. 관리 화면이면 null(세지 않음). */
-export function visitArgs(pathname: string, storedDay: string | null, today: string): { p_path: string; p_new: boolean } | null {
+export function visitArgs(
+  pathname: string,
+  storedDay: string | null,
+  today: string,
+  touch: { source: string | null; ref: string | null } | null = null,
+): { p_path: string; p_new: boolean; p_src: string | null; p_ref: string | null } | null {
   const path = pathname.split(/[?#]/)[0].replace(/[^A-Za-z0-9/_.-]/g, "").slice(0, 100) || "/";
   if (path === "/admin" || path.startsWith("/admin/")) return null;
-  return { p_path: path, p_new: storedDay !== today };
+  // 유입 경로 = 첫 방문 쿠키(ll_src, 30일). 없으면 직접.
+  return { p_path: path, p_new: storedDay !== today, p_src: touch?.source ?? null, p_ref: touch?.ref ?? null };
 }
 
 export function visitorLine(s: VisitStats | null): string {

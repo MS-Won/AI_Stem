@@ -5,7 +5,9 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { externalLine, sourceLabel, type ExternalStats } from "@/lib/first-touch";
-import { visitorLine, type VisitStats } from "@/lib/visit";
+import { visitorLine, kstDay, type VisitStats } from "@/lib/visit";
+import type { DailyRow } from "@/lib/traffic";
+import { TrafficChart } from "./traffic-chart";
 
 type SourceRow = { source: string; new_7d: number; active_7d: number; jobs_7d: number; users_all: number; jobs_all: number };
 
@@ -25,7 +27,11 @@ type Row = {
   residual: number | null;
   error: string | null;
   feedback: { rating: "good" | "bad"; comment: string; marks: number[]; at: string }[] | null;
+  tool?: string;
+  key_changes?: number;
 };
+
+const TOOL: Record<string, string> = { mr: "MR 분리", stem: "악기 분리" };
 
 const STATUS: Record<string, string> = { queued: "대기", processing: "처리 중", done: "완료", failed: "실패", canceled: "취소" };
 
@@ -84,6 +90,9 @@ async function Overview() {
   const vs = vis.error ? null : ((vis.data as VisitStats[] | null)?.[0] ?? null);
   const vp = await supabase.rpc("admin_visit_paths");
   const paths = vp.error ? null : ((vp.data ?? []) as PathRow[]);
+  // 유입 그래프(일별·경로별). 확인 실패해도 화면은 보인다.
+  const dl = await supabase.rpc("admin_daily", { p_days: 365 });
+  const daily = dl.error ? null : ((dl.data ?? []) as DailyRow[]);
 
   return (
     <>
@@ -93,7 +102,8 @@ async function Overview() {
           품질 분석
         </Link>
       </div>
-      <p className="m-0 text-xl font-extrabold">{visitorLine(vs)}</p>
+      {daily ? <TrafficChart rows={daily} today={kstDay(new Date())} /> : <p className="m-0 text-sm text-text-sub">유입 그래프: 확인 못 함</p>}
+      <p className="m-0 text-base font-semibold">{visitorLine(vs)}</p>
       <PathTable rows={paths} />
       <p className="m-0 text-xs text-ink-dimmer">
         방문자 = 같은 브라우저를 하루 1명으로 센 합(12-11부터). 관리 화면을 연 브라우저와 검색 로봇은 세지 않습니다. 경로 = 페이지별 방문자(그날 처음 들어온 페이지)·페이지뷰.
@@ -118,7 +128,7 @@ async function Overview() {
         <table className="w-full min-w-[960px] border-collapse text-left text-sm">
           <thead className="bg-surface text-ink-dimmer">
             <tr>
-              {["시각", "사용자", "파일", "상태", "길이", "처리", "합창/잔여", "피드백"].map((h) => (
+              {["시각", "사용자", "작업", "파일", "상태", "길이", "처리", "합창/잔여", "피드백"].map((h) => (
                 <th key={h} className="px-3 py-2 font-medium whitespace-nowrap">
                   {h}
                 </th>
@@ -131,6 +141,10 @@ async function Overview() {
                 <td className="px-3 py-2 font-mono whitespace-nowrap">{kst(r.created_at)}</td>
                 <td className="px-3 py-2 whitespace-nowrap">
                   {r.is_anonymous ? `익명 ${r.user_id.slice(0, 6)}` : (r.email ?? r.user_id.slice(0, 6))}
+                </td>
+                <td className="px-3 py-2 whitespace-nowrap">
+                  <span className={r.tool === "stem" ? "font-semibold text-accent" : ""}>{TOOL[r.tool ?? "mr"] ?? r.tool}</span>
+                  {(r.key_changes ?? 0) > 0 && <span className="block text-xs text-text-sub">키 변환 {r.key_changes}회</span>}
                 </td>
                 <td className="max-w-[260px] truncate px-3 py-2 whitespace-nowrap" title={r.original_name}>
                   {r.original_name}
