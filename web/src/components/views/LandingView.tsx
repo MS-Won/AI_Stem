@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { localePath, type Lang } from "@/lib/i18n";
 import { faqJsonLd, type LandingContent, type LandingNote } from "@/lib/landing-page";
 import { SITE_NAME, siteUrl } from "@/lib/site";
+import { LANDING_UPDATED } from "@/lib/landing-extra";
 
 /** 업로드 화면으로 가는 큰 버튼. */
 function StartButton({ label, href }: { label: string; href: string }) {
@@ -43,11 +44,21 @@ export function LandingView({ lang, path, content: c, notes, startHref, related 
     inLanguage: lang,
     offers: { "@type": "Offer", price: "0", priceCurrency: lang === "en" ? "USD" : "KRW" },
   };
+  const pageLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: c.h1,
+    url: appLd.url,
+    inLanguage: lang,
+    dateModified: LANDING_UPDATED,
+    publisher: { "@type": "Organization", name: SITE_NAME, url: siteUrl() },
+  };
   const h2 = "m-0 text-xl font-bold sm:text-2xl";
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(c.faq, lang)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageLd) }} />
       <SiteHeader lang={lang} />
       <main lang={lang} className="mx-auto flex w-full max-w-[760px] flex-1 flex-col gap-14 px-5 py-10 sm:px-8">
         <section className="flex flex-col gap-5">
@@ -58,6 +69,9 @@ export function LandingView({ lang, path, content: c, notes, startHref, related 
             <StartButton label={c.cta} href={startHref} />
             <span className="font-mono text-xs text-ink-dimmer">{c.ctaNote}</span>
           </div>
+          <p className="m-0 font-mono text-xs text-ink-dimmer">
+            {lang === "en" ? "Updated" : "최종 수정"} <time dateTime={LANDING_UPDATED}>{LANDING_UPDATED}</time>
+          </p>
         </section>
 
         <section className="flex flex-col gap-5">

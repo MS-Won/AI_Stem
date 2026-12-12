@@ -67,7 +67,7 @@ const KO: DrumMrContent = {
     "파일로 가지고 다니려면 보컬·베이스·피아노·현악·그 밖 악기 MP3를 트랙별로 받아, 쓰는 편집 프로그램(DAW·멀티트랙 앱)에 나머지 트랙을 0초부터 나란히 놓고 하나로 내보내세요. 모든 트랙은 원곡과 길이가 같아 시작점만 맞추면 됩니다.",
     "보컬 없는 드럼리스 반주가 필요하면 베이스·피아노·현악·그 밖 악기 두 트랙만 합치면 됩니다.",
   ],
-  limitsTitle: "솔직한 한계",
+  limitsTitle: "드럼 분리의 솔직한 한계",
   limits: [
     "라이브 녹음, 오래된 녹음, 음질이 낮은 파일은 분리 품질이 떨어질 수 있어요. 가능하면 스튜디오 음원을 쓰세요.",
     "드럼 소리가 다른 트랙에 조금 남거나, 드럼 트랙에 다른 악기 소리가 섞일 수 있습니다.",
@@ -93,15 +93,15 @@ const KO: DrumMrContent = {
       a: "올릴 수는 있지만 관객 소리·울림이 섞인 라이브 녹음은 분리 품질이 낮을 수 있습니다. 가능하면 스튜디오 음원을 권합니다. 자신이 이용할 권리를 가진 파일만 올려 주세요.",
     },
     {
-      q: "돈이 드나요? 로그인해야 하나요?",
+      q: "드럼 연습용 MR 만들기는 무료인가요?",
       a: "지금은 Beta 기간이라 로그인 없이 무료로 쓸 수 있습니다. 유료로 바뀌게 되면 미리 알립니다.",
     },
     {
-      q: "휴대폰에서도 되나요?",
+      q: "휴대폰으로 드럼을 끄고 들을 수 있나요?",
       a: "네. 휴대폰 브라우저에서 파일을 올리고, 결과 화면에서 드럼을 끄고 듣거나 트랙별 MP3를 받을 수 있습니다.",
     },
     {
-      q: "만든 파일은 얼마나 보관되나요?",
+      q: "나눈 드럼·악기 트랙은 얼마나 보관되나요?",
       a: "올린 음원과 결과물은 업로드한 때부터 24시간이 지나면 삭제됩니다. 필요한 트랙은 그 안에 내려받아 주세요.",
     },
   ],
@@ -160,7 +160,7 @@ const EN: DrumMrContent = {
     "To keep a file, download the vocals, bass, piano, strings and other MP3s and line the tracks up from 0:00 in your editor (a DAW or multitrack app), then export one file. All tracks are the same length as the original, so only the start point needs to match.",
     "For a drumless track without vocals, combine just the bass and other tracks.",
   ],
-  limitsTitle: "Honest limits",
+  limitsTitle: "Honest limits of drum separation",
   limits: [
     "Live recordings, old recordings and low-quality files may separate less cleanly. Use a studio version if you can.",
     "A little drum sound may remain in other tracks, or other instruments may leak into the drum track.",
@@ -185,13 +185,13 @@ const EN: DrumMrContent = {
       q: "Does it work with audio from a live video?",
       a: "You can upload it, but live recordings with crowd noise and room sound may separate less cleanly. A studio version is recommended. Only upload files you have the right to use.",
     },
-    { q: "Is it free? Do I need an account?", a: "During Beta it is free and needs no sign-in. If it becomes paid, we will announce it in advance." },
+    { q: "Is making a drumless track free?", a: "During Beta it is free and needs no sign-in. If it becomes paid, we will announce it in advance." },
     {
-      q: "Does it work on a phone?",
+      q: "Can I mute the drums on my phone?",
       a: "Yes. Upload from your phone's browser, then mute the drums on the result page or download each track as an MP3.",
     },
     {
-      q: "How long are files kept?",
+      q: "How long are the separated tracks kept?",
       a: "Uploaded songs and results are deleted 24 hours after upload. Download the tracks you need within that time.",
     },
   ],

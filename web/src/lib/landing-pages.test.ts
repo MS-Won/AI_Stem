@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { DICTS } from "@/lib/dict";
 import { langOfPath, localePath } from "@/lib/i18n";
-import { LANDINGS, LANDING_KEYS, NEW_LANDING_KEYS, homeLandingLinks, relatedLinks, type LandingKey } from "@/lib/landing-pages";
+import { LANDINGS, LANDING_KEYS, NEW_LANDING_KEYS, footerLandingLinks, homeLandingLinks, relatedLinks, type LandingKey } from "@/lib/landing-pages";
 import { faqJsonLd } from "@/lib/landing-page";
 import { pageMetadata } from "@/lib/page-meta";
+import { LANDING_EXTRA, LANDING_UPDATED } from "@/lib/landing-extra";
 
 const all = (k: LandingKey, lang: "ko" | "en" = "ko") => JSON.stringify(LANDINGS[k].content(lang));
 
@@ -24,10 +25,10 @@ describe("검색용 페이지 4개(/wedding-mr, /bass-extract, /mr-meaning, /hym
     expect(pageMetadata(k, "en").alternates?.canonical).toBe(`/en${path}`);
   });
 
-  it.each(NEW_LANDING_KEYS)("%s: FAQ 5~7개, 두 언어 같은 개수, FAQPage JSON-LD", (k) => {
+  it.each(NEW_LANDING_KEYS)("%s: FAQ 5~9개, 두 언어 같은 개수, FAQPage JSON-LD", (k) => {
     const ko = LANDINGS[k].content("ko").faq;
     expect(ko.length).toBeGreaterThanOrEqual(5);
-    expect(ko.length).toBeLessThanOrEqual(7);
+    expect(ko.length).toBeLessThanOrEqual(9);
     expect(LANDINGS[k].content("en").faq.length).toBe(ko.length);
     const ld = faqJsonLd(ko, "ko");
     expect(ld["@type"]).toBe("FAQPage");
@@ -163,5 +164,46 @@ describe("MR·반주 저작권 Q&A(/mr-copyright, 12-12)", () => {
       }
       for (const l of relatedLinks(k, lang)) expect(sm.has(`https://ladidalab.com${l.href}`)).toBe(true);
     }
+  });
+});
+
+describe("미색인 12개 보강(12-12): 페이지마다 고유 절·질문, 사이트 전체 하단 링크, 수정일", () => {
+  const BOOSTED: LandingKey[] = ["weddingMr", "mrMeaning", "hymnMr", "bassExtract", "drumMr", "mrKey"];
+
+  it.each(BOOSTED)("%s: 덧붙임 절 2개·질문 2개가 두 언어 모두 들어가고, 영어판에 한글이 없다", (k) => {
+    for (const lang of ["ko", "en"] as const) {
+      const c = LANDINGS[k].content(lang);
+      const x = LANDING_EXTRA[k][lang];
+      for (const n of x.notes) expect(c.notes.map((m) => m.title)).toContain(n.title);
+      for (const f of x.faq) expect(c.faq.map((g) => g.q)).toContain(f.q);
+      expect(x.notes.length).toBeGreaterThanOrEqual(2);
+      expect(x.faq.length).toBeGreaterThanOrEqual(2);
+      if (lang === "en") expect(JSON.stringify(x)).not.toMatch(/[가-힣]/);
+    }
+  });
+
+  it("모든 검색용 페이지의 절 제목·질문은 다른 페이지와 겹치지 않는다", () => {
+    for (const lang of ["ko", "en"] as const) {
+      const seen = new Map<string, LandingKey>();
+      for (const k of LANDING_KEYS) {
+        const c = LANDINGS[k].content(lang);
+        for (const s of [...c.notes.map((n) => n.title), ...c.faq.map((f) => f.q)]) {
+          expect(seen.get(s), `${lang}: "${s}" ${k}와 ${seen.get(s)} 겹침`).toBeUndefined();
+          seen.set(s, k);
+        }
+      }
+    }
+  });
+
+  it("사이트 하단 링크 묶음에 검색용 페이지가 모두 있다", () => {
+    for (const lang of ["ko", "en"] as const) {
+      const hrefs = footerLandingLinks(lang).map((l) => l.href);
+      for (const k of LANDING_KEYS) expect(hrefs).toContain(localePath(LANDINGS[k].path, lang));
+    }
+  });
+
+  it("sitemap의 검색용 페이지에 수정일이 붙는다", () => {
+    const row = sitemap().find((r) => r.url.endsWith("/wedding-mr"));
+    expect(String(row?.lastModified)).toContain(LANDING_UPDATED);
   });
 });

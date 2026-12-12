@@ -6,6 +6,7 @@ import { findGuide, guideText } from "@/lib/guide-list";
 import { hymnMrContent, HYMN_MR_PATH } from "@/lib/hymn-mr-page";
 import { localePath, type Lang } from "@/lib/i18n";
 import type { LandingPageContent } from "@/lib/landing-page";
+import { LANDING_EXTRA } from "@/lib/landing-extra";
 import { mrKeyContent, MR_KEY_PATH } from "@/lib/mr-key-page";
 import { mrCopyrightContent, MR_COPYRIGHT_PATH } from "@/lib/mr-copyright-page";
 import { mrMeaningContent, MR_MEANING_PATH } from "@/lib/mr-meaning-page";
@@ -23,7 +24,7 @@ type Landing = {
   label: Record<Lang, string>;
 };
 
-export const LANDINGS: Record<LandingKey, Landing> = {
+const BASE_LANDINGS: Record<LandingKey, Landing> = {
   mrKey: {
     path: MR_KEY_PATH,
     start: "/app",
@@ -88,6 +89,21 @@ export const LANDINGS: Record<LandingKey, Landing> = {
   },
 };
 
+/** 페이지마다 고유 절·질문(landing-extra)을 문구 뒤에 붙인 최종 모음. */
+export const LANDINGS = Object.fromEntries(
+  Object.entries(BASE_LANDINGS).map(([k, l]) => [
+    k,
+    {
+      ...l,
+      content: (lang: Lang) => {
+        const c = l.content(lang);
+        const x = LANDING_EXTRA[k]?.[lang];
+        return x ? { ...c, notes: [...c.notes, ...x.notes], faq: [...c.faq, ...x.faq] } : c;
+      },
+    },
+  ]),
+) as Record<LandingKey, Landing>;
+
 export const LANDING_KEYS = Object.keys(LANDINGS) as LandingKey[];
 export const NEW_LANDING_KEYS: LandingKey[] = ["weddingMr", "bassExtract", "mrMeaning", "hymnMr"];
 
@@ -115,4 +131,9 @@ export function relatedLinks(key: LandingKey, lang: Lang): RelatedLink[] {
 /** 홈 하단 '더 알아보기' 묶음: 검색용 페이지 전부. */
 export function homeLandingLinks(lang: Lang): RelatedLink[] {
   return LANDING_KEYS.map((k) => linkFor(LANDINGS[k].path, lang));
+}
+
+/** 사이트 하단(모든 페이지)에 거는 검색용 페이지 링크. 짧은 이름을 쓴다. */
+export function footerLandingLinks(lang: Lang): RelatedLink[] {
+  return LANDING_KEYS.map((k) => ({ href: localePath(LANDINGS[k].path, lang), label: LANDINGS[k].label[lang] }));
 }

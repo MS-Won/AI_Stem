@@ -68,7 +68,7 @@ const KO: LandingPageContent = {
       link: { href: "/guides/choir-backing-track-from-recording", label: "합창 MR 만드는 법 보기 →" },
     },
     {
-      title: "솔직한 한계",
+      title: "성가 MR의 솔직한 한계",
       items: [
         "소프라노·알토·테너·베이스 같은 파트별로는 나누지 않습니다. 노래는 한 트랙(보컬)으로 묶여요.",
         "울림이 큰 성당에서 녹음한 음원이나 라이브 녹음은 분리 품질이 떨어질 수 있습니다.",
@@ -175,7 +175,7 @@ const EN: LandingPageContent = {
       link: { href: "/guides/choir-backing-track-from-recording", label: "Choir backing track guide →" },
     },
     {
-      title: "Honest limits",
+      title: "Honest limits for hymn tracks",
       items: [
         "It does not split soprano, alto, tenor and bass parts. All singing comes out as one vocal track.",
         "Recordings made in very reverberant churches, and live recordings, may separate less cleanly.",

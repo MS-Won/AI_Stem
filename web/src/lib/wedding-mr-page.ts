@@ -79,7 +79,7 @@ const KO: LandingPageContent = {
       ],
     },
     {
-      title: "솔직한 한계",
+      title: "축가 MR의 솔직한 한계",
       items: [
         "라이브 녹음이나 음질이 낮은 파일은 결과가 떨어질 수 있어요. 가능하면 스튜디오 음원을 쓰세요.",
         "보컬이 아주 작게 남는 곳이 있을 수 있어, 결과 화면에 '보컬이 남았을 수 있는 곳'을 표시합니다. 받기 전에 그 부분을 꼭 들어 보세요.",
@@ -197,7 +197,7 @@ const EN: LandingPageContent = {
       ],
     },
     {
-      title: "Honest limits",
+      title: "Honest limits for wedding tracks",
       items: [
         "Live or low-quality recordings may give a weaker result. Use a studio version if you can.",
         "A little vocal may remain in places, so the result page marks them as 'Possible leftover vocals'. Listen to them before downloading.",

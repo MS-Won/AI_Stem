@@ -67,15 +67,15 @@ const KO: MrKeyContent = {
       a: "부르는 사람과 곡에 따라 달라서 정해진 값은 없습니다. 가장 높은 소절을 편하게 부를 수 있을 때까지 1반음씩 내려 보며 미리 듣기로 확인하는 방법을 권합니다.",
     },
     {
-      q: "돈이 드나요? 로그인해야 하나요?",
+      q: "MR 키 조절은 무료인가요? 로그인해야 하나요?",
       a: "지금은 Beta 기간이라 로그인 없이 무료로 쓸 수 있습니다. 유료로 바뀌게 되면 미리 알립니다.",
     },
     {
-      q: "휴대폰에서도 되나요?",
+      q: "휴대폰으로도 MR 키를 바꿀 수 있나요?",
       a: "네. 휴대폰 브라우저에서 파일을 올리고, 결과 화면에서 키를 골라 MP3로 받을 수 있습니다.",
     },
     {
-      q: "만든 파일은 얼마나 보관되나요?",
+      q: "키를 바꾼 MR 파일은 얼마나 보관되나요?",
       a: "올린 음원과 결과물은 업로드한 때부터 24시간이 지나면 삭제됩니다. 필요한 키는 그 안에 내려받아 주세요.",
     },
   ],
@@ -134,10 +134,10 @@ const EN: MrKeyContent = {
       q: "How much should I lower a wedding song?",
       a: "It depends on the singer and the song. Lower it one semitone at a time until the highest phrase feels comfortable, checking with the preview.",
     },
-    { q: "Is it free? Do I need an account?", a: "During Beta it is free and needs no sign-in. If it becomes paid, we will announce it in advance." },
-    { q: "Does it work on a phone?", a: "Yes. Upload from your phone's browser, pick a key on the result page and download the MP3." },
+    { q: "Is changing the key free? Do I need an account?", a: "During Beta it is free and needs no sign-in. If it becomes paid, we will announce it in advance." },
+    { q: "Can I change the key of a backing track on my phone?", a: "Yes. Upload from your phone's browser, pick a key on the result page and download the MP3." },
     {
-      q: "How long are files kept?",
+      q: "How long are key-changed tracks kept?",
       a: "Uploaded songs and results are deleted 24 hours after upload. Download the keys you need within that time.",
     },
   ],
