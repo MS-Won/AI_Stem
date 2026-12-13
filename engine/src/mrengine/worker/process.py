@@ -36,7 +36,10 @@ OUTPUTS: dict[str, tuple[str, str]] = {
     "piano_mp3": ("piano.mp3", "audio/mpeg"),  # Stem v2(12-11): 피아노·현악 모델이 있을 때만
     "strings_mp3": ("strings.mp3", "audio/mpeg"),
     "other_mp3": ("other.mp3", "audio/mpeg"),
+    # 관객 소리 지우기를 고른 작업만: 지운 박수·환호(결과 믹서에서 S/M으로 다시 들어 보기, 12-14)
+    "crowd_mp3": ("crowd.mp3", "audio/mpeg"),
 }
+OPTIONAL_KEYS = ("crowd_mp3",)
 STEM_KEYS = ("drums_mp3", "bass_mp3", "piano_mp3", "strings_mp3", "other_mp3")
 STORAGE_LIMIT_BYTES = 1024**3  # Supabase 무료 요금제 전체 저장소
 STEM_SKIP_RATIO = 0.7  # 이보다 많이 차 있으면 Stem 업로드만 건너뛴다(대표 결정 2026-12-06)
@@ -93,6 +96,8 @@ def _upload_outputs(store: JobStore, out: Path, prefix: str, report: dict) -> di
         if key in STEM_KEYS:
             continue
         src = out / name
+        if key in OPTIONAL_KEYS and not src.exists():
+            continue
         if key == "mr_restored_wav" and src.stat().st_size > MAX_UPLOAD_BYTES:
             src, key, ctype = _wav_to_flac(src), "mr_restored_flac", "audio/flac"
             if src.stat().st_size > MAX_UPLOAD_BYTES:  # 아주 긴 곡: 무손실은 빼고 MP3만 준다

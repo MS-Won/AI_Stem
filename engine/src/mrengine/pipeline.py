@@ -176,9 +176,12 @@ def run_pipeline(
     # 관객 제거 전 MR로 뺀다: 지운 박수가 보컬 트랙으로 넘어가지 않게(둘을 켜면 '원곡 − 박수').
     vocals_raw = mix.astype(np.float32) - restored
     crowd_info: dict = {}
+    crowd_part = None  # 지운 관객 소리: 결과 믹서에서 다시 켜 볼 수 있게 트랙으로 남긴다(12-14)
     if crowd is not None and config.crowd:
         try:
+            before = restored
             restored, removed_db = remove_crowd(restored, crowd)
+            crowd_part = (before - restored).astype(np.float32)
             crowd_info = {"crowd_removed_db": round(removed_db, 2)}
         except Exception as exc:  # 덤 단계: 실패해도 MR은 관객 제거 없이 나간다
             crowd_info = {"crowd_skipped": "engine_error", "crowd_error": type(exc).__name__}
@@ -193,10 +196,15 @@ def run_pipeline(
     write_wav(out_dir / "mr_baseline.wav", baseline)
     write_wav(out_dir / "mr_restored.wav", restored)
     write_wav(out_dir / "vocals.wav", vocals_out)
+    if crowd_part is not None:
+        crowd_out = finalize(crowd_part * np.float32(gain))  # MR과 같은 배율: MR + 관객 소리 = 관객 제거 전 MR
+        write_wav(out_dir / "crowd.wav", crowd_out)
     if config.write_mp3:
         write_mp3(out_dir / "mr_baseline.mp3", baseline)
         write_mp3(out_dir / "mr_restored.mp3", restored)
         write_mp3(out_dir / "vocals.mp3", vocals_out)
+        if crowd_part is not None:
+            write_mp3(out_dir / "crowd.mp3", crowd_out)
     lap("write")
 
     # Stem은 MR을 다 쓴 뒤의 덤이다. 여기서 무엇이 실패해도 MR·보컬은 이미 정상 저장돼 있다.

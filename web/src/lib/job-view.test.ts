@@ -58,6 +58,11 @@ describe("estimateProgress", () => {
 });
 
 describe("resultDownloads", () => {
+  it("관객 소리 트랙이 있으면 맨 뒤에 받기 버튼이 붙는다(12-14)", () => {
+    const d = resultDownloads({ mr_restored_mp3: "b", mr_baseline_mp3: "c", crowd_mp3: "x" });
+    expect(d.at(-1)).toMatchObject({ key: "crowd_mp3", label: "관객 소리 · MP3", primary: false });
+  });
+
   it("WAV가 있으면 첫째이고 주 버튼", () => {
     const d = resultDownloads({ mr_restored_wav: "a", mr_restored_mp3: "b", mr_baseline_mp3: "c", report: "r" });
     expect(d.map((x) => x.label)).toEqual(["복구 MR · WAV", "복구 MR · MP3 320k", "일반 분리 MR · MP3"]);

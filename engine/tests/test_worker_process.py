@@ -333,3 +333,28 @@ def test_process_one_passes_job_crowd_to_engine(tmp_path):
     process_one(store, run, tmp_path)
     process_one(store, run, tmp_path)
     assert seen == [True, False]
+
+
+# --- 관객 소리 트랙(12-14): 고른 작업만 crowd.mp3가 생긴다 ---
+
+
+def test_crowd_track_uploaded_when_present(tmp_path):
+    base = fake_engine()
+
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+        rep = base(inp, out, should_stop)
+        (out / "crowd.mp3").write_bytes(b"x")
+        return rep
+
+    store = FakeStore([make_job()])
+    process_one(store, run, tmp_path)
+    paths, _ = store.completed["j-1"]
+    assert paths["crowd_mp3"] == f"{USER}/j-1/crowd.mp3"
+    assert store.uploads[paths["crowd_mp3"]][1] == "audio/mpeg"
+
+
+def test_crowd_track_optional(tmp_path):
+    store = FakeStore([make_job()])
+    process_one(store, fake_engine(), tmp_path)
+    paths, _ = store.completed["j-1"]
+    assert "crowd_mp3" not in paths

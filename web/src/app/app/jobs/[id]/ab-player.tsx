@@ -16,6 +16,8 @@ type Props = {
   vocalsUrl: string | null;
   /** 악기 분리 트랙(보컬 제외, 순서대로). 있으면 보컬 + 트랙 믹서로 듣고 A/B는 숨긴다(트랙은 복구 MR 기준). */
   stemUrls: { track: Exclude<StemTrack, "vocals">; url: string }[] | null;
+  /** 지운 관객 소리(관객 소리 지우기를 고른 작업만, 12-14). 믹서 맨 아래 트랙, 처음엔 뮤트. */
+  crowdUrl?: string | null;
   zones: { leftPct: number; widthPct: number }[];
   marks: { leftPct: number }[];
   durationS: number;
@@ -29,6 +31,7 @@ function mmss(s: number): string {
 
 const FULL: Channel = { volume: 1, mute: false, solo: false };
 const AB_TRACKS = ["vocals", "mr"] as const;
+const AB_CROWD = ["vocals", "mr", "crowd"] as const;
 const pick = <K extends Track>(ch: Record<Track, Channel>, keys: readonly K[]) =>
   Object.fromEntries(keys.map((k) => [k, ch[k]])) as Record<K, Channel>;
 
@@ -51,18 +54,22 @@ function setGain(el: HTMLAudioElement, gain: number, graph: Graph | null) {
  * A/B 토글과 믹서는 각 트랙의 음량만 바꾼다. 그래서 바꿔도 재생 위치가 끊기지 않는다.
  * 악기 분리 트랙이 있으면 보컬·드럼·베이스·그 밖 4트랙을 같은 시각으로 재생한다(보컬이 시계).
  */
-export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls, zones, marks, durationS, lang }: Props) {
+export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls, crowdUrl = null, zones, marks, durationS, lang }: Props) {
   const t = dict(lang).player;
   const restored = useRef<HTMLAudioElement>(null);
   const baseline = useRef<HTMLAudioElement>(null);
   const vocals = useRef<HTMLAudioElement>(null);
   const trackEls = useRef<Partial<Record<Track, HTMLAudioElement | null>>>({});
   const stems = !!(stemUrls && vocalsUrl);
-  const STEM_TRACKS = useMemo<Track[]>(() => (stems && stemUrls ? ["vocals", ...stemUrls.map((s) => s.track)] : []), [stems, stemUrls]);
+  const STEM_TRACKS = useMemo<Track[]>(
+    () => (stems && stemUrls ? ["vocals", ...stemUrls.map((s) => s.track), ...(crowdUrl ? (["crowd"] as const) : [])] : []),
+    [stems, stemUrls, crowdUrl],
+  );
+  const abTracks = crowdUrl ? AB_CROWD : AB_TRACKS;
   const clock = stems ? vocals : restored; // 재생 위치의 기준 트랙
   const graph = useRef<Graph | null>(null);
   const [graphReady, setGraphReady] = useState(false);
-  const [ch, setCh] = useState<Record<Track, Channel>>({ vocals: FULL, mr: FULL, drums: FULL, bass: FULL, piano: FULL, strings: FULL, other: FULL });
+  const [ch, setCh] = useState<Record<Track, Channel>>({ vocals: FULL, mr: FULL, drums: FULL, bass: FULL, piano: FULL, strings: FULL, other: FULL, crowd: { ...FULL, mute: true } });
   const [master, setMaster] = useState(1);
   const [mode, setMode] = useState<"restored" | "baseline">("restored");
   const [playing, setPlaying] = useState(false);
@@ -109,11 +116,14 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
       }
       return;
     }
-    const g = trackGains(vocalsUrl ? pick(ch, AB_TRACKS) : { vocals: FULL, mr: FULL }, master);
-    if (restored.current) setGain(restored.current, mode === "restored" ? g.mr : 0, graph.current);
-    if (baseline.current) setGain(baseline.current, mode === "baseline" ? g.mr : 0, graph.current);
-    if (vocals.current) setGain(vocals.current, g.vocals, graph.current);
-  }, [mode, ch, master, vocalsUrl, stems, graphReady, STEM_TRACKS]);
+    const g: Partial<Record<Track, number>> = trackGains<Track>(vocalsUrl ? pick<Track>(ch, abTracks) : { vocals: FULL, mr: FULL } as Record<Track, Channel>, master);
+    if (restored.current) setGain(restored.current, mode === "restored" ? (g.mr ?? 0) : 0, graph.current);
+    if (baseline.current) setGain(baseline.current, mode === "baseline" ? (g.mr ?? 0) : 0, graph.current);
+    if (vocals.current) setGain(vocals.current, g.vocals ?? 0, graph.current);
+    // 관객 소리는 복구 MR에서 지운 몫이라 일반 분리 MR(B)을 들을 땐 끈다
+    const c = trackEls.current.crowd;
+    if (c) setGain(c, mode === "restored" ? (g.crowd ?? 0) : 0, graph.current);
+  }, [mode, ch, master, vocalsUrl, stems, graphReady, STEM_TRACKS, abTracks]);
 
   function each(fn: (a: HTMLAudioElement) => void) {
     for (const r of [restored, baseline, vocals]) if (r.current) fn(r.current);
@@ -186,8 +196,9 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
     const fix = driftFix(r.currentTime, b.currentTime, mode); // 듣지 않는 쪽만 맞춰 들리는 쪽이 끊기지 않게
     if (fix) (fix.target === "baseline" ? b : r).currentTime = fix.to;
     const now = mode === "restored" ? r.currentTime : b.currentTime;
-    const v = vocals.current;
-    if (v && Math.abs(v.currentTime - now) > DRIFT_S) v.currentTime = now; // 보컬도 듣는 MR에 맞춘다
+    for (const a of [vocals.current, trackEls.current.crowd]) {
+      if (a && Math.abs(a.currentTime - now) > DRIFT_S) a.currentTime = now; // 보컬·관객 소리도 듣는 MR에 맞춘다
+    }
     setTime(now);
   }
 
@@ -221,6 +232,17 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
           <audio ref={baseline} src={baselineUrl} crossOrigin="anonymous" preload="auto" muted onError={() => setLoadError(true)} />
           {vocalsUrl && <audio ref={vocals} src={vocalsUrl} crossOrigin="anonymous" preload="auto" onError={() => setLoadError(true)} />}
         </>
+      )}
+      {crowdUrl && (
+        <audio
+          ref={(el) => {
+            trackEls.current.crowd = el;
+          }}
+          src={crowdUrl}
+          crossOrigin="anonymous"
+          preload="auto"
+          onError={() => setLoadError(true)}
+        />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -327,7 +349,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
       {vocalsUrl && (
         <div role="group" aria-label={t.mixer} className="flex flex-col gap-3 border-t border-line pt-5">
           <span className="text-sm font-semibold text-text-sub">{t.mixer}</span>
-          {(stems ? STEM_TRACKS : AB_TRACKS).map((k: Track) => {
+          {(stems ? STEM_TRACKS : abTracks).map((k: Track) => {
             const name = t[k];
             const c = ch[k];
             const set = (p: Partial<Channel>) => setCh((prev) => ({ ...prev, [k]: { ...prev[k], ...p } }));

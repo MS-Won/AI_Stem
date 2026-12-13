@@ -76,6 +76,7 @@ const EXT: Record<string, string> = {
   piano_mp3: "mp3",
   strings_mp3: "mp3",
   other_mp3: "mp3",
+  crowd_mp3: "mp3",
 };
 
 function downloadName(original: string, key: string, t: Dict["result"]): string {
@@ -88,6 +89,7 @@ function downloadName(original: string, key: string, t: Dict["result"]): string 
     piano_mp3: t.filePiano,
     strings_mp3: t.fileStrings,
     other_mp3: t.fileOther,
+    crowd_mp3: t.fileCrowd,
   };
   const kind = kinds[key] ?? t.fileMr;
   return `${stem} (${kind}).${EXT[key]}`;
@@ -141,10 +143,11 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
     (await results.createSignedUrl(path, ttl, download ? { download } : undefined)).data?.signedUrl ?? null;
 
   const tracks = stemTracks(paths).filter((k) => k !== "vocals");
-  const [restoredUrl, baselineUrl, vocalsUrl, ...trackUrls] = await Promise.all([
+  const [restoredUrl, baselineUrl, vocalsUrl, crowdUrl, ...trackUrls] = await Promise.all([
     sign(paths.mr_restored_mp3),
     sign(paths.mr_baseline_mp3),
     paths.vocals_mp3 ? sign(paths.vocals_mp3) : null,
+    paths.crowd_mp3 ? sign(paths.crowd_mp3) : null, // 관객 소리 지우기를 고른 작업만(12-14)
     ...tracks.map((k) => sign(paths[`${k}_mp3`])),
   ]);
   // 트랙 주소 하나라도 못 만들면 믹서 대신 A/B(복구 MR 기준)로 보여 준다
@@ -181,6 +184,7 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
           restoredUrl={restoredUrl}
           baselineUrl={baselineUrl}
           vocalsUrl={vocalsUrl}
+          crowdUrl={crowdUrl}
           stemUrls={stemUrls}
           zones={zones}
           marks={marks}

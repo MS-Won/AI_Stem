@@ -139,3 +139,23 @@ def test_pipeline_crowd_disabled_by_config(tmp_path, live):
     rem = _Remover(crowd=crowd)
     rep = run_pipeline(path, tmp_path / "o", seps, PipelineConfig(write_mp3=False, crowd=False), crowd=rem)
     assert rem.calls == 0 and "crowd_removed_db" not in rep
+
+
+def test_pipeline_writes_removed_crowd_as_track(tmp_path, live):
+    """결과 믹서의 '관객 소리' 트랙(12-14 대표: S/M으로 다시 들을 수 있게). MR + 관객 소리 = 관객 제거 전 MR."""
+    path, seps, crowd = live
+    out = tmp_path / "o"
+    rep = run_pipeline(path, out, seps, PipelineConfig(write_mp3=False), crowd=_Remover(crowd=crowd))
+    g = 10 ** (rep["final_gain_db"] / 20)
+    tail = slice(4 * SR + 2048, 6 * SR - 2048)
+    removed = load_audio(out / "crowd.wav")
+    assert removed.shape == load_audio(out / "mr_restored.wav").shape
+    assert rms(removed[:, tail] - crowd[:, tail] * g) < rms(crowd[:, tail] * g) * 0.3
+    head = slice(2048, 2 * SR)
+    assert rms(removed[:, head]) < 0.01  # 박수 없는 곳은 거의 조용하다
+
+
+def test_pipeline_without_crowd_writes_no_crowd_track(tmp_path, live):
+    path, seps, _ = live
+    run_pipeline(path, tmp_path / "o", seps, PipelineConfig(write_mp3=False))
+    assert not (tmp_path / "o" / "crowd.wav").exists()

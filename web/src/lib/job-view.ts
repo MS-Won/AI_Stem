@@ -67,6 +67,7 @@ const DOWNLOAD_ORDER = [
   ["piano_mp3", "dlPianoMp3"],
   ["strings_mp3", "dlStringsMp3"],
   ["other_mp3", "dlOtherMp3"],
+  ["crowd_mp3", "dlCrowdMp3"],
 ] as const;
 
 /** 악기 분리 트랙(드럼·베이스·그 밖)과 보컬이 모두 있을 때만 4트랙 믹서. 예전 작업·일부만 있는 작업은 보컬/MR 믹서. */
@@ -184,7 +185,7 @@ export function addMark(marks: number[], t: number): number[] {
 
 /** 믹서 한 줄(트랙)의 상태. volume은 0~1. */
 export type Channel = { volume: number; mute: boolean; solo: boolean };
-export type Track = "vocals" | "mr" | "drums" | "bass" | "piano" | "strings" | "other";
+export type Track = "vocals" | "mr" | "drums" | "bass" | "piano" | "strings" | "other" | "crowd";
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
