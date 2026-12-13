@@ -1,6 +1,6 @@
 """테스트 곡을 실제 사용자 경로(업로드 → create_job)로 대기열에 넣는다.
 
-사용: .venv/Scripts/python scripts/enqueue_test.py [곡 파일]   (없으면 TEST_SONG_DIR에서 무작위)
+사용: .venv/Scripts/python scripts/enqueue_test.py [곡 파일] [--stem]   (곡 없으면 TEST_SONG_DIR에서 무작위, --stem은 악기 분리 작업)
 처음 실행하면 테스트 계정(worker-test@example.com)을 만들고 비밀번호를 engine/.env에 적는다.
 """
 from __future__ import annotations
@@ -40,7 +40,9 @@ def main() -> int:
     if not (url and anon and service):
         print("engine/.env에 SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY가 필요합니다.")
         return 1
-    song = Path(sys.argv[1]) if len(sys.argv) > 1 else random.choice(sorted(TEST_SONG_DIR.glob("*.mp3")))
+    tool = "stem" if "--stem" in sys.argv else "mr"
+    args = [a for a in sys.argv[1:] if a != "--stem"]
+    song = Path(args[0]) if args else random.choice(sorted(TEST_SONG_DIR.glob("*.mp3")))
     ext = song.suffix.lower()
     if ext not in CTYPES:
         print(f"지원하지 않는 형식: {ext}")
@@ -52,7 +54,8 @@ def main() -> int:
     job_id = str(uuid.uuid4())
     path = f"{uid}/{job_id}/input{ext}"
     user.storage.from_("uploads").upload(path, song, {"content-type": CTYPES[ext]})
-    user.rpc("create_job", {"p_job_id": job_id, "p_input_path": path, "p_original_name": song.name}).execute()
+    user.rpc("create_job", {"p_job_id": job_id, "p_input_path": path, "p_original_name": song.name,
+                         "p_tool": tool}).execute()
     print(f"대기열에 넣음: {song.name} → job {job_id}")
     return 0
 
