@@ -21,6 +21,7 @@ from mrengine.loudness import finalize, restore_section_loudness
 from mrengine.residual import scan_and_reduce
 from mrengine.restore import restore_choir
 from mrengine.sections import detect_vocal_sections
+from mrengine.crowd import CrowdRemover, remove_crowd
 from mrengine.separate import Separator, Stems
 from mrengine.stems import EXTRA_STEMS, STEM_NAMES, InstrumentsFailed, StemSplitter, split_restored
 from mrengine.spectral import frame_times
@@ -34,6 +35,7 @@ class PipelineConfig:
     residual_threshold_db: float = -30.0
     write_mp3: bool = True
     residual: bool = True  # False면 잔여 보컬 스캔(재분리, 가장 느림)을 건너뛴다. Phase 0 조합 탐색용
+    crowd: bool = True  # 관객 제거기를 받았을 때 MR에서 박수·환호를 걷어 낸다(12-13)
 
 
 def separate_all(mix: np.ndarray, separators: list[Separator]) -> list[Stems]:
@@ -122,6 +124,7 @@ def run_pipeline(
     should_stop: Callable[[], bool] | None = None,
     stem_splitter: StemSplitter | None = None,
     instruments: dict | None = None,
+    crowd: "CrowdRemover | None" = None,
 ) -> dict:
     config = config or PipelineConfig()
     timings: dict[str, float] = {}
@@ -170,7 +173,16 @@ def run_pipeline(
     lap("residual")
 
     # 결과 화면 믹서용 보컬 트랙: 원곡에서 복구 MR을 뺀 나머지. 둘을 같이 켜면 원곡이 된다.
+    # 관객 제거 전 MR로 뺀다: 지운 박수가 보컬 트랙으로 넘어가지 않게(둘을 켜면 '원곡 − 박수').
     vocals_raw = mix.astype(np.float32) - restored
+    crowd_info: dict = {}
+    if crowd is not None and config.crowd:
+        try:
+            restored, removed_db = remove_crowd(restored, crowd)
+            crowd_info = {"crowd_removed_db": round(removed_db, 2)}
+        except Exception as exc:  # 덤 단계: 실패해도 MR은 관객 제거 없이 나간다
+            crowd_info = {"crowd_skipped": "engine_error", "crowd_error": type(exc).__name__}
+        lap("crowd")
     peak_before = max(float(np.max(np.abs(baseline))), float(np.max(np.abs(restored))))
     baseline, restored = finalize_pair(baseline, restored)
     peak_after = max(float(np.max(np.abs(baseline))), float(np.max(np.abs(restored))))
@@ -207,6 +219,7 @@ def run_pipeline(
         "residual_spans": [s.to_dict() for s in spans],
         "timings_s": timings,
         **stem_info,
+        **crowd_info,
     }
     (out_dir / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"

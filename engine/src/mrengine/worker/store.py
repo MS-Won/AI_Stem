@@ -14,6 +14,7 @@ class Job:
     user_id: str
     input_path: str
     original_name: str
+    tool: str = "mr"  # 'mr' 보컬 제거, 'stem' 악기 분리(보컬 제거에선 Stem을 만들지 않는다, 12-13)
 
 
 class JobStore(Protocol):

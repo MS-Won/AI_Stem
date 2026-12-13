@@ -1,3 +1,5 @@
+import pytest
+
 from mrengine.worker.main import cleanup_expired, run_loop
 from mrengine.worker.store import Job
 from worker_fakes import FakeStore
@@ -7,7 +9,7 @@ def job(i):
     return Job(id=f"j-{i}", user_id="u", input_path=f"u/j-{i}/input.mp3", original_name="a.mp3")
 
 
-def ok_engine(inp, out, should_stop=lambda: False):
+def ok_engine(inp, out, should_stop=lambda: False, tool="mr"):
     out.mkdir(parents=True, exist_ok=True)
     for n in ["mr_restored.mp3", "mr_restored.wav", "mr_baseline.mp3", "vocals.mp3", "report.json"]:
         (out / n).write_bytes(b"x")
@@ -111,3 +113,43 @@ def test_load_instruments_missing_files_returns_none(tmp_path):
     from mrengine.instruments import load_instruments
 
     assert load_instruments(device="cpu", model_dir=tmp_path) is None
+
+
+def test_crowd_remover_load_failure_returns_none(tmp_path):
+    from mrengine.worker.main import load_crowd_remover
+
+    def boom(*a, **k):
+        raise OSError("no model")
+
+    assert load_crowd_remover(tmp_path, factory=boom) is None
+
+
+def test_crowd_remover_load_uses_crowd_model(tmp_path):
+    from mrengine.crowd import CROWD_MODEL
+    from mrengine.worker.main import load_crowd_remover
+
+    seen = []
+    assert load_crowd_remover(tmp_path, factory=lambda *a: seen.append(a) or "cr") == "cr"
+    assert seen[0][0] == CROWD_MODEL and seen[0][2] == tmp_path / "_crowd"
+
+
+def test_supabase_job_reads_tool():
+    from mrengine.worker.supabase_store import _job
+
+    row = {"id": "j", "user_id": "u", "input_path": "u/j/input.mp3", "original_name": "a.mp3"}
+    assert _job(row).tool == "mr"
+    assert _job({**row, "tool": "stem"}).tool == "stem"
+
+
+@pytest.mark.parametrize("tool, wants_stems", [("mr", False), ("stem", True)])
+def test_engine_splits_stems_only_for_stem_jobs(tmp_path, monkeypatch, tool, wants_stems):
+    from mrengine import pipeline
+    from mrengine.worker.main import make_engine
+
+    got = {}
+    monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: got.update(k) or {"ok": True})
+    run = make_engine(["sep"], "cfg", splitter="SP", instruments="IN", crowd="CR")
+    assert run(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool=tool) == {"ok": True}
+    assert (got["stem_splitter"] == "SP") is wants_stems
+    assert (got["instruments"] == "IN") is wants_stems
+    assert got["crowd"] == "CR"

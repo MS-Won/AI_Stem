@@ -107,6 +107,21 @@ def load_stem_splitter(tmp_root: Path, factory=None):
     return splitter
 
 
+def load_crowd_remover(tmp_root: Path, factory=None):
+    """관객(박수·환호) 제거 모델. 실패하면 None → MR은 관객 제거 없이 나간다(덤 단계)."""
+    from mrengine.crowd import CROWD_MODEL, AudioSeparatorCrowd
+    from mrengine.separate import MODEL_DIR
+
+    factory = factory or AudioSeparatorCrowd
+    try:
+        remover = factory(CROWD_MODEL, MODEL_DIR, tmp_root / "_crowd")
+    except Exception as exc:
+        log.warning("관객 제거 모델 로드 실패(%s), 관객 제거 없이 동작합니다", type(exc).__name__)
+        return None
+    log.info("관객 제거 모델 로드 완료: %s", CROWD_MODEL)
+    return remover
+
+
 def load_instrument_models(loader=None):
     """피아노·현악 모델(Stem v2)을 불러온다. 없거나 실패하면 None → Stem은 4트랙(덤이라 워커는 계속)."""
     if loader is None:
@@ -124,7 +139,7 @@ def load_instrument_models(loader=None):
 
 
 def build_engine(tmp_root: Path) -> EngineFn:
-    from mrengine.pipeline import PipelineConfig, run_pipeline
+    from mrengine.pipeline import PipelineConfig
     from mrengine.separate import DEFAULT_MODELS, MODEL_DIR, AudioSeparatorBackend
 
     separators = [AudioSeparatorBackend(m, MODEL_DIR, tmp_root / "_sep") for m in DEFAULT_MODELS]
@@ -132,10 +147,21 @@ def build_engine(tmp_root: Path) -> EngineFn:
     log.info("모델 로드 완료: %s", ", ".join(DEFAULT_MODELS))
     splitter = load_stem_splitter(tmp_root)
     instruments = load_instrument_models() if splitter is not None else None
+    # 관객 제거는 아직 켜지 않는다: 스튜디오 합창곡에서 복구한 합창까지 지워(12-13 측정) 방식 결정 전
+    crowd = None
 
-    def run(inp: Path, out: Path, should_stop) -> dict:
-        return run_pipeline(inp, out, separators, cfg, should_stop=should_stop, stem_splitter=splitter,
-                            instruments=instruments)
+    return make_engine(separators, cfg, splitter, instruments, crowd)
+
+
+def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None) -> EngineFn:
+    """작업 종류별 엔진. 보컬 제거(mr)는 MR·보컬만, 악기 분리(stem)일 때만 Stem 트랙을 만든다(대표 12-13: 낭비)."""
+    from mrengine import pipeline
+
+    def run(inp: Path, out: Path, should_stop, tool: str = "mr") -> dict:
+        stem = tool == "stem"
+        return pipeline.run_pipeline(inp, out, separators, cfg, should_stop=should_stop,
+                                     stem_splitter=splitter if stem else None,
+                                     instruments=instruments if stem else None, crowd=crowd)
 
     return run
 
