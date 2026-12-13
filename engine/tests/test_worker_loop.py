@@ -153,3 +153,13 @@ def test_engine_splits_stems_only_for_stem_jobs(tmp_path, monkeypatch, tool, wan
     assert (got["stem_splitter"] == "SP") is wants_stems
     assert (got["instruments"] == "IN") is wants_stems
     assert got["crowd"] == "CR"
+
+
+def test_load_instruments_only_piano_now(tmp_path, monkeypatch):
+    """현악 트랙은 뺀다(12-13 대표: 솔로로 들으면 일렉기타가 나오고 현악 대부분은 '그 밖'에 있음)."""
+    from mrengine import instruments
+
+    (tmp_path / "stem_piano.pt").write_bytes(b"x")
+    (tmp_path / "stem_strings.pt").write_bytes(b"x")
+    monkeypatch.setattr(instruments, "RoformerExtractor", lambda k, p, d: k)
+    assert instruments.load_instruments(device="cpu", model_dir=tmp_path) == {"piano": "piano"}

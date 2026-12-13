@@ -10,9 +10,9 @@ const ko = {
     voiceCutTitle: "보컬제거 · MR 만들기 (무료 Beta)",
     voiceCutDesc:
       "노래 파일을 올리면 AI가 보컬을 지우고 MR을 만듭니다. 보컬과 함께 비어 버린 반주는 원곡에서 복구해 합창곡도 꽉 찬 MR로. 로그인 없이 무료 Beta.",
-    stemTitle: "악기 분리 (Stem) · 보컬·드럼·베이스·피아노·현악",
+    stemTitle: "악기 분리 (Stem) · 보컬·드럼·베이스·피아노",
     stemDesc:
-      "보컬·드럼·베이스·피아노·현악·그 밖의 악기로 나누는 AI 음원 분리(Stem). 합창 구간까지 복구한 반주를 나눠 트랙별로 듣고 MP3로 받을 수 있습니다. 로그인 없이 무료 Beta.",
+      "보컬·드럼·베이스·피아노·그 밖의 악기로 나누는 AI 음원 분리(Stem). 합창 구간까지 복구한 반주를 나눠 트랙별로 듣고 MP3로 받을 수 있습니다. 로그인 없이 무료 Beta.",
     balanceTitle: "볼륨 밸런싱 — 준비 중",
     balanceDesc: "여러 오디오 파일의 음량을 하나로 맞추는 볼륨 밸런싱. 지금은 준비 중.",
     guidesTitle: "MR·보컬제거 가이드",
@@ -36,7 +36,7 @@ const ko = {
     cutButton: "보컬 제거 시작",
     stemTitle: "악기 분리",
     stemDesc:
-      "보컬·드럼·베이스·피아노·현악·그 밖의 악기로 나누고, 손상된 부분은 같은 복원 엔진으로 다듬어 편집과 믹싱의 폭을 넓힙니다.",
+      "보컬·드럼·베이스·피아노·그 밖의 악기로 나누고, 손상된 부분은 같은 복원 엔진으로 다듬어 편집과 믹싱의 폭을 넓힙니다.",
     stemButton: "악기 분리 보기",
     balanceTitle: "볼륨 밸런싱",
     balanceDesc: "다수의 오디오 파일을 분석해 음량 차이를 자동으로 보정하고, 전체 파일을 일관된 볼륨으로 정돈합니다.",
@@ -53,8 +53,8 @@ const ko = {
   },
   stem: {
     h1: "악기 분리 (Stem)",
-    p1: "보컬, 드럼, 베이스, 피아노, 현악, 그 밖 악기로 나눠 들어 보고 받을 수 있어요.",
-    p2: "곡을 한 번 올리면 6트랙과 MR이 함께 만들어져요. 합창 구간을 복구한 MR을 나누기 때문에 트랙도 꽉 차 있어요.",
+    p1: "보컬, 드럼, 베이스, 피아노, 그 밖 악기로 나눠 들어 보고 받을 수 있어요. 기타·현악·신스 등은 '그 밖 악기'에 함께 들어 있어요.",
+    p2: "곡을 한 번 올리면 5트랙과 MR이 함께 만들어져요. 합창 구간을 복구한 MR을 나누기 때문에 트랙도 꽉 차 있어요.",
     go: "곡 올리러 가기",
   },
   balance: {
@@ -90,7 +90,7 @@ const ko = {
     logout: "로그아웃",
     h1: "보컬 제거",
     stemH1: "악기 분리(Stem)",
-    stemSub: "곡을 올리면 보컬·드럼·베이스·피아노·현악·그 밖 악기 6트랙으로 나눠 드려요. MR도 함께 만들어져요.",
+    stemSub: "곡을 올리면 보컬·드럼·베이스·피아노·그 밖 악기 5트랙으로 나눠 드려요. MR도 함께 만들어져요.",
     notice:
       "라이브 실황 음원은 일부 구간이 잠깐 끊겨 들릴 수 있어요. 스튜디오 음원에서 가장 좋은 결과가 나옵니다. 본인이 사용 권한을 가진 음원만 올려 주세요. 올린 파일과 결과는 24시간 뒤 삭제됩니다.",
     anonNotice: " 로그인하지 않으면 이 브라우저에서만 내 작업이 보입니다. 한 번에 3곡까지 대기열에 올릴 수 있어요.",
@@ -270,9 +270,9 @@ const en: Dict = {
     voiceCutTitle: "Vocal Remover · Make an Instrumental (Free Beta)",
     voiceCutDesc:
       "Upload a song and AI removes the vocals to make an instrumental. The backing that goes hollow with the vocals is restored from the original mix, so even choir songs stay full. Free Beta, no sign-up.",
-    stemTitle: "Stem Separation · Vocals, Drums, Bass, Piano, Strings",
+    stemTitle: "Stem Separation · Vocals, Drums, Bass, Piano",
     stemDesc:
-      "AI stem separation into vocals, drums, bass, piano, strings and other instruments. The restored accompaniment is split so you can listen to each track and download MP3s. Free Beta, no sign-up.",
+      "AI stem separation into vocals, drums, bass, piano and other instruments. The restored accompaniment is split so you can listen to each track and download MP3s. Free Beta, no sign-up.",
     balanceTitle: "Volume Balancing — Coming Soon",
     balanceDesc: "Match the loudness of many audio files at once. Coming soon.",
     guidesTitle: "Guides: Vocal Removal and Backing Tracks",
@@ -296,7 +296,7 @@ const en: Dict = {
     cutButton: "Remove vocals",
     stemTitle: "Stem Separation",
     stemDesc:
-      "Split into vocals, drums, bass, piano, strings and other instruments, with damaged parts polished by the same restoration engine — more room for editing and mixing.",
+      "Split into vocals, drums, bass, piano and other instruments, with damaged parts polished by the same restoration engine — more room for editing and mixing.",
     stemButton: "See stem separation",
     balanceTitle: "Volume Balancing",
     balanceDesc: "Analyzes many audio files, corrects loudness differences automatically, and evens them out to a consistent volume.",
@@ -313,8 +313,8 @@ const en: Dict = {
   },
   stem: {
     h1: "Stem Separation",
-    p1: "Split a song into vocals, drums, bass, piano, strings, and other instruments to listen and download.",
-    p2: "Upload a song once and you get the 4 stems and the backing track together. The stems are split from the restored track, so they stay full through the choir.",
+    p1: "Split a song into vocals, drums, bass, piano and other instruments to listen and download. Guitar, strings, synths and the like stay together in 'other'.",
+    p2: "Upload a song once and you get the 5 stems and the backing track together. The stems are split from the restored track, so they stay full through the choir.",
     go: "Upload a song",
   },
   balance: {
@@ -350,7 +350,7 @@ const en: Dict = {
     logout: "Log out",
     h1: "Vocal Remover",
     stemH1: "Stem Separation",
-    stemSub: "Upload a song and we split it into 6 tracks: vocals, drums, bass, piano, strings, and other instruments. An instrumental is made too.",
+    stemSub: "Upload a song and we split it into 5 tracks: vocals, drums, bass, piano and other instruments. An instrumental is made too.",
     notice:
       "Live recordings may sound briefly cut in places; studio recordings give the best results. Only upload audio you have the right to use. Uploads and results are deleted after 24 hours.",
     anonNotice: " Without logging in, your jobs are visible only in this browser. You can queue up to 3 songs at a time.",

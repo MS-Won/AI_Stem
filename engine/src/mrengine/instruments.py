@@ -12,7 +12,9 @@ import numpy as np
 
 MODEL_DIR = Path(__file__).resolve().parents[2] / "models"
 CFG = MODEL_DIR / "vocals_mel_band_roformer.yaml"
-INSTRUMENT_WEIGHTS = {"piano": "stem_piano.pt", "strings": "stem_strings.pt"}
+# 현악(stem_strings.pt, str5)은 12-13 대표 판정으로 뺐다: 솔로로 들으면 일렉기타가 섞이고 현악 대부분은 '그 밖'에 남음.
+# 다시 학습(기타·신스를 '현악 아님'으로)해 청취 합격하면 여기에 되돌린다.
+INSTRUMENT_WEIGHTS = {"piano": "stem_piano.pt"}
 CHUNK = 352800  # 8초, 연구 추론과 같다
 
 
@@ -85,7 +87,7 @@ def split_instruments(other: np.ndarray, extractors: dict[str, RoformerExtractor
 
 
 def load_instruments(device: str = "cuda", model_dir: Path = MODEL_DIR) -> dict[str, RoformerExtractor] | None:
-    """가중치 파일이 모두 있으면 로드(피아노 → 현악 순서). 하나라도 없으면 None(Stem은 4트랙)."""
+    """가중치 파일이 모두 있으면 로드(지금은 피아노만). 하나라도 없으면 None(Stem은 4트랙)."""
     paths = {k: model_dir / f for k, f in INSTRUMENT_WEIGHTS.items()}
     if not all(p.exists() for p in paths.values()):
         return None
