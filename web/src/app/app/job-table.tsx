@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { estimateProgress, resultState } from "@/lib/job-view";
-import { dict, fill, type AppTool, type Dict } from "@/lib/dict";
+import { dict, fill, jobToolLabel, type AppTool, type Dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
 import { countJobs, filterJobs, jobFilterOf, listHref, STATUS_FILTERS, type StatusFilter } from "@/lib/job-list";
 import { jobCardKind } from "@/lib/job-names";
@@ -121,11 +121,11 @@ export function JobTable({
                     <td className="max-w-[260px] px-3 py-3 sm:max-w-[360px]">
                       <JobName id={job.id} name={job.original_name} className={`block truncate font-semibold ${dim ? "text-text-sub" : ""}`} />
                       <span className="text-xs text-ink-dimmer sm:hidden">
-                        {job.tool === "stem" ? t.toolStem : t.toolMr} · {when(job.created_at, lang)}
+                        {jobToolLabel(job, t)} · {when(job.created_at, lang)}
                       </span>
                     </td>
                     <td className="hidden px-3 py-3 whitespace-nowrap text-text-sub sm:table-cell">
-                      {job.tool === "stem" ? t.toolStem : t.toolMr}
+                      {jobToolLabel(job, t)}
                     </td>
                     <td className="px-3 py-3">
                       <Status job={job} now={now} t={t} />

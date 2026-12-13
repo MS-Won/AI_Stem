@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { estimateProgress, type JobStatus } from "@/lib/job-view";
-import { dict, fill, type Dict } from "@/lib/dict";
+import { dict, fill, jobToolLabel, type Dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
 import { jobCardKind } from "@/lib/job-names";
 import { CancelButton } from "./cancel-button";
@@ -13,16 +13,17 @@ export type JobCard = {
   started_at: string | null;
   error: string | null;
   tool: "mr" | "stem";
+  crowd?: boolean | null;
   files_deleted_at: string | null;
   expires_at: string;
   queuePosition: number | null;
 };
 
 /** 어느 메뉴에서 만든 작업인지(MR 분리 / 악기 분리). */
-function ToolBadge({ tool, t }: { tool: JobCard["tool"]; t: Dict["jobs"] }) {
+function ToolBadge({ job, t }: { job: Pick<JobCard, "tool" | "crowd">; t: Dict["jobs"] }) {
   return (
     <span className="flex-none rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-text-sub">
-      {tool === "stem" ? t.toolStem : t.toolMr}
+      {jobToolLabel(job, t)}
     </span>
   );
 }
@@ -30,7 +31,7 @@ function ToolBadge({ tool, t }: { tool: JobCard["tool"]; t: Dict["jobs"] }) {
 function Title({ job, t, dim = false }: { job: JobCard; t: Dict["jobs"]; dim?: boolean }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <ToolBadge tool={job.tool} t={t} />
+      <ToolBadge job={job} t={t} />
       <JobName id={job.id} name={job.original_name} className={`text-[17px] font-semibold break-all ${dim ? "text-text-sub" : ""}`} />
     </span>
   );
@@ -67,7 +68,7 @@ function ActiveCard({ job, now, workerAsleep, t }: { job: JobCard; now: Date; wo
     <div className="flex flex-col gap-6 rounded-[20px] border border-line bg-surface p-5 sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2.5">
-          <ToolBadge tool={job.tool} t={t} />
+          <ToolBadge job={job} t={t} />
           <JobName id={job.id} name={job.original_name} className="text-lg font-bold break-all sm:text-xl" />
         </span>
         <span className="font-mono text-[13px] text-ink-dimmer">{meta}</span>

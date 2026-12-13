@@ -15,7 +15,7 @@ from mrengine.worker.store import MAX_UPLOAD_BYTES, JobStore
 
 log = logging.getLogger("mrengine.worker")
 
-EngineFn = Callable[..., dict]  # (입력, 출력 폴더, 취소 여부, tool=작업 종류) → report
+EngineFn = Callable[..., dict]  # (입력, 출력 폴더, 취소 여부, tool=작업 종류, crowd=관객 소리 지우기) → report
 
 ALLOWED_EXTS = {".mp3", ".wav", ".flac", ".m4a"}  # web/src/lib/audio-file.ts의 ALLOWED_EXTS와 같게
 RETRY_DELAYS_S = (5, 10, 20, 40, 60)  # 완료/실패 기록이 네트워크 오류로 막혔을 때 약 2분 동안 다시 시도
@@ -128,7 +128,7 @@ def process_one(
         inp = work / f"input{ext}"
         store.download_input(job.input_path, inp)
         log.info("처리 시작 %s", job.id)  # 원래 파일 이름은 로그에 남기지 않는다(처리방침 24시간 약속)
-        report = engine(inp, work / "out", lambda: _canceled(store, job.id), tool=job.tool)
+        report = engine(inp, work / "out", lambda: _canceled(store, job.id), tool=job.tool, crowd=job.crowd)
         if _canceled(store, job.id):
             raise JobCanceled()
         paths = _upload_outputs(store, work / "out", f"{job.user_id}/{job.id}", report)

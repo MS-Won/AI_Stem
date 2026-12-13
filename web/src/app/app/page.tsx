@@ -42,7 +42,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/app">, "searchParams
     supabase.from("profiles").select("credits").eq("id", auth.user.id).single(),
     supabase
       .from("jobs")
-      .select("id, status, original_name, started_at, error, tool, files_deleted_at, expires_at, created_at")
+      .select("id, status, original_name, started_at, error, tool, crowd, files_deleted_at, expires_at, created_at")
       .order("created_at", { ascending: false }),
     supabase.from("worker_status").select("last_seen").maybeSingle(),
   ]);

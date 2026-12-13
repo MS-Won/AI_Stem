@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DICTS, appHeading, appLoginHref, appToolOf, fill } from "@/lib/dict";
+import { DICTS, appHeading, appLoginHref, appToolOf, fill, jobToolLabel } from "@/lib/dict";
 
 function leaves(v: unknown, path = ""): [string, string][] {
   if (typeof v === "string") return [[path, v]];
@@ -56,5 +56,20 @@ describe("작업 화면 도구(tool=stem)", () => {
   it("로그인 후 돌아올 주소에 도구가 남는다", () => {
     expect(appLoginHref("mr")).toBe("/login?next=/app");
     expect(appLoginHref("stem")).toBe("/login?next=%2Fapp%3Ftool%3Dstem");
+  });
+});
+
+describe("작업 종류 표시", () => {
+  it("관객 소리 지우기를 고른 작업은 표시가 붙는다(12-14)", () => {
+    expect(jobToolLabel({ tool: "mr", crowd: false }, DICTS.ko.jobs)).toBe("MR 분리");
+    expect(jobToolLabel({ tool: "mr", crowd: true }, DICTS.ko.jobs)).toBe("MR 분리 · 관객 소리 지움");
+    expect(jobToolLabel({ tool: "stem", crowd: true }, DICTS.en.jobs)).toBe("Stem split · Crowd removed");
+    expect(jobToolLabel({ tool: "stem" }, DICTS.ko.jobs)).toBe("악기 분리");
+  });
+
+  it("업로드 화면에 관객 소리 지우기 선택과 주의 문구가 있다", () => {
+    expect(DICTS.ko.drop.crowd).toContain("관객 소리 지우기");
+    expect(DICTS.ko.drop.crowdHint).toContain("합창");
+    expect(DICTS.en.drop.crowd).toMatch(/crowd/i);
   });
 });

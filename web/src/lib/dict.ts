@@ -32,11 +32,11 @@ const ko = {
     soon: "준비 중",
     cutTitle: "보컬 제거",
     cutDesc:
-      "AI가 보컬을 분리하고, 그 자리에서 함께 사라진 반주를 원곡 믹스에서 다시 채웁니다. 남은 보컬도 한 번 더 찾아 줄여 더 깨끗한 MR을 만듭니다.",
+      "AI가 보컬을 분리하고, 그 자리에서 함께 사라진 반주를 원곡 믹스에서 다시 채웁니다. 남은 보컬도 한 번 더 찾아 줄여 더 깨끗한 MR을 만듭니다. 공연 실황이라면 '관객 소리 지우기'로 박수·환호까지 걷어 낼 수 있어요.",
     cutButton: "보컬 제거 시작",
     stemTitle: "악기 분리",
     stemDesc:
-      "보컬·드럼·베이스·피아노·그 밖의 악기로 나누고, 손상된 부분은 같은 복원 엔진으로 다듬어 편집과 믹싱의 폭을 넓힙니다.",
+      "보컬·드럼·베이스·피아노·그 밖의 악기로 나누고, 손상된 부분은 같은 복원 엔진으로 다듬어 편집과 믹싱의 폭을 넓힙니다. 라이브 곡은 박수·환호를 지운 뒤 나눌 수 있어요.",
     stemButton: "악기 분리 보기",
     balanceTitle: "볼륨 밸런싱",
     balanceDesc: "다수의 오디오 파일을 분석해 음량 차이를 자동으로 보정하고, 전체 파일을 일관된 볼륨으로 정돈합니다.",
@@ -49,7 +49,7 @@ const ko = {
     drop: "여기를 눌러 곡을 올리세요 — MP3, WAV, FLAC, M4A (50MB 이하)",
     upload: "업로드",
     beta: "지금은 Beta — 로그인 없이 무료로 쓸 수 있습니다. 결과 파일은 24시간 뒤 지워집니다.",
-    live: "라이브·실황 녹음은 일부 구간이 끊겨 들릴 수 있습니다. 스튜디오 음원을 권장합니다.",
+    live: "라이브·실황 녹음은 업로드할 때 '관객 소리 지우기'를 켜면 박수·환호를 줄일 수 있어요. 일부 구간이 끊겨 들릴 수 있어 스튜디오 음원을 권장합니다.",
   },
   stem: {
     h1: "악기 분리 (Stem)",
@@ -117,6 +117,8 @@ const ko = {
     picked: "고른 곡",
     start: "보컬 제거 시작",
     other: "다른 곡 고르기",
+    crowd: "관객 소리 지우기 (라이브 곡)",
+    crowdHint: "공연 녹음의 박수·환호를 줄입니다. 시간이 조금 더 걸려요. 노래와 겹친 떼창은 남을 수 있고, 스튜디오 합창곡에서는 합창이 일부 줄 수 있어요.",
   },
   errors: {
     badType: "mp3, wav, flac, m4a 파일만 올릴 수 있습니다.",
@@ -146,6 +148,7 @@ const ko = {
     expired: "24시간이 지나 파일 삭제됨",
     toolMr: "MR 분리",
     toolStem: "악기 분리",
+    crowdTag: "관객 소리 지움",
     filters: { all: "전체", active: "작업 중", done: "완료", failed: "실패·취소" },
     colName: "파일 이름",
     colTool: "작업",
@@ -292,11 +295,11 @@ const en: Dict = {
     soon: "Coming soon",
     cutTitle: "Vocal Removal",
     cutDesc:
-      "AI separates the vocals, then refills the accompaniment that vanished with them using the original mix. It also hunts down leftover vocals for a cleaner instrumental.",
+      "AI separates the vocals, then refills the accompaniment that vanished with them using the original mix. It also hunts down leftover vocals for a cleaner instrumental. For concert recordings, turn on 'Remove crowd noise' to clear out applause and cheering too.",
     cutButton: "Remove vocals",
     stemTitle: "Stem Separation",
     stemDesc:
-      "Split into vocals, drums, bass, piano and other instruments, with damaged parts polished by the same restoration engine — more room for editing and mixing.",
+      "Split into vocals, drums, bass, piano and other instruments, with damaged parts polished by the same restoration engine — more room for editing and mixing. Live songs can have applause and cheering removed before splitting.",
     stemButton: "See stem separation",
     balanceTitle: "Volume Balancing",
     balanceDesc: "Analyzes many audio files, corrects loudness differences automatically, and evens them out to a consistent volume.",
@@ -309,7 +312,7 @@ const en: Dict = {
     drop: "Tap here to upload a song — MP3, WAV, FLAC, M4A (up to 50MB)",
     upload: "Upload",
     beta: "Free Beta — no sign-up. Result files are deleted after 24 hours.",
-    live: "Live recordings may sound briefly cut in places. Studio recordings work best.",
+    live: "For live recordings, turn on 'Remove crowd noise' when uploading to reduce applause and cheering. Some parts may sound briefly cut, so studio recordings work best.",
   },
   stem: {
     h1: "Stem Separation",
@@ -377,6 +380,8 @@ const en: Dict = {
     picked: "Selected song",
     start: "Start",
     other: "Choose another",
+    crowd: "Remove crowd noise (live recordings)",
+    crowdHint: "Reduces applause and cheering in concert recordings. Takes a little longer. Crowd singing over the song may remain, and in studio choir songs some of the choir may be reduced.",
   },
   errors: {
     badType: "Only mp3, wav, flac and m4a files can be uploaded.",
@@ -406,6 +411,7 @@ const en: Dict = {
     expired: "Files deleted after 24 hours",
     toolMr: "Vocal removal",
     toolStem: "Stem split",
+    crowdTag: "Crowd removed",
     filters: { all: "All", active: "In progress", done: "Done", failed: "Failed/canceled" },
     colName: "File name",
     colTool: "Task",
@@ -537,6 +543,12 @@ export type AppTool = "mr" | "stem";
 export function appToolOf(param: string | string[] | undefined): AppTool {
   const v = Array.isArray(param) ? param[0] : param;
   return v === "stem" ? "stem" : "mr";
+}
+
+/** 작업 목록의 작업 종류 표시. 관객 소리 지우기를 고른 작업은 표시를 붙인다(12-14). */
+export function jobToolLabel(job: { tool: string; crowd?: boolean | null }, t: Dict["jobs"]): string {
+  const base = job.tool === "stem" ? t.toolStem : t.toolMr;
+  return job.crowd ? `${base} · ${t.crowdTag}` : base;
 }
 
 export function appHeading(lang: Lang, tool: AppTool): { h1: string; sub: string | null } {

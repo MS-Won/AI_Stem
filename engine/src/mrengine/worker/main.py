@@ -122,6 +122,22 @@ def load_crowd_remover(tmp_root: Path, factory=None):
     return remover
 
 
+def lazy_crowd_remover(tmp_root: Path, factory=None) -> Callable[[], object]:
+    """관객 제거 모델을 처음 고른 작업이 올 때 불러와 계속 쓴다(모델 0.9GB, RAM 16GB라 미리 올리지 않음).
+    불러오기가 실패하면 None을 주고, 다음 작업 때 다시 시도한다."""
+    box: list = []
+
+    def get():
+        if not box:
+            remover = load_crowd_remover(tmp_root, factory)
+            if remover is None:
+                return None
+            box.append(remover)
+        return box[0]
+
+    return get
+
+
 def load_instrument_models(loader=None):
     """피아노·현악 모델(Stem v2)을 불러온다. 없거나 실패하면 None → Stem은 4트랙(덤이라 워커는 계속)."""
     if loader is None:
@@ -147,21 +163,29 @@ def build_engine(tmp_root: Path) -> EngineFn:
     log.info("모델 로드 완료: %s", ", ".join(DEFAULT_MODELS))
     splitter = load_stem_splitter(tmp_root)
     instruments = load_instrument_models() if splitter is not None else None
-    # 관객 제거는 아직 켜지 않는다: 스튜디오 합창곡에서 복구한 합창까지 지워(12-13 측정) 방식 결정 전
-    crowd = None
+    # 관객 제거는 사용자가 고른 작업에만(12-14 대표): 스튜디오 합창곡에선 복구한 합창까지 지울 수 있어(12-13 측정) 기본으로 켜지 않는다
+    crowd = lazy_crowd_remover(tmp_root)
 
     return make_engine(separators, cfg, splitter, instruments, crowd)
 
 
 def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None) -> EngineFn:
-    """작업 종류별 엔진. 보컬 제거(mr)는 MR·보컬만, 악기 분리(stem)일 때만 Stem 트랙을 만든다(대표 12-13: 낭비)."""
+    """작업 종류별 엔진. 보컬 제거(mr)는 MR·보컬만, 악기 분리(stem)일 때만 Stem 트랙을 만든다(대표 12-13: 낭비).
+    crowd는 관객 제거기를 돌려주는 함수(처음 쓸 때 로드). 작업이 '관객 소리 지우기'를 골랐을 때만 쓴다(12-14)."""
     from mrengine import pipeline
 
-    def run(inp: Path, out: Path, should_stop, tool: str = "mr") -> dict:
+    load_crowd = crowd
+
+    def run(inp: Path, out: Path, should_stop, tool: str = "mr", crowd: bool = False) -> dict:
+        crowd_on = crowd
         stem = tool == "stem"
-        return pipeline.run_pipeline(inp, out, separators, cfg, should_stop=should_stop,
-                                     stem_splitter=splitter if stem else None,
-                                     instruments=instruments if stem else None, crowd=crowd)
+        remover = load_crowd() if (crowd_on and load_crowd is not None) else None
+        report = pipeline.run_pipeline(inp, out, separators, cfg, should_stop=should_stop,
+                                       stem_splitter=splitter if stem else None,
+                                       instruments=instruments if stem else None, crowd=remover)
+        if crowd_on and remover is None:
+            report["crowd_skipped"] = "model_unavailable"
+        return report
 
     return run
 

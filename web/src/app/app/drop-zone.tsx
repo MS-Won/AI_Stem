@@ -31,6 +31,7 @@ export function DropZone({
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
   const [picked, setPicked] = useState<File | null>(null);
+  const [crowd, setCrowd] = useState(false); // 관객 소리 지우기(12-14): 라이브 곡용 선택. 기본 꺼짐
   const noCredits = !unlimited && credits < 1;
   const [message, setMessage] = useState<string | null>(noCredits ? t.errors.noCredits : null);
   const disabled = busy || noCredits;
@@ -68,6 +69,7 @@ export function DropZone({
           p_input_path: inputPath,
           p_original_name: originalName,
           p_tool: tool,
+          p_crowd: crowd,
         });
         if (!r.error) saveNames(rememberNames(loadNames(), [{ id: jobId, original_name: originalName }]));
         return r;
@@ -144,6 +146,19 @@ export function DropZone({
           </div>
         </div>
       )}
+      <label className="flex cursor-pointer items-start gap-3 rounded-[20px] border border-line bg-surface p-4 sm:p-5">
+        <input
+          type="checkbox"
+          checked={crowd}
+          disabled={busy}
+          onChange={(e) => setCrowd(e.target.checked)}
+          className="mt-1 h-5 w-5 flex-none accent-[var(--accent)]"
+        />
+        <span className="flex flex-col gap-1">
+          <span className="font-semibold">{t.drop.crowd}</span>
+          <span className="text-sm text-text-sub">{t.drop.crowdHint}</span>
+        </span>
+      </label>
       {message && (
         <p role="alert" className="text-accent">
           {message}

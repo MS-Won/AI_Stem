@@ -9,7 +9,7 @@ def job(i):
     return Job(id=f"j-{i}", user_id="u", input_path=f"u/j-{i}/input.mp3", original_name="a.mp3")
 
 
-def ok_engine(inp, out, should_stop=lambda: False, tool="mr"):
+def ok_engine(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
     out.mkdir(parents=True, exist_ok=True)
     for n in ["mr_restored.mp3", "mr_restored.wav", "mr_baseline.mp3", "vocals.mp3", "report.json"]:
         (out / n).write_bytes(b"x")
@@ -148,11 +148,68 @@ def test_engine_splits_stems_only_for_stem_jobs(tmp_path, monkeypatch, tool, wan
 
     got = {}
     monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: got.update(k) or {"ok": True})
-    run = make_engine(["sep"], "cfg", splitter="SP", instruments="IN", crowd="CR")
+    run = make_engine(["sep"], "cfg", splitter="SP", instruments="IN", crowd=lambda: "CR")
     assert run(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool=tool) == {"ok": True}
     assert (got["stem_splitter"] == "SP") is wants_stems
     assert (got["instruments"] == "IN") is wants_stems
-    assert got["crowd"] == "CR"
+    assert got["crowd"] is None  # 관객 소리 지우기는 사용자가 고른 작업에만(12-14)
+
+
+@pytest.mark.parametrize("tool", ["mr", "stem"])
+def test_engine_removes_crowd_only_when_job_asks(tmp_path, monkeypatch, tool):
+    from mrengine import pipeline
+    from mrengine.worker.main import make_engine
+
+    got = {}
+    loads = []
+    monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: got.update(k) or {})
+    run = make_engine(["sep"], "cfg", crowd=lambda: loads.append(1) or "CR")
+    run(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool=tool, crowd=True)
+    assert got["crowd"] == "CR" and loads == [1]
+
+
+def test_engine_reports_when_crowd_model_unavailable(tmp_path, monkeypatch):
+    from mrengine import pipeline
+    from mrengine.worker.main import make_engine
+
+    monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: {"x": 1})
+    run = make_engine(["sep"], "cfg", crowd=lambda: None)
+    assert run(tmp_path / "i.mp3", tmp_path / "o", lambda: False, crowd=True) == {
+        "x": 1, "crowd_skipped": "model_unavailable"}
+
+
+def test_lazy_crowd_loads_once(tmp_path):
+    from mrengine.worker.main import lazy_crowd_remover
+
+    calls = []
+    get = lazy_crowd_remover(tmp_path, factory=lambda *a: calls.append(a) or "cr")
+    assert calls == []  # 워커 시작 때는 불러오지 않는다(RAM 16GB, 고른 작업이 올 때만)
+    assert get() == "cr" and get() == "cr"
+    assert len(calls) == 1
+
+
+def test_lazy_crowd_retries_after_failure(tmp_path):
+    from mrengine.worker.main import lazy_crowd_remover
+
+    n = []
+
+    def flaky(*a):
+        n.append(1)
+        if len(n) == 1:
+            raise OSError("gpu busy")
+        return "cr"
+
+    get = lazy_crowd_remover(tmp_path, factory=flaky)
+    assert get() is None
+    assert get() == "cr"
+
+
+def test_supabase_job_reads_crowd():
+    from mrengine.worker.supabase_store import _job
+
+    row = {"id": "j", "user_id": "u", "input_path": "u/j/input.mp3", "original_name": "a.mp3"}
+    assert _job(row).crowd is False
+    assert _job({**row, "crowd": True}).crowd is True
 
 
 def test_load_instruments_only_piano_now(tmp_path, monkeypatch):

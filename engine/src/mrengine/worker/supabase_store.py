@@ -13,7 +13,7 @@ from mrengine.worker.store import Job
 
 def _job(row: dict) -> Job:
     return Job(id=row["id"], user_id=row["user_id"], input_path=row["input_path"], original_name=row["original_name"],
-               tool=row.get("tool") or "mr")
+               tool=row.get("tool") or "mr", crowd=bool(row.get("crowd")))
 
 
 def _key_request(row: dict) -> KeyRequest:
