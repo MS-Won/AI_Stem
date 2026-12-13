@@ -49,8 +49,8 @@ describe("작업 화면 도구(tool=stem)", () => {
       sub: "곡을 올리면 보컬·드럼·베이스·피아노·현악·그 밖 악기 6트랙으로 나눠 드려요. MR도 함께 만들어져요.",
     });
     expect(appHeading("en", "stem").h1).toBe("Stem Separation");
-    expect(appHeading("ko", "mr")).toEqual({ h1: "MR 만들기", sub: null });
-    expect(appHeading("en", "mr")).toEqual({ h1: "Make an instrumental", sub: null });
+    expect(appHeading("ko", "mr")).toEqual({ h1: "보컬 제거", sub: null });
+    expect(appHeading("en", "mr")).toEqual({ h1: "Vocal Remover", sub: null });
   });
 
   it("로그인 후 돌아올 주소에 도구가 남는다", () => {

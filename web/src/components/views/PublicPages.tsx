@@ -58,7 +58,7 @@ export function HomeView({ lang }: { lang: Lang }) {
 
         <div className="w-full max-w-5xl flex flex-col sm:flex-row gap-5">
           <FeatureBox
-            href={p("/voice-cut")}
+            href="/app"
             badge={h.available}
             available
             variant="cut"
@@ -68,7 +68,7 @@ export function HomeView({ lang }: { lang: Lang }) {
             button={h.cutButton}
           />
           <FeatureBox
-            href={p("/stem")}
+            href="/app?tool=stem"
             badge={h.available}
             available
             variant="stem"
@@ -142,12 +142,13 @@ export function VoiceCutView({ lang }: { lang: Lang }) {
               {v.p2}
             </p>
           </div>
-          <div className="rounded-xl border border-dashed border-line bg-surface px-6 py-14 flex flex-col items-center gap-3 text-center">
+          <Link
+            href="/app"
+            className="rounded-xl border border-dashed border-line bg-surface px-6 py-14 flex flex-col items-center gap-3 text-center no-underline hover:border-accent"
+          >
             <span className="text-ink-dim text-sm">{v.drop}</span>
-            <Link href="/app" className="font-mono text-xs rounded-full px-4 py-2 bg-accent text-accent-ink font-semibold">
-              [ {v.upload} ]
-            </Link>
-          </div>
+            <span className="font-mono text-xs rounded-full px-4 py-2 bg-accent text-accent-ink font-semibold">[ {v.upload} ]</span>
+          </Link>
           <p className="font-mono text-xs text-ink-dimmer">{v.beta}</p>
           <div className="flex items-start gap-2 rounded-lg border border-line px-4 py-3">
             <span aria-hidden className="text-accent">⚠</span>
