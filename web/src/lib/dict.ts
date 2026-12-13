@@ -252,7 +252,7 @@ const ko = {
   },
   login: {
     h1: "로그인",
-    lead: "가입하면 2곡을 무료로 만들 수 있습니다.",
+    lead: "로그인하면 작업한 곡을 보관하고, 어느 기기에서나 다시 받을 수 있습니다. 결과 파일은 최대 24시간 보관됩니다.",
     failed: "로그인에 실패했습니다. 다시 시도해 주세요.",
     moving: "이동 중…",
     google: "Google로 계속하기",
@@ -513,7 +513,7 @@ const en: Dict = {
   },
   login: {
     h1: "Log in",
-    lead: "Sign up to make 2 songs for free.",
+    lead: "Log in to keep your finished songs and download them again from any device. Result files are kept for up to 24 hours.",
     failed: "Login failed. Please try again.",
     moving: "Redirecting…",
     google: "Continue with Google",
