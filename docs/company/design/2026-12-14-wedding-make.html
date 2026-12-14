@@ -97,6 +97,10 @@ a{color:inherit}
 .summary b{font:400 22px var(--f-ko)}
 
 .tier{margin-left:6px;padding:1px 6px;background:var(--ink-700);color:#fff;font:700 9px var(--f-label);letter-spacing:.12em}
+.extras{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.extras li{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--gray-200);padding:10px 12px}
+.extras p{margin:0;font-size:12px;color:#3a3a3a}
+@media (max-width:640px){.extras li{grid-template-columns:minmax(0,1fr)}}
 /* 3. 받기 */
 .files{list-style:none;margin:0;padding:0;border:1px solid var(--gray-200)}
 .files li{display:flex;align-items:center;gap:14px;padding:16px;border-top:1px solid var(--gray-200)}
@@ -247,11 +251,14 @@ footer b{color:#fff}
   <div class="block">
     <h3>더 다듬고 싶다면</h3>
     <div class="muted">아래 항목은 담당자가 직접 편집해 드려요. 고르면 요금제가 바뀌는 것을 먼저 알려 드려요. 지금 Beta 기간에는 무료예요.</div>
-    <div class="chips" role="group" aria-label="추가 편집">
-      <button class="chip">코러스 살리기 <span class="tier">Advanced</span></button>
-      <button class="chip">세밀한 간주 편집 <span class="tier">Advanced</span></button>
-      <button class="chip">두 곡 이어 붙이기 <span class="tier">Pro</span></button>
-    </div>
+    <ul class="extras" role="group" aria-label="추가 편집">
+      <li><button class="chip">코러스 살리기 <span class="tier">Advanced</span></button>
+        <p>보컬을 제거하면 함께 사라지는 코러스·화음을 살려, 원곡처럼 풍성한 MR로 만들어 드려요.</p></li>
+      <li><button class="chip">세밀한 간주 편집 <span class="tier">Advanced</span></button>
+        <p>간주를 마디에 맞춰 줄이거나, 후렴을 한 번 더 넣는 등 곡 구성을 원하시는 대로 바꿔 드려요.</p></li>
+      <li><button class="chip">두 곡 이어 붙이기 <span class="tier">Pro</span></button>
+        <p>두 곡을 한 MR로 자연스럽게 이어 드려요. 키와 이음새를 맞춰 끊김 없이 넘어가요.</p></li>
+    </ul>
   </div>
 
   <div class="block">
