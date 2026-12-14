@@ -83,6 +83,7 @@ def test_output_names_are_ascii():
         "mr_mp3": "wedding_mr_km2.mp3",
         "spare_mp3": "wedding_mr_spare_km3.mp3",
         "guide_mp3": "wedding_guide_km2.mp3",
+        "preview_mp3": "wedding_preview_km2.mp3",
     }
     assert output_names(0)["mr_wav"] == "wedding_mr_k0.wav"
     assert "spare_mp3" not in output_names(-6)
@@ -131,7 +132,7 @@ def test_render_package_writes_files_with_target_loudness(tmp_path):
         edit=Edit(keep=[(0.0, 3.0), (5.0, 8.0)], fade_out_s=3.0), key=0, guide_db=-12.0,
         shift=fake_shift,
     )
-    assert set(out) == {"mr_wav", "mr_mp3", "spare_mp3", "guide_mp3"}
+    assert set(out) == {"mr_wav", "mr_mp3", "spare_mp3", "guide_mp3", "preview_mp3"}
     for p in out.values():
         assert p.exists() and p.stat().st_size > 0
     y = load_audio(out["mr_wav"])
@@ -161,7 +162,34 @@ def test_render_package_real_key_shift_writes_wav_and_mp3(tmp_path):
     write_wav(tmp_path / "vocals.wav", tone(6, amp=0.1, f=660))
     out = render_package(tmp_path / "mr.wav", tmp_path / "vocals.wav", tmp_path / "out", edit=Edit(), key=-2)
     assert {p.name for p in out.values()} == {
-        "wedding_mr_km2.wav", "wedding_mr_km2.mp3", "wedding_mr_spare_km3.mp3", "wedding_guide_km2.mp3"}
+        "wedding_mr_km2.wav", "wedding_mr_km2.mp3", "wedding_mr_spare_km3.mp3", "wedding_guide_km2.mp3",
+        "wedding_preview_km2.mp3"}
     y = load_audio(out["mr_wav"])
     assert abs(y.shape[1] - mr.shape[1]) < SR * 0.05  # 키만 바뀌고 길이는 그대로
     assert not (tmp_path / "out" / "_work").exists()
+
+
+# --- 미리듣기 워터마크 (대표 결정 12-14: 30초 미리듣기 대신 전곡 + 'Ladida Wedding' 소리) ---
+
+def test_add_watermark_repeats_through_whole_song_and_stays_under_ceiling():
+    from mrengine.wedding import WATERMARK_EVERY_S, WATERMARK_FIRST_S, add_watermark
+    x = np.zeros((2, 60 * SR), dtype=np.float32)
+    mark = np.ones((1, SR // 2), dtype=np.float32)
+    y = add_watermark(x, mark)
+    assert y.shape == x.shape
+    assert np.abs(y).max() <= 0.89 + 1e-6
+    starts = np.arange(WATERMARK_FIRST_S, 60 - 0.5, WATERMARK_EVERY_S)
+    assert len(starts) >= 2
+    for s0 in starts:  # 곡 끝까지 반복해서 들린다
+        assert np.abs(y[:, int(s0 * SR) + 10]).max() > 0.01
+    assert np.abs(y[:, int((starts[0] - 1) * SR)]).max() == 0  # 그 사이는 원래 소리
+
+
+def test_watermark_asset_exists():
+    from mrengine.wedding import load_watermark
+    m = load_watermark()
+    assert m.ndim == 2 and m.shape[1] > SR // 2
+
+
+def test_output_names_include_preview():
+    assert output_names(-2)["preview_mp3"] == "wedding_preview_km2.mp3"

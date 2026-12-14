@@ -12,6 +12,8 @@
 - 키 변환은 기존 `keyshift`(rubberband, 피크 제한)를 쓴다. 순서: 편집 → 가이드 섞기 → 음량 → 키.
 - A1(MR ≤ 원곡)은 엔진 MR 규칙이다. 편집본 길이는 사용자가 고른 길이가 정답이다.
 
+- 미리듣기(12-14 대표): 전곡 + 'Ladida Wedding' 소리 워터마크 `wedding_preview_k….mp3`. 워터마크 음성은 Windows Zira로 만든 임시본, 출시 전 교체.
+
 ## 2단계 — DB·워커: 렌더 대기열
 - `jobs.tool`에 `'wedding'` 허용, 웨딩 작업은 Stem·관객 소리·baseline 건너뜀.
 - `render_requests`(작업, 편집 목록 JSON, 키, 가이드 dB, 상태, 결과 경로들) + claim/complete/fail RPC. 워커는 키 변환 스레드처럼 CPU 스레드에서 처리.

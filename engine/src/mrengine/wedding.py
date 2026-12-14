@@ -26,6 +26,13 @@ TARGET_LUFS = -14.0
 PEAK_CEILING = 0.89
 DEFAULT_GUIDE_DB = -12.0
 
+# 미리듣기: 30초 대신 전곡을 들려주되 'Ladida Wedding' 목소리를 일정 간격으로 넣는다(대표 결정 12-14).
+# 소리 파일은 Windows 음성(Zira)으로 만든 임시본이다. 출시 전 대표 목소리나 상업 사용이 확실한 음성으로 바꾼다.
+WATERMARK_FILE = Path(__file__).parent / "assets" / "watermark_ladida_wedding.wav"
+WATERMARK_FIRST_S = 8.0
+WATERMARK_EVERY_S = 20.0
+WATERMARK_PEAK = 0.45
+
 
 @dataclass
 class Edit:
@@ -82,6 +89,29 @@ def guide_mix(mr: np.ndarray, vocals: np.ndarray, vocal_db: float = DEFAULT_GUID
     return (mr + g * vocals).astype(np.float32)
 
 
+def load_watermark() -> np.ndarray:
+    return load_audio(WATERMARK_FILE)
+
+
+def add_watermark(x: np.ndarray, mark: np.ndarray) -> np.ndarray:
+    """곡 전체에 걸쳐 일정 간격으로 워터마크 소리를 얹는다. 피크는 PEAK_CEILING 아래로."""
+    m = mark.mean(axis=0) if mark.ndim == 2 else mark
+    peak = float(np.abs(m).max()) or 1.0
+    m = (m / peak * WATERMARK_PEAK).astype(np.float32)
+    y = x.astype(np.float32, copy=True)
+    n = y.shape[1]
+    t = WATERMARK_FIRST_S
+    while int(t * SR) < n:
+        a = int(t * SR)
+        b = min(a + m.shape[0], n)
+        y[:, a:b] += m[: b - a]
+        t += WATERMARK_EVERY_S
+    top = float(np.abs(y).max())
+    if top > PEAK_CEILING:
+        y *= PEAK_CEILING / top
+    return y
+
+
 def spare_key(key: int) -> int | None:
     k = key - 1
     return k if KEY_MIN <= k <= KEY_MAX else None
@@ -96,6 +126,7 @@ def output_names(key: int) -> dict[str, str]:
         "mr_wav": f"wedding_mr_{_k(key)}.wav",
         "mr_mp3": f"wedding_mr_{_k(key)}.mp3",
         "guide_mp3": f"wedding_guide_{_k(key)}.mp3",
+        "preview_mp3": f"wedding_preview_{_k(key)}.mp3",
     }
     s = spare_key(key)
     if s is not None:
@@ -173,6 +204,9 @@ def render_package(
             shift(main_wav, out["mr_wav"], key)
             shift(main_wav, out["mr_mp3"], key)
             shift(guide_wav, out["guide_mp3"], key)
+        # 미리듣기: 고른 키·길이 그대로의 전곡 + 워터마크(결제 전 들어 보기용)
+        final = load_audio(out["mr_wav"])
+        write_mp3(out["preview_mp3"], add_watermark(final, load_watermark()))
         if "spare_mp3" in out:
             shift(main_wav, out["spare_mp3"], spare_key(key))
         return out
