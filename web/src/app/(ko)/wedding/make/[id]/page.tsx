@@ -1,0 +1,164 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
+import { signedUrlTtl } from "@/lib/job-view";
+import { settingsFrom, planOf, fmtTime } from "@/lib/wedding";
+import { AutoRefresh } from "../../../app/auto-refresh";
+import { MakeShell } from "../shell";
+import { WeddingEditor } from "./editor";
+
+export const metadata: Metadata = { title: "축가 MR 만들기 · Ladida Wedding", robots: { index: false, follow: false } };
+
+export default function WeddingJobPage({ params }: PageProps<"/wedding/make/[id]">) {
+  return (
+    <Suspense fallback={<MakeShell step={2}><p className="muted">불러오는 중…</p></MakeShell>}>
+      <Body params={params} />
+    </Suspense>
+  );
+}
+
+type Render = { id: number; status: string; key: number; outputs: Record<string, string> | null; error: string | null; created_at: string };
+
+const FILES: { key: string; title: string; desc: (k: number) => string; ext: string }[] = [
+  { key: "mr_wav", title: "본식용 MR", desc: (k) => `${keyText(k)} · 식장 스피커에 맞춘 음량 · 가장 좋은 음질`, ext: "wav" },
+  { key: "mr_mp3", title: "본식용 MR (MP3)", desc: (k) => `${keyText(k)} · 휴대폰에 담기 좋은 크기`, ext: "mp3" },
+  { key: "guide_mp3", title: "연습용 MR", desc: () => "원곡 보컬 볼륨을 낮춰 따라 부르기 좋아요", ext: "mp3" },
+  { key: "spare_mp3", title: "한 키 낮은 MR", desc: (k) => `${keyText(k - 1)} · 당일 컨디션 대비`, ext: "mp3" },
+];
+
+function keyText(k: number) {
+  return k === 0 ? "원래 키" : `키 ${k > 0 ? "+" : "−"}${Math.abs(k)}`;
+}
+
+async function Body({ params }: Pick<PageProps<"/wedding/make/[id]">, "params">) {
+  const { id } = await params;
+  await connection();
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect("/wedding/make");
+  const { data: job } = await supabase
+    .from("jobs")
+    .select("id, status, tool, original_name, output_paths, report, error, expires_at, files_deleted_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (!job) notFound();
+  if (job.tool !== "wedding") redirect(`/app/jobs/${id}`);
+
+  if (job.status === "queued" || job.status === "processing") {
+    return (
+      <MakeShell step={1}>
+        <section className="card">
+          <div className="wait">
+            <div className="ring" aria-hidden="true" />
+            <div style={{ flex: 1 }}>
+              <h2 style={{ margin: 0 }}>{job.status === "queued" ? "차례를 기다리고 있어요" : "보컬을 제거하고 있어요"}</h2>
+              <div className="muted">
+                「{job.original_name}」 · 보통 2~4분 걸려요. 이 창을 닫아도 <Link href="/wedding/make">내 축가</Link>에서 이어 볼 수 있어요.
+              </div>
+              <div className="bar" role="progressbar" aria-label="처리 중" />
+            </div>
+          </div>
+        </section>
+        <AutoRefresh active />
+      </MakeShell>
+    );
+  }
+  if (job.status !== "done" || job.files_deleted_at || !job.output_paths || !job.report) {
+    return (
+      <MakeShell step={1}>
+        <section className="card">
+          <h2>{job.files_deleted_at ? "보관 기간이 지나 파일이 지워졌어요" : "MR을 만들지 못했어요"}</h2>
+          <p className="lead">{job.files_deleted_at ? "다시 올려 주시면 새로 만들어 드려요." : "파일이 손상됐거나 너무 길 수 있어요. 다른 파일로 다시 시도해 주세요."}</p>
+          <Link className="btn fill" href="/wedding/make">
+            다시 올리기
+          </Link>
+        </section>
+      </MakeShell>
+    );
+  }
+
+  const paths = job.output_paths as Record<string, string>;
+  const duration = (job.report as { duration_s: number }).duration_s;
+  const [{ data: draft }, { data: renders }] = await Promise.all([
+    supabase.from("wedding_drafts").select("settings").eq("job_id", id).maybeSingle(),
+    supabase.from("render_requests").select("id, status, key, outputs, error, created_at").eq("job_id", id).order("created_at", { ascending: false }).limit(1),
+  ]);
+  const settings = settingsFrom(draft?.settings, duration);
+  const render = (renders?.[0] ?? null) as Render | null;
+  const results = supabase.storage.from("results");
+  const ttl = signedUrlTtl(job.expires_at, new Date());
+  const sign = async (p: string | undefined, download?: string) =>
+    p ? ((await results.createSignedUrl(p, ttl, download ? { download } : undefined)).data?.signedUrl ?? null) : null;
+  const [mrUrl, vocalsUrl] = await Promise.all([sign(paths.mr_restored_mp3), sign(paths.vocals_mp3)]);
+  const base = job.original_name.replace(/\.[^.]+$/, "");
+  const busy = render && (render.status === "queued" || render.status === "processing");
+  const plan = planOf(settings);
+  const files =
+    render?.status === "done" && render.outputs
+      ? (
+          await Promise.all(
+            FILES.filter((f) => render.outputs![f.key] && (f.key !== "spare_mp3" || plan === "advanced")).map(async (f) => ({
+              ...f,
+              url: await sign(render.outputs![f.key], `${base} ${f.title.replace(" (MP3)", "")} (${keyText(f.key === "spare_mp3" ? render.key - 1 : f.key === "guide_mp3" ? render.key : render.key)}).${f.ext}`),
+            })),
+          )
+        ).filter((f) => f.url)
+      : [];
+
+  return (
+    <MakeShell step={files.length ? 4 : busy ? 3 : 2}>
+      <WeddingEditor jobId={id} name={job.original_name} duration={duration} mrUrl={mrUrl} vocalsUrl={vocalsUrl} initial={settings} rendering={!!busy} />
+      {render?.status === "failed" && (
+        <p role="alert" style={{ color: "var(--accent)" }}>
+          완성본을 만들지 못했어요. 설정을 확인하고 다시 눌러 주세요.
+        </p>
+      )}
+      {files.length > 0 && (
+        <>
+          <div className="state-tag" id="get">완성됐어요</div>
+          <section className="card">
+            <div className="label" style={{ color: "var(--accent)" }}>
+              Step 4
+            </div>
+            <h2>MR 세트를 받아 가세요</h2>
+            <p className="lead">
+              본식용 MR은 식장 담당자에게, 연습용 MR은 내 휴대폰에. <span className="muted">완성본 길이 {fmtTime(totalOf(settings))} · 파일은 보관 기간이 지나면 지워져요.</span>
+            </p>
+            <ul className="files">
+              {files.map((f, i) => (
+                <li key={f.key} className={i === 0 ? "main" : undefined}>
+                  <span className="ico" aria-hidden="true">
+                    ♪
+                  </span>
+                  <div className="name">
+                    <b>{f.title}</b>
+                    <span>{f.desc(render!.key)}</span>
+                  </div>
+                  <div className="get">
+                    <a className={`btn${i === 0 ? " fill" : ""}`} href={f.url!}>
+                      {f.ext.toUpperCase()}
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="tipbox">
+              <b>식장 팁</b> · USB와 휴대폰에 두 벌 담아 가세요. 리허설 때 식장 담당자와 한 번 맞춰 보면 안심이에요.
+            </div>
+            <div className="more">
+              <span>키나 길이를 바꾸고 싶다면 위에서 다시 고르고 &lsquo;완성본 만들기&rsquo;를 누르세요.</span>
+            </div>
+          </section>
+        </>
+      )}
+      <AutoRefresh active={!!busy} />
+    </MakeShell>
+  );
+}
+
+function totalOf(s: { keep: [number, number][] }) {
+  return s.keep.reduce((t, [a, b]) => t + b - a, 0);
+}
