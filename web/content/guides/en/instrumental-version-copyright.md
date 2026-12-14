@@ -1,14 +1,25 @@
 > **In short**
 >
+> - **Short answer: usually, yes.** An instrumental version made from a protected song and recording is still covered by the rights in that song and recording. Removing the vocals doesn't create a new, free work; it's a modified copy of the original.
+> - Two layers of rights stay in place: the composition (melody, harmony, lyrics) and the sound recording.
+> - Private practice is generally the lowest-risk use. Public, shared or paid use usually needs permission.
 > - This is general information, not legal advice. Copyright law differs from country to country.
-> - An instrumental made from a protected recording is usually still covered by two layers of rights: the song and the recording.
-> - The further you move from private practice toward public, shared or paid use, the more likely you need permission.
 
 People often assume that once the vocals are gone, a song becomes "just music" that anyone can use. That isn't how copyright works. This guide explains the basics in plain English so you can make sensible decisions. **It is general information, not legal advice, and we can't tell you whether a particular use is allowed.** Copyright law differs from country to country, and if you are planning to publish, perform or sell something, check with the rights holders or a qualified lawyer where you live.
 
-## The short answer
+## Why removing the vocals doesn't change this
 
-> **In most cases, yes.** If the original song and recording are still protected, an instrumental version made from that recording is still covered by those rights. Removing the vocals doesn't create a new, free work. It's a modified copy of the original. (The exceptions are songs and recordings whose protection has expired, which we cover below.)
+> If the original song and recording are still protected, an instrumental version made from that recording is still covered by those rights. Removing the vocals doesn't create a new, free work. It's a modified copy of the original. (The exceptions are songs and recordings whose protection has expired, which we cover below.)
+
+## Is instrumental music copyright-free?
+
+Not by default. Music without lyrics is still a protected composition, and a recording usually has its own separate rights. You can generally use instrumental music without asking the rights holders only in situations like these:
+
+- **Protection has expired (public domain).** For compositions this is typically decades after the composer's death, and the rules differ by country. An old piece can still sit inside a protected modern recording or arrangement.
+- **The rights holder lets you use it under a licence,** such as a Creative Commons licence (check conditions like attribution, non-commercial use or no-derivatives) or a royalty-free licence. "Royalty-free" usually means you don't pay a royalty each time you use the track; you may still pay a one-off fee, the licence terms still apply, and the music is still under copyright.
+- **A platform provides it for use on that platform,** such as a video platform's own audio library, within that platform's terms.
+
+If you need background music for a video, those sources are the usual lower-risk route. A vocal-removed version of a commercial song is not one of them.
 
 ## Two layers of rights in every recorded song
 
@@ -55,6 +66,9 @@ The further you move from private practice toward public, shared or paid use, th
 - **Check your organisation's licences.** Schools, churches and venues often hold licences, but read what they actually cover, especially for recordings and online streaming.
 - **Ask the rights holders.** Publishers and labels often have a licensing or permissions contact.
 - **Use a live accompanist or record your own.** A pianist playing the song, or your own recording, avoids using someone else's sound recording, although the composition rights still apply.
+- **Planning a wedding or a service?** See [wedding song backing tracks](/en/wedding-mr) and [hymn backing tracks](/en/hymn-mr) for practical steps.
+
+For situation-by-situation answers (weddings, church services, choir rehearsals, YouTube covers and livestreams), see our [backing track copyright Q&A](/en/mr-copyright).
 
 ## How this applies to Ladida Lab
 

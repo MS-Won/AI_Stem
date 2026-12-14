@@ -25,6 +25,11 @@ const PATH: Record<PageKey, string> = {
   copyright: "/copyright",
 };
 
+/** 검색에 나올 필요 없는 화면(로그인·작업 화면): 색인 제외, 링크는 따라가게. 루트의 홈 대표 주소를 물려받지 않도록 자기 제목만 둔다. */
+export function privateMetadata(title: string): Metadata {
+  return { title, robots: { index: false, follow: true } };
+}
+
 /** 언어별 제목·설명과 hreflang(같은 페이지의 다른 언어 주소). 영어가 아닌 나라 사람도 영어를 보므로 x-default는 영어. */
 export function pageMetadata(page: PageKey, lang: Lang): Metadata {
   const m = dict(lang).meta;

@@ -1,19 +1,21 @@
 // 검색용 페이지 "MR·반주 저작권 Q&A"(대표 지시 2026-12-12).
 // 근거: 서치콘솔 28일 노출 검색어 대부분이 "are instrumental versions of songs copyrighted", "can instrumental music be copyrighted",
 // "is instrumental music copyright free" 같은 영문 저작권 질문. 가이드 「MR에도 저작권이 있나요」는 원리 설명,
-// 이 페이지는 상황별 질문·답(FAQPage)으로 검색 결과에 바로 펼쳐지게 한다. 내용은 가이드와 같은 입장(일반 정보, 법률 자문 아님).
+// 이 페이지는 상황별 질문·답. 12-14 검색 전략: "저작권이 있나?"(일반)는 가이드가, "내 상황에 써도 되나?"는 이 페이지가 맡는다(카니발 방지).
+// FAQPage 구조화 데이터는 내용 이해용(구글은 2023-08부터 FAQ 리치 결과를 정부·보건 사이트에만 보여 줘 펼쳐짐은 기대하지 않음).
+// 내용은 가이드와 같은 입장(일반 정보, 법률 자문 아님). 12-14 새 문안은 법무팀 검토 반영.
 import type { Lang } from "@/lib/i18n";
 import type { LandingPageContent } from "@/lib/landing-page";
 
 export const MR_COPYRIGHT_PATH = "/mr-copyright";
 
 const KO: LandingPageContent = {
-  title: "MR·반주 저작권 Q&A — 보컬 지운 MR, 축가·예배·유튜브 커버에 써도 될까?",
+  title: "유튜브·축가·예배 MR 저작권 Q&A — 보컬 지운 MR, 어디까지 써도 될까?",
   description:
-    "반주(MR)에도 저작권이 있을까요? 보컬을 지운 MR, 개인 연습, 축가·예배·합창단 연습, 유튜브 커버·라이브 방송, 오래된 곡과 찬송가까지 상황별로 자주 묻는 질문에 쉬운 말로 답합니다. 일반 정보이며 법률 자문이 아닙니다.",
+    "유튜브 커버·라이브 방송, 결혼식 축가, 예배·합창단 연습, 개인 연습까지. 보컬을 지운 MR을 상황별로 어디까지 써도 되는지, 자주 묻는 질문에 쉬운 말로 답합니다. 일반 정보이며 법률 자문이 아닙니다.",
   eyebrow: "MR · INSTRUMENTAL · COPYRIGHT — 상황별 Q&A",
-  h1: "MR(반주)에도 저작권이 있나요? 상황별로 답해 드려요",
-  lead: "짧은 답: 대부분 있습니다. 보컬을 지워도 곡(작사·작곡)과 음원(녹음)의 권리는 그대로 남아요. 다만 무엇에 쓰느냐에 따라 필요한 허락이 달라집니다. 혼자 하는 연습부터 공연·영상 게시·판매까지, 자주 묻는 상황을 차례로 정리했습니다. 이 글은 일반 정보이며 법률 자문이 아니고, 법은 나라마다 다릅니다.",
+  h1: "이 MR, 여기에 써도 될까? 유튜브·축가·예배 상황별 답",
+  lead: "\"MR에도 저작권이 있나?\"의 짧은 답은 \"대부분 있다\"입니다(자세한 이유는 MR 저작권 쉽게 정리 글에 있어요). 이 페이지는 그다음 질문, 내 상황에서 써도 되는지를 다룹니다. 혼자 하는 연습부터 축가·예배, 유튜브 게시, 판매까지 차례로 정리했습니다. 이 글은 일반 정보이며 법률 자문이 아니고, 법은 나라마다 다릅니다.",
   cta: "개인 연습용 MR 만들기",
   ctaNote: "지금은 Beta — 로그인 없이 무료, 파일은 24시간 뒤 자동 삭제",
   stepsTitle: "내 경우를 스스로 따져 보는 3단계",
@@ -76,12 +78,12 @@ const KO: LandingPageContent = {
   faqTitle: "MR·반주 저작권 자주 묻는 질문",
   faq: [
     {
-      q: "노래의 반주(Inst.) 버전에도 저작권이 있나요?",
-      a: "네, 대부분 있습니다. 반주에도 곡(멜로디·화성)의 권리와 음원(녹음)의 권리가 그대로 걸립니다. 보호 기간이 끝났거나 권리자가 자유 이용을 허락한 경우만 예외예요.",
+      q: "라이브 방송(유튜브 라이브·치지직 등)에서 MR을 틀어도 되나요?",
+      a: "플랫폼과 권리자에 따라 다릅니다. 플랫폼이 음악 저작권 단체와 맺은 계약이 있더라도 그 범위는 플랫폼마다 다르고, 음원(녹음)의 권리까지 포함하는지는 플랫폼의 음악 정책에서 확인해야 해요. 원곡에서 보컬만 지운 MR에는 원곡 음원이 그대로 들어 있어 자동 감지로 소리가 꺼지거나 방송·다시보기가 막힐 수 있습니다. 방송 사용을 허락하는 공식 MR을 쓰는 편이 위험이 낮습니다. 직접 녹음한 반주는 남의 음원을 쓰지 않는 방법이지만, 곡(작사·작곡)의 권리는 그대로 남습니다.",
     },
     {
-      q: "가사가 없는 연주곡은 저작권이 없나요?",
-      a: "아닙니다. 가사가 없어도 작곡된 음악은 저작물이고, 녹음에는 따로 권리가 있습니다. '저작권 없는 음악'은 보호 기간이 끝났거나 권리자가 이용을 허락(로열티 프리, CC 라이선스 등)한 곡만 해당합니다.",
+      q: "노래방 반주를 녹음해서 MR로 써도 되나요?",
+      a: "노래방 반주는 노래방 회사가 따로 연주·녹음한 음원이라, 곡(작사·작곡)의 저작권과 별도로 그 회사의 음원 권리가 있습니다. 혼자 연습하는 것과 달리, 녹음한 반주를 영상에 쓰거나 파일로 공유하려면 보통 권리자의 허락이 필요합니다.",
     },
     {
       q: "AI로 보컬을 지워 만든 MR은 내 것이 되나요?",
@@ -132,12 +134,12 @@ const KO: LandingPageContent = {
 };
 
 const EN: LandingPageContent = {
-  title: "Are Instrumental Versions of Songs Copyrighted? Backing Track Copyright Q&A",
+  title: "Backing Track Copyright Q&A: Weddings, Church, YouTube Covers",
   description:
-    "Is instrumental music copyright free? Can you use a vocal-removed backing track for practice, a wedding, church, a choir rehearsal or a YouTube cover? Plain-English answers to common questions about instrumental and backing track copyright. General information, not legal advice.",
+    "Can you play a vocal-removed backing track at a wedding, in church or under a YouTube cover? Situation-by-situation answers, from private practice to performing, posting and selling. Not legal advice.",
   eyebrow: "INSTRUMENTALS · BACKING TRACKS · COPYRIGHT — Q&A",
-  h1: "Are instrumentals copyrighted? Answers for common situations",
-  lead: "Short answer: usually, yes. Removing the vocals leaves both the song (composition) rights and the recording rights in place. What you need depends on how you use the track. Below are the situations people ask about most, from private practice to performing, posting and selling. This is general information, not legal advice, and the law differs by country.",
+  h1: "Can I use this backing track? Answers for weddings, church, YouTube and more",
+  lead: "Are instrumentals copyrighted at all? Usually, yes, and our guide explains why. This page answers the next question: can you use a vocal-removed backing track in your situation? Below are the situations people ask about most, from private practice to performing, posting and selling. This is general information, not legal advice, and the law differs by country.",
   cta: "Make a practice backing track",
   ctaNote: "Free during Beta, no sign-in, files deleted after 24 hours",
   stepsTitle: "Three questions to check your own case",
@@ -200,12 +202,12 @@ const EN: LandingPageContent = {
   faqTitle: "Instrumental and backing track copyright FAQ",
   faq: [
     {
-      q: "Are instrumental versions of songs copyrighted?",
-      a: "Usually, yes. An instrumental still carries the composition rights (melody and harmony) and the sound recording rights. The exceptions are works whose protection has expired or where the rights holder allows free use.",
+      q: "Can I play a backing track on a livestream (YouTube Live, Twitch)?",
+      a: "It depends on the platform and the rights holders. Some platforms have licences with music rights organisations for certain uses of songs, but what they cover differs by platform and country, and they don't necessarily cover the original sound recording. A vocal-removed version of the original still contains that recording, so it can be detected automatically and the stream or replay may be muted, claimed or blocked. Check the platform's music policy, or use a backing track whose licence covers streaming. A backing track you recorded yourself avoids using someone else's recording, but the song itself is still protected.",
     },
     {
-      q: "Is instrumental music copyright free?",
-      a: "No. Music without lyrics is still a protected composition, and recordings have their own rights. Only music whose protection has expired, or that the rights holder licenses for free use (royalty-free or Creative Commons, for example), is free to use within those terms.",
+      q: "Can I record a karaoke backing track and use it as my instrumental?",
+      a: "A karaoke track is a separate recording made by the karaoke company, so it carries that company's recording rights on top of the song's copyright. Unlike private practice, using a recorded karaoke track in a video or sharing it as a file usually needs permission from the rights holders.",
     },
     {
       q: "If I remove the vocals with AI, do I own the instrumental?",

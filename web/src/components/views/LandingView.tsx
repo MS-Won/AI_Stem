@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { splitInlineLinks } from "@/lib/inline-links";
 import { ModelCredits } from "@/components/ModelCredits";
 import { SiteHeader } from "@/components/SiteHeader";
 import { localePath, type Lang } from "@/lib/i18n";
@@ -106,7 +107,17 @@ export function LandingView({ lang, path, content: c, notes, startHref, related 
             <h2 className={h2}>{n.title}</h2>
             <ul className="m-0 flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed text-ink-dim sm:text-base">
               {n.items.map((t) => (
-                <li key={t}>{t}</li>
+                <li key={t}>
+                  {splitInlineLinks(t).map((p, i) =>
+                    p.href ? (
+                      <Link key={i} href={localePath(p.href, lang)} className="text-accent underline underline-offset-4">
+                        {p.text}
+                      </Link>
+                    ) : (
+                      <span key={i}>{p.text}</span>
+                    ),
+                  )}
+                </li>
               ))}
             </ul>
             {n.link && (

@@ -90,4 +90,22 @@ describe("가이드 글", () => {
       }
     }
   });
+
+  it("12-14: 영어 저작권 가이드는 검색어 그대로의 제목·답이 먼저인 설명·요약 상자", () => {
+    const g = GUIDES.find((x) => x.slug === "instrumental-version-copyright")!;
+    expect(g.en.title).toBe("Are Instrumentals Copyrighted? Short Answer: Usually, Yes");
+    expect(g.en.description.startsWith("Usually, yes.")).toBe(true);
+    expect(g.en.description).not.toContain("fine");
+    expect(g.ko.title.startsWith("MR에도 저작권이 있을까? 짧은 답: 대부분 있어요")).toBe(true);
+    const en = readFileSync(guideFile(g.slug, "en"), "utf-8").replace(/\r\n/g, "\n");
+    expect(en.startsWith("> **In short**\n>\n> - **Short answer: usually, yes.**")).toBe(true);
+    expect(en).toContain("## Is instrumental music copyright-free?");
+    expect(en).toContain("(/en/mr-copyright)");
+    expect(en).toContain("(/en/wedding-mr)");
+    expect(en).toContain("(/en/hymn-mr)");
+    const ko = readFileSync(guideFile(g.slug, "ko"), "utf-8");
+    expect(ko).toContain("**짧은 답: 대부분 있습니다.**");
+    expect(ko).toContain("(/mr-copyright)");
+    expect(ko).toContain("(/wedding-mr)");
+  });
 });

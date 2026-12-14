@@ -45,7 +45,7 @@ If you can't find anything, you can make a practice track from a cast recording 
 ## Prepare the track for your audition cut
 
 - **Cut to the bars you need.** Mark the start and end of your 16 or 32 bars in the score, then trim the audio to match. Leave a short lead-in so you can find your first note.
-- **Check the key.** Pitch-shifting by a semitone or two is usually fine. More than that, and the orchestra starts to sound unnatural. Consider a piano track instead.
+- **Check the key.** Pitch-shifting by a semitone or two is usually fine. More than that, and the orchestra starts to sound unnatural. Consider a piano track instead. See [changing the key of a backing track](/en/mr-key).
 - **Don't change the tempo too much.** Small changes are fine for practice, but practise at performance tempo before the day.
 - **Practise with the real thing too.** If the audition has a live pianist, rehearse at least a few times with a piano so you don't depend on cues that only exist in the orchestral track.
 

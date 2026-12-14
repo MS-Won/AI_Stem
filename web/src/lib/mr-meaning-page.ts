@@ -8,9 +8,9 @@ import type { LandingPageContent } from "@/lib/landing-page";
 export const MR_MEANING_PATH = "/mr-meaning";
 
 const KO: LandingPageContent = {
-  title: "MR 뜻 · AR 뜻 · 'MR 제거' 뜻 정리 — 노래방 MR, 보컬 제거, 스템 분리까지",
+  title: "MR 뜻 · AR 뜻 · AR MR 차이 — 노래방 MR, 'MR 제거'까지 한 번에 정리",
   description:
-    "MR은 노래가 빠진 반주, AR은 노래까지 들어간 원곡입니다. 'MR 제거'로 검색해도 실제로 하려는 건 대개 보컬 제거예요. 노래방 MR, 인스트(Inst.), Stem·스템 분리 뜻을 쉽게 정리하고, 가진 노래로 MR을 만드는 법까지 안내합니다.",
+    "MR은 노래(목소리)를 뺀 반주, AR은 목소리까지 들어간 원곡이에요. AR과 MR의 차이, 노래방 MR·인스트(Inst.)·스템 분리 뜻, 'MR 제거'로 검색했을 때 실제로 필요한 것까지 쉽게 정리하고 가진 노래로 MR을 만드는 법을 안내합니다.",
   eyebrow: "MR · AR · INST. · STEM — 용어 정리",
   h1: "MR·AR·보컬 제거·Stem 뜻 — \"MR 제거\"는 사실 보컬 제거예요",
   lead: "MR, AR, 인스트, 노래방 MR, 스템 분리… 비슷해 보이는 말이 많죠. 무엇이 무엇인지 한 번에 정리하고, 원하는 반주를 직접 만드는 방법까지 알려 드릴게요.",

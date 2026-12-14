@@ -15,6 +15,9 @@ import { AnonStart } from "./anon-start";
 import Link from "next/link";
 import { appHeading, appLoginHref, appToolOf, dict, type AppTool } from "@/lib/dict";
 import { requestLang } from "@/lib/lang-server";
+import { privateMetadata } from "@/lib/page-meta";
+
+export const metadata = privateMetadata("MR·Stem 만들기 작업 화면");
 
 export default function AppPage({ searchParams }: PageProps<"/app">) {
   return (

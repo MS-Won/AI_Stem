@@ -19,14 +19,14 @@ export const GUIDES: readonly Guide[] = [
     slug: "instrumental-version-copyright",
     date: "2026-12-06",
     ko: {
-      title: "노래의 MR(반주 버전)에도 저작권이 있을까? — MR 저작권 쉽게 정리",
+      title: "MR에도 저작권이 있을까? 짧은 답: 대부분 있어요 — MR 저작권 쉽게 정리",
       description:
-        "보컬을 지운다고 노래를 마음대로 쓸 수 있게 되지는 않습니다. 곡과 음원의 권리, 연습과 공개 사용의 차이, 흔한 오해를 쉬운 말로 정리했습니다. 법률 자문이 아닙니다.",
+        "대부분 있습니다. 보호받는 곡으로 만든 MR은 보컬을 지워도 곡(작사·작곡)과 음원(녹음)의 권리가 그대로 남아요. 보호 기간이 끝난 경우, 연습과 공개 사용의 차이를 쉽게 정리했습니다. 법률 자문이 아닙니다.",
     },
     en: {
-      title: "Is an Instrumental Version of a Song Copyrighted? A Plain-English Guide",
+      title: "Are Instrumentals Copyrighted? Short Answer: Usually, Yes",
       description:
-        "Removing the vocals doesn't make a song free to use. A plain-English look at composition and recording rights, practice vs. public use, and common myths. Not legal advice.",
+        "Usually, yes. Removing the vocals doesn't make a song copyright-free: if the song and recording are protected, both sets of rights remain. When private practice is lower-risk, and when you need permission.",
     },
   },
   {

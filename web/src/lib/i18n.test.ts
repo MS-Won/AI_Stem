@@ -77,5 +77,8 @@ describe("첫 접속 이동", () => {
     expect(isBot("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")).toBe(true);
     expect(isBot("Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)")).toBe(true);
     expect(isBot("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0")).toBe(false);
+    // 서치콘솔 '실제 URL 테스트'와 구글 보조 크롤러는 이름에 bot이 없다
+    expect(isBot("Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)")).toBe(true);
+    expect(isBot("Mozilla/5.0 (compatible; GoogleOther)")).toBe(true);
   });
 });

@@ -3,6 +3,9 @@ import { dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
 import { requestLang } from "@/lib/lang-server";
 import { LoginButton } from "./login-button";
+import { privateMetadata } from "@/lib/page-meta";
+
+export const metadata = privateMetadata("로그인");
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (

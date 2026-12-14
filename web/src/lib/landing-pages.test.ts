@@ -1,3 +1,4 @@
+import { inlineLinks } from "@/lib/inline-links";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { DICTS } from "@/lib/dict";
@@ -56,6 +57,7 @@ describe("검색용 페이지 4개(/wedding-mr, /bass-extract, /mr-meaning, /hym
       }
       for (const n of LANDINGS[k].content(lang).notes) {
         if (n.link) expect(sm.has(`https://ladidalab.com${localePath(n.link.href, lang)}`)).toBe(true);
+        for (const href of n.items.flatMap(inlineLinks)) expect(sm.has(`https://ladidalab.com${localePath(href, lang)}`)).toBe(true);
       }
     }
   });
@@ -110,6 +112,14 @@ describe("페이지별 내용", () => {
     const ko = all("mrMeaning");
     for (const w of ["MR 제거", "노래방 MR", "AR", "스템 분리", "보컬 제거"]) expect(ko).toContain(w);
     expect(LANDINGS.mrMeaning.content("ko").title).toContain("뜻");
+    // 12-14 검색 전략: 'AR MR 차이'를 제목에, 설명 첫 문장이 바로 답
+    expect(LANDINGS.mrMeaning.content("ko").title).toContain("AR MR 차이");
+    // 미색인 페이지로 가는 문장 속 링크(12-14 전략 3절)
+    for (const lang of ["ko", "en"] as const) {
+      const hrefs = LANDINGS.mrMeaning.content(lang).notes.flatMap((n) => n.items.flatMap(inlineLinks));
+      for (const h of ["/wedding-mr", "/hymn-mr", "/drum-mr"]) expect(hrefs).toContain(h);
+    }
+    expect(LANDINGS.mrMeaning.content("ko").description.startsWith("MR은 노래(목소리)를 뺀 반주")).toBe(true);
   });
 
   it("성가 MR: 가톨릭 성가·복음성가, 공식 반주 먼저, 공개 영상 권리 주의, 유튜브 주소로는 못 만든다", () => {
@@ -132,12 +142,21 @@ describe("MR·반주 저작권 Q&A(/mr-copyright, 12-12)", () => {
     expect(pageMetadata(k, "en").alternates?.canonical).toBe("/en/mr-copyright");
   });
 
-  it("서치콘솔 검색어를 영문 질문·제목에 그대로 담는다", () => {
+  it("12-14 역할 분담: 일반 질문(저작권 있나?)은 가이드, Q&A는 상황별(결혼식·교회·유튜브·라이브 방송)", () => {
     const en = LANDINGS[k].content("en");
+    const ko = LANDINGS[k].content("ko");
     const qs = en.faq.map((f) => f.q.toLowerCase());
-    expect(en.title.toLowerCase()).toContain("are instrumental versions of songs copyrighted");
-    expect(qs).toContain("is instrumental music copyright free?");
+    expect(en.title).toBe("Backing Track Copyright Q&A: Weddings, Church, YouTube Covers");
+    expect(qs).not.toContain("are instrumental versions of songs copyrighted?");
+    expect(qs).not.toContain("is instrumental music copyright free?");
+    expect(qs[0]).toContain("livestream");
     expect(qs.some((q) => q.includes("youtube"))).toBe(true);
+    expect(ko.title.startsWith("유튜브·축가·예배 MR 저작권 Q&A")).toBe(true);
+    expect(ko.faq[0].q).toContain("라이브 방송");
+    expect(ko.faq.some((f) => f.q.includes("노래방"))).toBe(true);
+    expect(ko.faq.map((f) => f.q)).not.toContain("노래의 반주(Inst.) 버전에도 저작권이 있나요?");
+    // 직접 녹음한 반주도 곡의 권리는 남는다(법무팀 12-14)
+    expect(en.faq[0].a).toContain("the song itself is still protected");
   });
 
   it("FAQ 10~12개, 두 언어 같은 개수, 영어판에 한글 없음, 법률 자문 아님을 밝힌다", () => {

@@ -43,9 +43,11 @@ Tips for worship songs specifically:
 
 [Ladida Lab](/en/voice-cut) is a tool we built that can help here. Songs where many voices sing over the band are what it was designed around: after removing the vocals, it adds a restoration step that tries to bring back accompaniment from the original recording, using only sound that was actually in it. How much it recovers depends on the recording, so compare the original and the backing track on the result page. It also gives you four separate tracks (vocals, drums, bass and other instruments), which can work like a very simple multitrack: turn the drums up for a small band, or the "other" track down if your keys player is covering that part.
 
+For choir rehearsals, [hymn backing tracks](/en/hymn-mr) walks through the same steps for hymns.
+
 ## 4. Make it work in the room
 
-- **Key.** Congregational keys are often lower than the recording. Shifting by one or two semitones usually sounds fine; more than that starts to sound artificial.
+- **Key.** Congregational keys are often lower than the recording. Shifting by one or two semitones usually sounds fine; more than that starts to sound artificial. See [changing the key of a backing track](/en/mr-key) for how.
 - **Count-in and click.** If the band plays along, add a count-in at the start, and consider a separate click in the drummer's in-ear monitors.
 - **Arrangement.** Mark where each verse, chorus and bridge starts so the leader can follow along. Write the timestamps on the chord chart.
 - **Speakers.** Test on the main PA, not just headphones. Bass can vanish or overwhelm depending on the room.

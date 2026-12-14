@@ -55,7 +55,7 @@ export function redirectTarget(path: string, h: LangHints): string | null {
   return want === current ? null : localePath(path, want);
 }
 
-const BOT = /bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|lighthouse/i;
+const BOT = /bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|lighthouse|google-inspectiontool|googleother/i;
 export function isBot(userAgent: string | null): boolean {
   return !!userAgent && BOT.test(userAgent);
 }

@@ -84,10 +84,10 @@ const MEANING: Record<Lang, LandingExtra> = {
       {
         title: "이럴 땐 어떤 파일이 필요할까",
         items: [
-          "노래 연습·노래방·축가: 보컬만 지운 MR. 반주 악기는 모두 남아 있어야 합니다.",
+          "노래 연습·노래방·축가: 보컬만 지운 MR. 반주 악기는 모두 남아 있어야 합니다. 결혼식 축가라면 [축가 MR 만들기](/wedding-mr)에 준비 순서를 정리했어요.",
           "방송·공연에서 목소리를 함께 틀어야 할 때: AR(원곡) 또는 가이드 보컬이 섞인 MR.",
-          "악기 연습(드럼·베이스): 그 악기만 뺀 파일이나 그 악기만 있는 파일. 이럴 땐 Stem(악기별 트랙)으로 나눕니다.",
-          "합창단 파트 연습: 소프라노·알토·테너·베이스 파트별 연습 음원. 이것은 MR과 다른 자료라 따로 구해야 합니다(Ladida Lab은 파트별로 나누지 않습니다).",
+          "악기 연습(드럼·베이스): 그 악기만 뺀 파일이나 그 악기만 있는 파일. 이럴 땐 Stem(악기별 트랙)으로 나눕니다. 드럼 연습용은 [드럼 MR 만들기](/drum-mr)를 보세요.",
+          "합창단 파트 연습: 소프라노·알토·테너·베이스 파트별 연습 음원. 이것은 MR과 다른 자료라 따로 구해야 합니다(Ladida Lab은 파트별로 나누지 않습니다). 성가대·찬양대 전체 반주가 필요하다면 [성가 MR 만들기](/hymn-mr)를 참고하세요.",
         ],
       },
       {
@@ -117,10 +117,10 @@ const MEANING: Record<Lang, LandingExtra> = {
       {
         title: "Which file do you actually need?",
         items: [
-          "Singing practice, karaoke, a wedding song: a backing track with only the vocals removed. Every instrument should still be there.",
+          "Singing practice, karaoke, a wedding song: a backing track with only the vocals removed. Every instrument should still be there. For a wedding, see [wedding song backing tracks](/wedding-mr) for a step-by-step plan.",
           "Broadcast or a show where the voice must play too: the full song (AR) or a backing track with a guide vocal.",
-          "Instrument practice (drums, bass): a file without that instrument, or with only that instrument. That is what stem separation is for.",
-          "Choir part practice: rehearsal tracks for soprano, alto, tenor and bass. These are a different thing from a backing track and need to be found separately (Ladida Lab doesn't split voice parts).",
+          "Instrument practice (drums, bass): a file without that instrument, or with only that instrument. That is what stem separation is for. For drummers, see [drumless backing tracks](/drum-mr).",
+          "Choir part practice: rehearsal tracks for soprano, alto, tenor and bass. These are a different thing from a backing track and need to be found separately (Ladida Lab doesn't split voice parts). If your choir needs the full accompaniment, see [hymn backing tracks](/hymn-mr).",
         ],
       },
       {
