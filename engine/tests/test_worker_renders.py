@@ -126,3 +126,12 @@ def test_supabase_row_to_render_request():
                          "guide_db": -12, "mr_path": "u/j/mr_restored.wav", "vocals_path": "u/j/vocals.mp3"})
     assert r == RenderRequest(id=3, job_id="j", user_id="u", edit={"fade_out_s": 5}, key=0, guide_db=-12.0,
                               mr_path="u/j/mr_restored.wav", vocals_path="u/j/vocals.mp3")
+
+
+def test_parse_edit_reads_tempo():
+    from mrengine.worker.renders import parse_edit
+    assert parse_edit({"tempo_pct": -5}).tempo_pct == -5
+    assert parse_edit({}).tempo_pct == 0
+    import pytest as _p
+    with _p.raises(ValueError):
+        parse_edit({"tempo_pct": 2.5})

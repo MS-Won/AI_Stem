@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -12,10 +12,12 @@ import {
   planOf,
   PLAN_LABEL,
   setTrim,
+  TEMPO,
   toEdit,
   totalLength,
   type WeddingSettings,
 } from "@/lib/wedding";
+import { KEY_POLL_MS, keyState, type KeyRow } from "@/lib/key-change";
 
 const KEYS = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
 const GUIDE = [
@@ -57,6 +59,18 @@ export function WeddingEditor({
   const mr = useRef<HTMLAudioElement>(null);
   const voc = useRef<HTMLAudioElement>(null);
   const first = useRef(true);
+  // 키 미리 듣기: Lab 키 조절(request_key_change)로 바꾼 키의 전곡 MR을 받아 재생한다(워터마크 없는 MR은 이 화면에서 이미 들림).
+  const [keyRows, setKeyRows] = useState<Record<number, KeyRow>>({});
+  const [keyUrls, setKeyUrls] = useState<Record<number, string>>({});
+  const [keyErr, setKeyErr] = useState(false);
+  const [proText, setProText] = useState("");
+  const [proDate, setProDate] = useState("");
+  const resumeAt = useRef<{ t: number; play: boolean } | null>(null);
+  const keyNow = keyState(keyRows[s.key] ?? null, new Date());
+  const keyUrl = s.key !== 0 ? keyUrls[s.key] : undefined;
+  const src = keyUrl ?? mrUrl;
+  const rate = 1 + s.tempo / 100;
+  const listen = keyUrl ? "mr" : mode; // 키를 바꾼 MR에는 원래 키 보컬을 겹치지 않는다
 
   const start = s.keep[0]?.[0] ?? 0;
   const end = s.keep[s.keep.length - 1]?.[1] ?? duration;
@@ -76,8 +90,72 @@ export function WeddingEditor({
 
   // 연습용 듣기: 보컬 트랙을 고른 크기로 함께 재생
   useEffect(() => {
-    if (voc.current) voc.current.volume = mode === "practice" ? Math.min(1, 10 ** (s.guideDb / 20)) : 0;
-  }, [mode, s.guideDb]);
+    if (voc.current) voc.current.volume = listen === "practice" ? Math.min(1, 10 ** (s.guideDb / 20)) : 0;
+  }, [listen, s.guideDb]);
+
+  // 빠르기: 브라우저가 음정을 그대로 두고 빠르기만 바꿔 재생한다
+  useEffect(() => {
+    for (const a of [mr.current, voc.current]) if (a) {
+      a.preservesPitch = true;
+      a.playbackRate = rate;
+    }
+  }, [rate, src]);
+
+  const refreshKeys = useCallback(async () => {
+    const { data } = await createClient().from("key_requests").select("semitones, status, output_path, created_at").eq("job_id", jobId);
+    if (data) setKeyRows(Object.fromEntries(data.map((r) => [r.semitones, r as KeyRow])));
+  }, [jobId]);
+
+  useEffect(() => {
+    const id = setTimeout(refreshKeys, 0);
+    return () => clearTimeout(id);
+  }, [refreshKeys]);
+
+  const keyPending = keyNow === "waiting" || keyNow === "working";
+  useEffect(() => {
+    if (!keyPending) return;
+    const id = setInterval(refreshKeys, KEY_POLL_MS);
+    return () => clearInterval(id);
+  }, [keyPending, refreshKeys]);
+
+  const keyPath = keyNow === "done" ? keyRows[s.key]?.output_path : null;
+  useEffect(() => {
+    if (!keyPath || keyUrls[s.key]) return;
+    const k = s.key;
+    let off = false;
+    void createClient().storage.from("results").createSignedUrl(keyPath, 3600).then(({ data }) => {
+      if (!off && data) setKeyUrls((u) => ({ ...u, [k]: data.signedUrl }));
+    });
+    return () => {
+      off = true;
+    };
+  }, [keyPath, s.key, keyUrls]);
+
+  // 파일이 바뀌어도(키 미리 듣기 켜고 끔) 듣던 자리에서 이어 간다
+  const prevSrc = useRef(src);
+  if (prevSrc.current !== src) {
+    prevSrc.current = src;
+    resumeAt.current = { t: mr.current?.currentTime ?? 0, play: !!mr.current && !mr.current.paused };
+  }
+  function onLoaded() {
+    const a = mr.current;
+    const r = resumeAt.current;
+    if (!a) return;
+    a.preservesPitch = true;
+    a.playbackRate = rate;
+    if (!r) return;
+    resumeAt.current = null;
+    a.currentTime = r.t;
+    if (r.play) void a.play();
+  }
+
+  async function previewKey() {
+    setKeyErr(false);
+    const { data, error: e } = await createClient().rpc("request_key_change", { p_job_id: jobId, p_semitones: s.key });
+    const row = (data as KeyRow[] | null)?.[0];
+    if (e || !row) return setKeyErr(true);
+    setKeyRows((all) => ({ ...all, [s.key]: row }));
+  }
 
   function onTime() {
     const a = mr.current;
@@ -94,7 +172,7 @@ export function WeddingEditor({
         seek(start);
       }
     }
-    if (voc.current && Math.abs(voc.current.currentTime - a.currentTime) > 0.15) voc.current.currentTime = a.currentTime;
+    if (voc.current && !voc.current.paused && Math.abs(voc.current.currentTime - a.currentTime) > 0.15) voc.current.currentTime = a.currentTime;
     setNow(a.currentTime);
   }
 
@@ -110,7 +188,7 @@ export function WeddingEditor({
     if (a.paused) {
       if (!s.keep.some(([x, y]) => a.currentTime >= x && a.currentTime < y)) seek(start);
       void a.play();
-      void voc.current?.play();
+      if (!keyUrl) void voc.current?.play();
     } else {
       a.pause();
       voc.current?.pause();
@@ -177,15 +255,15 @@ export function WeddingEditor({
           </div>
         </div>
         <div className="ab" role="group" aria-label="듣는 파일">
-          <button type="button" className={mode === "mr" ? "on" : undefined} aria-pressed={mode === "mr"} onClick={() => setMode("mr")}>
+          <button type="button" className={listen === "mr" ? "on" : undefined} aria-pressed={listen === "mr"} onClick={() => setMode("mr")}>
             MR
           </button>
-          <button type="button" className={mode === "practice" ? "on" : undefined} aria-pressed={mode === "practice"} onClick={() => setMode("practice")} disabled={!vocalsUrl}>
+          <button type="button" className={listen === "practice" ? "on" : undefined} aria-pressed={listen === "practice"} onClick={() => setMode("practice")} disabled={!vocalsUrl || !!keyUrl} title={keyUrl ? "연습용은 원래 키로만 들을 수 있어요" : undefined}>
             연습용
           </button>
         </div>
         {mrUrl && (
-          <audio ref={mr} src={mrUrl} preload="auto" onTimeUpdate={onTime} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+          <audio ref={mr} src={src ?? undefined} preload="auto" onLoadedMetadata={onLoaded} onTimeUpdate={onTime} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
         )}
         {vocalsUrl && <audio ref={voc} src={vocalsUrl} preload="auto" />}
       </div>
@@ -267,7 +345,7 @@ export function WeddingEditor({
 
       <div className="block">
         <h3>키 <Tier name="Advanced" /></h3>
-        <div className="muted">반음 단위. 남자분이 여자 노래를 부르면 보통 −3 ~ −5, 반대는 +3 ~ +5가 편해요. 바꾼 키는 완성본에서 들어 볼 수 있어요.</div>
+        <div className="muted">반음 단위. 남자분이 여자 노래를 부르면 보통 −3 ~ −5, 반대는 +3 ~ +5가 편해요. 키를 고르고 &lsquo;이 키로 들어 보기&rsquo;를 누르면 1분쯤 뒤 위 플레이어가 그 키로 바뀌어요.</div>
         <div className="keys" role="group" aria-label="키 선택">
           {KEYS.map((k) => (
             <button key={k} type="button" className={`${s.key === k ? "on" : ""}${k === 0 ? " zero" : ""}`} aria-pressed={s.key === k} onClick={() => update({ key: k })}>
@@ -279,6 +357,32 @@ export function WeddingEditor({
           <span>낮게</span>
           <span>원래 키</span>
           <span>높게</span>
+        </div>
+        {s.key !== 0 && (
+          <div className="chips" style={{ marginTop: 8 }}>
+            {keyUrl ? (
+              <span className="muted">지금 플레이어는 키 {s.key > 0 ? "+" : "−"}{Math.abs(s.key)}로 들려요.</span>
+            ) : keyPending ? (
+              <span className="muted">키 {s.key > 0 ? "+" : "−"}{Math.abs(s.key)} 만드는 중… (1분쯤)</span>
+            ) : (
+              <button type="button" className="chip" onClick={() => void previewKey()}>
+                {keyNow === "failed" || keyNow === "stalled" ? "다시 들어 보기" : "이 키로 들어 보기"}
+              </button>
+            )}
+          </div>
+        )}
+        {keyErr && <div className="muted" role="alert">키를 바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요.</div>}
+      </div>
+
+      <div className="block">
+        <h3>빠르기 <Tier name="Advanced" /></h3>
+        <div className="muted">음정은 그대로 두고 빠르기만 바꿔요. 바로 위 플레이어에 반영돼요.</div>
+        <div className="chips" role="group" aria-label="빠르기">
+          {TEMPO.map((v) => (
+            <button key={v} type="button" className={`chip${s.tempo === v ? " on" : ""}`} aria-pressed={s.tempo === v} onClick={() => update({ tempo: v })}>
+              {v === 0 ? "원래 빠르기" : `${v > 0 ? "+" : "−"}${Math.abs(v)}% ${v > 0 ? "빠르게" : "느리게"}`}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -311,8 +415,31 @@ export function WeddingEditor({
             <p>두 곡을 한 MR로 자연스럽게 이어 드려요. 키와 이음새를 맞춰 끊김 없이 넘어가요.</p>
           </li>
         </ul>
-        <div className="muted" style={{ marginTop: 8 }}>
-          지금은 <a href={`mailto:hello@ladidalab.com?subject=${encodeURIComponent("[Pro 편집 요청] " + name)}`}>hello@ladidalab.com</a>으로 원하시는 내용을 보내 주세요.
+        <div style={{ marginTop: 10 }}>
+          <label className="muted" htmlFor="pro-text">원하시는 편집</label>
+          <textarea
+            id="pro-text"
+            value={proText}
+            onChange={(e) => setProText(e.target.value.slice(0, 1000))}
+            rows={4}
+            placeholder="예) 1:20~1:35를 줄이고, 마지막 후렴을 한 번 더 반복해 주세요."
+            style={{ width: "100%", marginTop: 4, padding: 10, borderRadius: 10, border: "1px solid #ddd", font: "inherit" }}
+          />
+          <label className="muted" htmlFor="pro-date">예식 날짜(선택)</label>
+          <input id="pro-date" type="date" value={proDate} onChange={(e) => setProDate(e.target.value)} style={{ display: "block", marginTop: 4, padding: 8, borderRadius: 10, border: "1px solid #ddd", font: "inherit" }} />
+          <div className="chips" style={{ marginTop: 8 }}>
+            <a
+              className="chip"
+              aria-disabled={!proText.trim()}
+              style={proText.trim() ? undefined : { opacity: 0.5, pointerEvents: "none" }}
+              href={proMail(name, jobId, s, proText, proDate)}
+            >
+              요청 메일 보내기
+            </a>
+          </div>
+          <div className="muted" style={{ marginTop: 6 }}>
+            메일 앱이 열리고 곡 정보와 지금 설정이 채워져요. 그대로 보내 주시면 hello@ladidalab.com에서 하루 안에 답장드려요.
+          </div>
         </div>
       </div>
 
@@ -320,12 +447,12 @@ export function WeddingEditor({
         <div>
           <span className="muted">완성본 길이</span>
           <br />
-          <b>{fmtTime(totalLength(s.keep))}</b> <span className="muted">· 원곡 {fmtTime(duration)} · {s.key === 0 ? "원래 키" : `키 ${s.key > 0 ? "+" : "−"}${Math.abs(s.key)}`}</span>
+          <b>{fmtTime(totalLength(s.keep) / rate)}</b> <span className="muted">· 원곡 {fmtTime(duration)} · {s.key === 0 ? "원래 키" : `키 ${s.key > 0 ? "+" : "−"}${Math.abs(s.key)}`}{s.tempo !== 0 && ` · 빠르기 ${s.tempo > 0 ? "+" : "−"}${Math.abs(s.tempo)}%`}</span>
           <br />
           <span className="tier" style={{ margin: 0 }}>
             {PLAN_LABEL[plan]}
           </span>{" "}
-          <span className="muted">{plan === "advanced" ? "키 조절·보컬 크기를 써서 Advanced로 받아요" : "Basic으로 받아요"} (Beta 기간 무료)</span>
+          <span className="muted">{plan === "advanced" ? "키·빠르기·보컬 크기를 써서 Advanced로 받아요" : "Basic으로 받아요"} (Beta 기간 무료)</span>
         </div>
         <button type="button" className="btn fill" onClick={() => void make()} disabled={busy || rendering}>
           {rendering ? "만드는 중… (30초쯤)" : busy ? "시작하는 중…" : "완성본 만들기"}
@@ -347,4 +474,18 @@ function gaps(keep: [number, number][], start: number, end: number, duration: nu
   for (let i = 1; i < keep.length; i++) out.push([keep[i - 1][1], keep[i][0]]);
   if (end < duration) out.push([end, duration]);
   return out;
+}
+
+/** Pro 요청 메일(요청 양식 DB는 결제 오픈 때). 곡·작업 번호·지금 설정을 본문에 채운다. */
+function proMail(name: string, jobId: string, s: WeddingSettings, text: string, date: string): string {
+  const body = [
+    "[원하시는 편집]",
+    text.trim(),
+    "",
+    `예식 날짜: ${date || "미정"}`,
+    `곡: ${name}`,
+    `작업 번호: ${jobId}`,
+    `지금 설정: 키 ${s.key}, 빠르기 ${s.tempo}%, 구간 ${s.keep.map(([a, b]) => `${fmtTime(a)}~${fmtTime(b)}`).join(", ")}`,
+  ].join("\n");
+  return `mailto:hello@ladidalab.com?subject=${encodeURIComponent("[Pro 편집 요청] " + name)}&body=${encodeURIComponent(body)}`;
 }

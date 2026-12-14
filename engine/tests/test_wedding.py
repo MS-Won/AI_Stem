@@ -1,4 +1,5 @@
 import shutil
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -205,3 +206,41 @@ def test_watermark_asset_exists():
 
 def test_output_names_include_preview():
     assert output_names(-2)["preview_mp3"] == "wedding_preview_km2.mp3"
+
+
+# --- 빠르기 조절 ±10% (Advanced, 요금제 12-15) ---
+
+def test_tempo_validation():
+    validate_edit(Edit(tempo_pct=-10), 10.0)
+    validate_edit(Edit(tempo_pct=5), 10.0)
+    for bad in (11, -11, 2.5):
+        with pytest.raises(ValueError):
+            validate_edit(Edit(tempo_pct=bad), 10.0)
+
+
+def test_output_names_mark_tempo():
+    assert output_names(0, tempo_pct=-5)["mr_wav"] == "wedding_mr_k0_tm5.wav"
+    assert output_names(2, tempo_pct=10)["spare_mp3"] == "wedding_mr_spare_kp1_tp10.mp3"
+    assert output_names(0)["mr_wav"] == "wedding_mr_k0.wav"
+
+
+def test_transform_args_tempo_only_and_both():
+    from mrengine.keyshift import transform_args
+    a = " ".join(transform_args(Path("a.wav"), Path("b.mp3"), 0, -10))
+    assert "tempo=0.900000" in a and "pitch=1.000000" in a
+    b = " ".join(transform_args(Path("a.wav"), Path("b.wav"), -2, 5))
+    assert "tempo=1.050000" in b and "-b:a" not in b
+    with pytest.raises(ValueError):
+        transform_args(Path("a.wav"), Path("b.mp3"), 0, 0)
+
+
+@pytest.mark.skipif(not _has_rubberband(), reason="ffmpeg rubberband 필터 없음")
+def test_render_package_tempo_changes_length(tmp_path):
+    mr = tone(6, amp=0.1, f=220)
+    write_wav(tmp_path / "mr.wav", mr)
+    write_wav(tmp_path / "vocals.wav", tone(6, amp=0.1, f=660))
+    out = render_package(tmp_path / "mr.wav", tmp_path / "vocals.wav", tmp_path / "out",
+                         edit=Edit(tempo_pct=-10), key=0)
+    assert out["mr_wav"].name == "wedding_mr_k0_tm10.wav"
+    y = load_audio(out["mr_wav"])
+    assert y.shape[1] == pytest.approx(mr.shape[1] / 0.9, rel=0.02)  # 10% 느리게 = 길어짐

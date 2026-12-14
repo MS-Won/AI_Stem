@@ -45,3 +45,34 @@ def shift_key(src: Path, dst: Path, n: int, run: Callable = subprocess.run) -> N
     """src(ASCII 경로)를 n 반음 옮겨 dst MP3로 쓴다. 실패하면 예외."""
     args = ffmpeg_args(Path(src), Path(dst), n)
     run(args, check=True, capture_output=True, timeout=FFMPEG_TIMEOUT_S)
+
+
+TEMPO_MIN = -10
+TEMPO_MAX = 10
+
+
+def transform_args(src: Path, dst: Path, n: int, tempo_pct: int) -> list[str]:
+    """키(반음)와 빠르기(%)를 함께 바꾼다. 둘 다 0이면 ValueError. dst 확장자가 .wav면 WAV로 쓴다."""
+    if isinstance(n, bool) or not isinstance(n, int) or not KEY_MIN <= n <= KEY_MAX:
+        raise ValueError(f"반음 값이 잘못됨: {n!r}")
+    if isinstance(tempo_pct, bool) or not isinstance(tempo_pct, int) or not TEMPO_MIN <= tempo_pct <= TEMPO_MAX:
+        raise ValueError(f"빠르기 값이 잘못됨: {tempo_pct!r}")
+    if n == 0 and tempo_pct == 0:
+        raise ValueError("바꿀 것이 없음")
+    pitch = 2 ** (n / 12)
+    tempo = 1 + tempo_pct / 100
+    args = [
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(src),
+        "-af", f"rubberband=tempo={tempo:.6f}:pitch={pitch:.6f}:pitchq=quality,"
+               f"alimiter=limit={PEAK_LIMIT}:level=disabled",
+        "-ar", "44100",
+    ]
+    if Path(dst).suffix.lower() != ".wav":
+        args += ["-b:a", "320k"]
+    return args + [str(dst)]
+
+
+def transform(src: Path, dst: Path, n: int, tempo_pct: int = 0, run: Callable = subprocess.run) -> None:
+    """키·빠르기 변환. 렌더 쪽 기본 변환 함수."""
+    run(transform_args(Path(src), Path(dst), n, tempo_pct), check=True, capture_output=True, timeout=FFMPEG_TIMEOUT_S)

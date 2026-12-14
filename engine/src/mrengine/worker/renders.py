@@ -58,9 +58,15 @@ def parse_edit(d: dict) -> Edit:
         keep.append((float(seg[0]), float(seg[1])))
     try:
         return Edit(keep=keep, xfade_s=float(d.get("xfade_s", 0.06)), fade_out_s=float(d.get("fade_out_s", 0.0)),
-                    fade_in_s=float(d.get("fade_in_s", 0.0)))
+                    fade_in_s=float(d.get("fade_in_s", 0.0)), tempo_pct=_int(d.get("tempo_pct", 0)))
     except (TypeError, ValueError) as e:
         raise ValueError("숫자 형식") from e
+
+
+def _int(v: object) -> int:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or int(v) != v:
+        raise ValueError("빠르기 형식")
+    return int(v)
 
 
 def _ext(path: str | None) -> str:

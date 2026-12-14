@@ -19,7 +19,7 @@ from typing import Callable
 import numpy as np
 
 from mrengine.audio_io import SR, fit_length, load_audio, write_mp3, write_wav
-from mrengine.keyshift import KEY_MAX, KEY_MIN, shift_key
+from mrengine.keyshift import KEY_MAX, KEY_MIN, TEMPO_MAX, TEMPO_MIN, transform
 
 FADE_OUT_CHOICES = (0.0, 3.0, 5.0, 8.0)
 FADE_IN_CHOICES = (0.0, 1.0, 2.0, 3.0)  # 시작 페이드 인(Basic, 대표 결정 12-15)
@@ -41,6 +41,7 @@ class Edit:
     xfade_s: float = 0.06
     fade_out_s: float = 0.0
     fade_in_s: float = 0.0
+    tempo_pct: int = 0  # 빠르기 ±10%(Advanced, 12-15). 음정은 그대로
 
 
 def validate_edit(edit: Edit, duration_s: float) -> list[tuple[float, float]]:
@@ -49,6 +50,9 @@ def validate_edit(edit: Edit, duration_s: float) -> list[tuple[float, float]]:
         raise ValueError(f"끝 페이드: {edit.fade_out_s}")
     if edit.fade_in_s not in FADE_IN_CHOICES:
         raise ValueError(f"시작 페이드: {edit.fade_in_s}")
+    t = edit.tempo_pct
+    if isinstance(t, bool) or not isinstance(t, int) or not TEMPO_MIN <= t <= TEMPO_MAX:
+        raise ValueError(f"빠르기: {t}")
     if not 0.0 <= edit.xfade_s <= 0.5:
         raise ValueError(f"교차 페이드: {edit.xfade_s}")
     keep = [(float(a), float(b)) for a, b in edit.keep] or [(0.0, duration_s)]
@@ -128,16 +132,21 @@ def _k(n: int) -> str:
     return "k0" if n == 0 else f"k{'p' if n > 0 else 'm'}{abs(n)}"
 
 
-def output_names(key: int) -> dict[str, str]:
+def _t(tempo_pct: int) -> str:
+    return "" if tempo_pct == 0 else f"_t{'p' if tempo_pct > 0 else 'm'}{abs(tempo_pct)}"
+
+
+def output_names(key: int, tempo_pct: int = 0) -> dict[str, str]:
+    t = _t(tempo_pct)
     names = {
-        "mr_wav": f"wedding_mr_{_k(key)}.wav",
-        "mr_mp3": f"wedding_mr_{_k(key)}.mp3",
-        "guide_mp3": f"wedding_guide_{_k(key)}.mp3",
-        "preview_mp3": f"wedding_preview_{_k(key)}.mp3",
+        "mr_wav": f"wedding_mr_{_k(key)}{t}.wav",
+        "mr_mp3": f"wedding_mr_{_k(key)}{t}.mp3",
+        "guide_mp3": f"wedding_guide_{_k(key)}{t}.mp3",
+        "preview_mp3": f"wedding_preview_{_k(key)}{t}.mp3",
     }
     s = spare_key(key)
     if s is not None:
-        names["spare_mp3"] = f"wedding_mr_spare_{_k(s)}.mp3"
+        names["spare_mp3"] = f"wedding_mr_spare_{_k(s)}{t}.mp3"
     return names
 
 
@@ -181,7 +190,7 @@ def render_package(
     edit: Edit,
     key: int = 0,
     guide_db: float = DEFAULT_GUIDE_DB,
-    shift: ShiftFn = shift_key,
+    shift: ShiftFn | None = None,
 ) -> dict[str, Path]:
     """완성본 파일들을 out_dir에 쓰고 {종류: 경로}를 돌려준다. 경로는 ASCII여야 한다."""
     if not (KEY_MIN <= key <= KEY_MAX) or isinstance(key, bool):
@@ -198,24 +207,32 @@ def render_package(
         main = _normalize(apply_edit(mr, edit, duration), work, "main")
         guide = _normalize(apply_edit(guide_mix(mr, vocals, guide_db), edit, duration), work, "guide")
 
-        names = output_names(key)
+        tempo = edit.tempo_pct
+
+        def conv(src: Path, dst: Path, n: int) -> None:
+            if shift is not None:
+                shift(src, dst, n)  # 테스트용 가짜 변환(키만)
+            else:
+                transform(src, dst, n, tempo)
+
+        names = output_names(key, tempo)
         out = {k: out_dir / v for k, v in names.items()}
         main_wav, guide_wav = work / "main.wav", work / "guide.wav"
         write_wav(main_wav, main)
         write_wav(guide_wav, guide)
-        if key == 0:
+        if key == 0 and tempo == 0:
             shutil.copyfile(main_wav, out["mr_wav"])
             write_mp3(out["mr_mp3"], main)
             write_mp3(out["guide_mp3"], guide)
         else:
-            shift(main_wav, out["mr_wav"], key)
-            shift(main_wav, out["mr_mp3"], key)
-            shift(guide_wav, out["guide_mp3"], key)
+            conv(main_wav, out["mr_wav"], key)
+            conv(main_wav, out["mr_mp3"], key)
+            conv(guide_wav, out["guide_mp3"], key)
         # 미리듣기: 고른 키·길이 그대로의 전곡 + 워터마크(결제 전 들어 보기용)
         final = load_audio(out["mr_wav"])
         write_mp3(out["preview_mp3"], add_watermark(final, load_watermark()))
         if "spare_mp3" in out:
-            shift(main_wav, out["spare_mp3"], spare_key(key))
+            conv(main_wav, out["spare_mp3"], spare_key(key))
         return out
     finally:
         shutil.rmtree(work, ignore_errors=True)
