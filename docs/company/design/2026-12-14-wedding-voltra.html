@@ -115,6 +115,7 @@ h1,h2{font-family:var(--f-display);font-weight:700;margin:0;line-height:1.02;let
 .plan .badge{position:absolute;top:-12px;left:24px;background:var(--accent);color:var(--on-accent);font:700 10px var(--f-label);letter-spacing:.18em;padding:4px 10px}
 .plan .price{font:700 34px/1.1 var(--f-display);margin-top:10px}.plan .price span{font:500 12px var(--f-body);color:#6b6b6b;margin-left:4px}
 .plan .for{margin:4px 0 16px;font:400 18px var(--f-ko)}
+.howpay{margin:28px auto 0;max-width:640px;font-size:13px;color:#3a3a3a}.howpay b{font-weight:500;background:linear-gradient(transparent 62%,rgba(255,61,127,.35) 62%)}
 .plan ul{list-style:none;margin:0;padding:16px 0 0;border-top:1px solid var(--gray-200);font-size:13px;line-height:2}
 .plan li::before{content:"✓ ";color:var(--accent);font-weight:700}
 @media (max-width:760px){.plans{grid-template-columns:minmax(0,1fr)}}
@@ -206,7 +207,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 <text x="146" y="94" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">MR</text>
 <path d="M40 114h160" opacity=".45"/><path d="M40 109v10M120 107v14M200 109v10" opacity=".45"/>
 <rect x="100" y="105" width="14" height="18" rx="2" class="pkf"/>
-<text x="34" y="134" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">−6</text><text x="111" y="134" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">KEY</text><text x="194" y="134" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">+6</text></g></svg><div class="label">02 · Generation &amp; Adjust</div><h3>MR 조정하기</h3><p>중간 결과를 듣고 키(피치)를 조정하고, 필요한 세부 조정 사항을 알려 주세요.</p><ul class="opts"><li>페이드 인·아웃 <i>Basic</i></li><li>간주 편집 <i>Basic</i></li><li>코러스 살리기 <i>Advanced</i></li><li>두 곡 이어 붙이기 <i>Pro</i></li></ul></div>
+<text x="34" y="134" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">−6</text><text x="111" y="134" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">KEY</text><text x="194" y="134" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">+6</text></g></svg><div class="label">02 · Generation &amp; Adjust</div><h3>MR 조정하기</h3><p>중간 결과를 듣고 키(피치)를 조정하고, 필요한 세부 조정 사항을 알려 주세요.</p><ul class="opts"><li>간주 편집 <i>Basic</i></li><li>키 조절 <i>Advanced</i></li><li>페이드 인·아웃 <i>Advanced</i></li><li>코러스 살리기 <i>Pro</i></li><li>두 곡 이어 붙이기 <i>Pro</i></li></ul></div>
       <div class="step"><svg class="sch" viewBox="0 0 240 140" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="60" cy="62" r="26"/><path d="M53 50v24l20-12z" class="pkf"/>
 <path d="M98 62h18"/>
@@ -287,40 +288,36 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
     <div class="plans">
       <div class="plan">
         <div class="label">Basic</div>
-        <div class="price">9,900<span>원 / 곡</span></div>
-        <p class="for">혼자서 바로 완성</p>
+        <div class="price">9,900<span>원</span></div>
+        <p class="for">축가 MR 1곡</p>
         <ul>
           <li>보컬 제거 MR (WAV · MP3)</li>
-          <li>연습용 MR</li>
-          <li>한 키 낮은 예비 MR</li>
-          <li>키 조절 −6 ~ +6</li>
-          <li>앞뒤 자르기 · 간주 편집</li>
-          <li>페이드 인 · 아웃</li>
+          <li>기본 편집 기능 (앞뒤 자르기, 간주 편집)</li>
         </ul>
       </div>
       <div class="plan pick">
         <div class="badge">추천</div>
         <div class="label">Advanced</div>
-        <div class="price">14,900<span>원 / 곡</span></div>
-        <p class="for">사람 손으로 한 번 더</p>
+        <div class="price">14,900<span>원</span></div>
+        <p class="for">완성도 높은 축가 MR 1곡</p>
         <ul>
-          <li>Basic 전부</li>
-          <li>코러스 살리기</li>
-          <li>세밀한 간주 · 구성 편집</li>
-          <li>담당자가 직접 다듬어 보내 드림</li>
+          <li>Basic의 모든 기능</li>
+          <li>키 조절 MR 제작</li>
+          <li>다양한 편집 기능 (페이드 인·아웃, 앞뒤 자르기, 간주 편집)</li>
         </ul>
       </div>
       <div class="plan">
         <div class="label">Pro</div>
-        <div class="price">19,900<span>원 / 2곡</span></div>
-        <p class="for">두 곡을 하나로</p>
+        <div class="price">19,900<span>원~</span></div>
+        <p class="for">음향 담당자가 직접 편집, 최대 MR 2곡</p>
         <ul>
-          <li>Advanced 전부</li>
-          <li>두 곡 이어 붙이기 (키 · 이음새 맞춤)</li>
-          <li>메들리 구성 상담</li>
+          <li>Advanced의 모든 기능</li>
+          <li>회원님의 요구에 맞춘 편집</li>
+          <li>두 곡 이어 붙이기</li>
         </ul>
       </div>
     </div>
+    <p class="howpay">편집 화면은 모든 요금제가 같아요. 키 조절·페이드까지 마음껏 들어 보고, <b>받을 때 사용한 기능에 맞는 요금제</b>가 적용돼요.<br>Pro는 편집 난이도에 따라 금액이 달라질 수 있어요.</p>
     <p class="sample">가격은 정식 출시 때 바뀔 수 있어요. 작업 중 상위 요금제 기능을 고르면 미리 알려 드려요.</p>
   </div>
 </section>
