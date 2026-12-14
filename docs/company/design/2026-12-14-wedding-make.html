@@ -96,6 +96,7 @@ a{color:inherit}
 .summary{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--gray-200);margin-top:28px;padding-top:18px;font-size:13px}
 .summary b{font:400 22px var(--f-ko)}
 
+.tier{margin-left:6px;padding:1px 6px;background:var(--ink-700);color:#fff;font:700 9px var(--f-label);letter-spacing:.12em}
 /* 3. 받기 */
 .files{list-style:none;margin:0;padding:0;border:1px solid var(--gray-200)}
 .files li{display:flex;align-items:center;gap:14px;padding:16px;border-top:1px solid var(--gray-200)}
@@ -244,6 +245,16 @@ footer b{color:#fff}
   </div>
 
   <div class="block">
+    <h3>더 다듬고 싶다면</h3>
+    <div class="muted">아래 항목은 담당자가 직접 편집해 드려요. 고르면 요금제가 바뀌는 것을 먼저 알려 드려요. 지금 Beta 기간에는 무료예요.</div>
+    <div class="chips" role="group" aria-label="추가 편집">
+      <button class="chip">코러스 살리기 <span class="tier">Advanced</span></button>
+      <button class="chip">세밀한 간주 편집 <span class="tier">Advanced</span></button>
+      <button class="chip">두 곡 이어 붙이기 <span class="tier">Pro</span></button>
+    </div>
+  </div>
+
+  <div class="block">
     <h3>끝 처리</h3>
     <div class="chips" role="group" aria-label="끝 페이드">
       <button class="chip">그대로 끝</button><button class="chip">3초 페이드</button><button class="chip on" aria-pressed="true">5초 페이드</button><button class="chip">8초 페이드</button>
@@ -294,7 +305,7 @@ footer b{color:#fff}
 
   <div class="more">
     <span>키나 길이를 바꾸고 싶다면 <a href="#">다시 고르기</a> (몇 번이든 무료)</span>
-    <span>사람 손으로 다듬어 받고 싶다면 <a href="#">추가 편집 요청</a></span>
+    <span>사람 손으로 다듬어 받고 싶다면 <a href="#">추가 편집 요청</a> (Advanced · Pro)</span>
   </div>
 </section>
 

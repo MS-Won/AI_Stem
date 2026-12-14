@@ -103,9 +103,21 @@ h1,h2{font-family:var(--f-display);font-weight:700;margin:0;line-height:1.02;let
 .step p{margin:0;color:#cfcfcf;font-size:13px}
 
 .sch{display:block;width:100%;max-width:280px;height:auto;color:#e9e9e9;margin:0 0 18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
-.sch .pk{stroke:var(--accent)}.sch .pkf{fill:var(--accent);stroke:var(--accent)}
+.sch .pkt{fill:var(--accent)}.sch .pk{stroke:var(--accent)}.sch .pkf{fill:var(--accent);stroke:var(--accent)}
 .opts{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px}
 .opts li{font:600 11px var(--f-label);letter-spacing:.04em;padding:5px 10px;border:1px solid var(--accent);color:#fff}
+.opts li i{font-style:normal;margin-left:4px;padding:1px 5px;background:var(--accent);color:var(--on-accent);font-size:9px;letter-spacing:.1em}
+.free{display:inline-block;margin-top:18px;padding:10px 18px;background:var(--accent-soft,rgba(255,61,127,.14));border:1px solid var(--accent);font-size:14px}
+.free b{font-weight:500}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px;text-align:left}
+.plan{position:relative;background:#fff;border:1px solid var(--gray-200);padding:28px 24px}
+.plan.pick{border:2px solid var(--accent)}
+.plan .badge{position:absolute;top:-12px;left:24px;background:var(--accent);color:var(--on-accent);font:700 10px var(--f-label);letter-spacing:.18em;padding:4px 10px}
+.plan .price{font:700 34px/1.1 var(--f-display);margin-top:10px}.plan .price span{font:500 12px var(--f-body);color:#6b6b6b;margin-left:4px}
+.plan .for{margin:4px 0 16px;font:400 18px var(--f-ko)}
+.plan ul{list-style:none;margin:0;padding:16px 0 0;border-top:1px solid var(--gray-200);font-size:13px;line-height:2}
+.plan li::before{content:"✓ ";color:var(--accent);font-weight:700}
+@media (max-width:760px){.plans{grid-template-columns:minmax(0,1fr)}}
 /* 5. 후원 상자 */
 .box{max-width:720px;margin:0 auto;background:var(--paper-100);outline:10px solid #fff;outline-offset:-10px;padding:56px clamp(24px,6vw,72px);text-align:center;border:1px solid var(--gray-200)}
 .box .label{color:#555}
@@ -148,7 +160,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 <header class="top">
   <div class="wrap row">
     <a class="logo" href="#">LADIDA <span>WEDDING</span></a>
-    <nav><a href="#how">사용 방법</a><a href="#files">받는 파일</a><a class="btn fill sm" href="2026-12-14-wedding-make.html">축가 MR 만들기</a></nav>
+    <nav><a href="#how">사용 방법</a><a href="#files">받는 파일</a><a href="#plans">요금제</a><a class="btn fill sm" href="2026-12-14-wedding-make.html">축가 MR 만들기</a></nav>
   </div>
 </header>
 <section class="hero">
@@ -176,32 +188,32 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
     <h2 style="font-size:clamp(28px,3vw,36px);margin-top:12px;font-family:'Do Hyeon',sans-serif;font-weight:400">세 단계면 끝나요</h2>
     <div class="steps">
       <div class="step"><svg class="sch" viewBox="0 0 240 140" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-<rect x="20" y="20" width="200" height="100" rx="6" stroke-dasharray="6 5" opacity=".55"/>
-<path d="M150 40h28l12 12v44h-40z"/><path d="M178 40v12h12"/>
-<text x="158" y="80" font-size="11" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700">MP3</text>
-<path d="M120 104V64M108 76l12-12 12 12" class="pk"/>
-<path d="M58 52l0 34 9-8 6 14 6-3-6-13 12-1z" fill="#232323"/></g></svg><div class="label">01 · Upload</div><h3>음원 업로드</h3><p>가지고 계신 음원 파일을 업로드합니다. 깨끗한 음질의 정식 음원, 스튜디오 녹음 음원을 추천합니다.</p></div>
+<rect x="18" y="58" width="130" height="70" rx="6" stroke-dasharray="6 5" opacity=".6"/>
+<path d="M83 112V84M73 94l10-10 10 10" opacity=".5"/>
+<text x="54" y="124" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat" opacity=".6">DROP HERE</text>
+<path d="M188 22h-6M176 22h-6M164 22h-4" opacity=".5"/>
+<path d="M150 36l-14 14M142 32l-6 6" opacity=".35"/>
+<g transform="rotate(-8 112 52)"><path d="M98 28h26l10 10v38h-36z" fill="#2a2a2a"/><path d="M124 28v10h10"/>
+<text x="104" y="62" font-size="10" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700" class="pkt">MP3</text></g>
+<path d="M126 62l0 30 8-7 6 13 6-3-6-12 11-1z" fill="#fff" stroke="#232323" stroke-width="1.4"/></g></svg><div class="label">01 · Upload</div><h3>음원 업로드</h3><p>가지고 계신 음원 파일을 업로드합니다. 깨끗한 음질의 정식 음원, 스튜디오 녹음 음원을 추천합니다.</p></div>
       <div class="step"><svg class="sch" viewBox="0 0 240 140" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-<path d="M14 40h8l4-10 5 20 5-26 5 30 4-14 4 6h7"/>
-<text x="14" y="66" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">ORIGINAL</text>
-<path d="M60 40h16"/><rect x="78" y="22" width="44" height="36" rx="3"/>
-<text x="84" y="44" font-size="9" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700">VOCAL</text>
-<path d="M88 50h24" class="pk"/><path d="M122 30l18-10M122 50l18 10"/>
-<text x="144" y="22" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">VOX ✕</text>
-<path d="M142 62h8l3-6 4 12 3-14 4 16 3-8 3 4h10"/>
-<text x="144" y="82" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700">MR</text>
-<path d="M30 100h180" opacity=".4"/><path d="M30 96v8M120 94v12M210 96v8" opacity=".4"/>
-<rect x="88" y="91" width="16" height="18" rx="2" class="pkf"/>
-<text x="26" y="124" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">−6</text>
-<text x="112" y="124" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">KEY</text>
-<text x="200" y="124" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">+6</text></g></svg><div class="label">02 · Generation &amp; Adjust</div><h3>MR 조정하기</h3><p>중간 결과를 듣고 키(피치)를 조정하고, 필요한 세부 조정 사항을 알려 주세요.</p><ul class="opts"><li>페이드 인·아웃</li><li>간주 편집</li><li>코러스 살리기</li><li>두 곡 이어 붙이기</li></ul></div>
+<g opacity=".95"><path d="M16 44v12" /><path d="M22 36v28" /><path d="M28 28v44" /><path d="M34 40v20" /><path d="M40 24v52" /><path d="M46 32v36" /><path d="M52 20v60" /><path d="M58 38v24" /><path d="M64 26v48" /><path d="M70 42v16" /><path d="M76 30v40" /><path d="M82 22v56" /><path d="M88 34v32" /><path d="M94 40v20" /></g>
+<g class="pk" opacity=".9" stroke-width="2.4"><path d="M16 47v6" /><path d="M22 40v20" /><path d="M28 34v32" /><path d="M34 44v12" /><path d="M40 32v36" /><path d="M46 38v24" /><path d="M52 28v44" /><path d="M58 44v12" /><path d="M64 33v34" /><path d="M70 46v8" /><path d="M76 36v28" /><path d="M82 30v40" /><path d="M88 40v20" /><path d="M94 45v10" /></g>
+<text x="16" y="94" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">ORIGINAL</text>
+<path d="M104 50h30M126 43l8 7-8 7" class="pk" stroke-width="2"/>
+<text x="102" y="36" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat" class="pkt">VOCAL ✕</text>
+<g><path d="M146 46v8" /><path d="M152 42v16" /><path d="M158 40v20" /><path d="M164 44v12" /><path d="M170 39v22" /><path d="M176 42v16" /><path d="M182 38v24" /><path d="M188 43v14" /><path d="M194 40v20" /><path d="M200 45v10" /><path d="M206 41v18" /><path d="M212 39v22" /><path d="M218 42v16" /><path d="M224 44v12" /></g>
+<text x="146" y="94" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">MR</text>
+<path d="M40 114h160" opacity=".45"/><path d="M40 109v10M120 107v14M200 109v10" opacity=".45"/>
+<rect x="100" y="105" width="14" height="18" rx="2" class="pkf"/>
+<text x="34" y="134" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">−6</text><text x="111" y="134" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">KEY</text><text x="194" y="134" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">+6</text></g></svg><div class="label">02 · Generation &amp; Adjust</div><h3>MR 조정하기</h3><p>중간 결과를 듣고 키(피치)를 조정하고, 필요한 세부 조정 사항을 알려 주세요.</p><ul class="opts"><li>페이드 인·아웃 <i>Basic</i></li><li>간주 편집 <i>Basic</i></li><li>코러스 살리기 <i>Advanced</i></li><li>두 곡 이어 붙이기 <i>Pro</i></li></ul></div>
       <div class="step"><svg class="sch" viewBox="0 0 240 140" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="60" cy="62" r="26"/><path d="M53 50v24l20-12z" class="pkf"/>
 <path d="M98 62h18"/>
 <rect x="124" y="30" width="96" height="20" rx="2" class="pk"/><rect x="124" y="56" width="96" height="20" rx="2"/><rect x="124" y="82" width="96" height="20" rx="2"/>
-<text x="132" y="44" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700">MR · WAV</text>
-<text x="132" y="70" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">PRACTICE</text>
-<text x="132" y="96" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">KEY −1</text>
+<text x="132" y="44" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700">Completed MR (MP3, WAV)</text>
+<text x="132" y="70" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">Practice MR</text>
+<text x="132" y="96" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">Key −1 MR</text>
 <path d="M172 112v14M165 120l7 7 7-7"/></g></svg><div class="label">03 · Listen &amp; Get</div><h3>완성된 MR 다운로드</h3><p>완성된 MR을 들어 보고, 만족하시면 MR 세트를 다운로드할 수 있어요.</p></div>
     </div>
     <div style="margin-top:44px"><a class="btn fill" href="2026-12-14-wedding-make.html">축가 MR 만들기</a></div>
@@ -266,7 +278,54 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
   </div>
 </section>
 
-<!-- 5. 후원 -->
+<!-- 5. 요금제 -->
+<section class="light" id="plans">
+  <div class="wrap center">
+    <div class="label">Plans</div>
+    <h2 style="font-size:clamp(28px,3vw,36px);margin-top:12px;font-family:'Do Hyeon',sans-serif;font-weight:400">필요한 만큼 고르세요</h2>
+    <div class="free">지금은 무료 Beta 기간이에요. <b>모든 요금제를 무료로</b> 써 보실 수 있어요.</div>
+    <div class="plans">
+      <div class="plan">
+        <div class="label">Basic</div>
+        <div class="price">9,900<span>원 / 곡</span></div>
+        <p class="for">혼자서 바로 완성</p>
+        <ul>
+          <li>보컬 제거 MR (WAV · MP3)</li>
+          <li>연습용 MR</li>
+          <li>한 키 낮은 예비 MR</li>
+          <li>키 조절 −6 ~ +6</li>
+          <li>앞뒤 자르기 · 간주 편집</li>
+          <li>페이드 인 · 아웃</li>
+        </ul>
+      </div>
+      <div class="plan pick">
+        <div class="badge">추천</div>
+        <div class="label">Advanced</div>
+        <div class="price">14,900<span>원 / 곡</span></div>
+        <p class="for">사람 손으로 한 번 더</p>
+        <ul>
+          <li>Basic 전부</li>
+          <li>코러스 살리기</li>
+          <li>세밀한 간주 · 구성 편집</li>
+          <li>담당자가 직접 다듬어 보내 드림</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <div class="label">Pro</div>
+        <div class="price">19,900<span>원 / 2곡</span></div>
+        <p class="for">두 곡을 하나로</p>
+        <ul>
+          <li>Advanced 전부</li>
+          <li>두 곡 이어 붙이기 (키 · 이음새 맞춤)</li>
+          <li>메들리 구성 상담</li>
+        </ul>
+      </div>
+    </div>
+    <p class="sample">가격은 정식 출시 때 바뀔 수 있어요. 작업 중 상위 요금제 기능을 고르면 미리 알려 드려요.</p>
+  </div>
+</section>
+
+<!-- 6. 후원 -->
 <section class="white">
   <div class="wrap">
     <div class="box">
