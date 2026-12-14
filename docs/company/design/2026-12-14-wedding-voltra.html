@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladida Wedding 홈 시안 (Voltra 토큰 · 비비드 핑크)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Do+Hyeon&family=Montserrat:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+/* 토큰: docs/company/design/2026-12-14-voltra-tokens.md */
+:root{
+  --ink-900:#1E1E1E;--ink-800:#232323;--ink-700:#202020;
+  --gray-500:#909090;--gray-200:#D7DBDE;--paper-100:#F4F6F8;--paper-0:#FFFFFF;
+  --accent:#FF3D7F;--on-accent:#1A1A1A;
+  --f-display:"Oswald","Do Hyeon",sans-serif;
+  --f-label:"Montserrat","Pretendard",sans-serif;
+  --f-body:"IBM Plex Mono","Pretendard",monospace;
+  --section-y:clamp(72px,10vw,120px);
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink-800);color:var(--ink-700);font:15px/1.7 var(--f-body);overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.label{font:600 12px/1.4 var(--f-label);letter-spacing:.25em;text-transform:uppercase}
+.rule{width:40px;height:1px;background:currentColor;opacity:.5;margin:22px 0;border:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px;font:700 13px/1 var(--f-label);letter-spacing:.18em;text-decoration:none;border:2px solid var(--ink-700);color:var(--ink-700);background:none}
+.btn.fill{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2{font-family:var(--f-display);font-weight:700;margin:0;line-height:1.02;letter-spacing:.01em}
+
+/* 1. 히어로 */
+.hero{position:relative;min-height:min(100svh,880px);color:#fff;overflow:hidden;background:#0b0b0b}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 38%;filter:grayscale(1) contrast(1.05)}
+/* 아래쪽 그라데이션: 하객 얼굴을 어둡게 묻음 */
+.hero::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(to bottom,rgba(11,11,11,0) 0%,rgba(11,11,11,0) 52%,rgba(35,35,35,.82) 70%,#232323 86%),
+  linear-gradient(to right,rgba(11,11,11,.55) 0%,rgba(11,11,11,0) 45%)}
+.hero .copy{position:relative;z-index:1;padding-top:clamp(96px,16vh,170px);max-width:560px}
+.hero h1{font-size:clamp(52px,7.4vw,96px)}
+.hero h1 .ko{display:block;font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:.78em;line-height:1.1;margin-top:10px}
+.hero .sub{font:600 15px/1.5 var(--f-label);letter-spacing:.12em;margin-top:18px}
+.hero p{color:#e9e9e9;max-width:420px;margin:0 0 28px}
+.hero .note{font-size:12px;color:#bdbdbd;margin-top:14px}
+.side{position:absolute;z-index:1;top:50%;font:600 11px var(--f-label);letter-spacing:.3em;color:rgba(255,255,255,.35);writing-mode:vertical-rl}
+.side.l{left:18px;transform:translateY(-50%) rotate(180deg)}.side.r{right:18px;transform:translateY(-50%)}
+.scroll{position:absolute;z-index:1;left:50%;bottom:0;transform:translateX(-50%);text-align:center;font:600 11px/1.6 var(--f-label);letter-spacing:.25em;color:#cfcfcf}
+.scroll i{display:block;width:1px;height:56px;background:#cfcfcf;margin:10px auto 0;opacity:.6}
+
+/* 2. 결과 미리보기 */
+.light{background:var(--paper-100);padding:var(--section-y) 0}
+.white{background:var(--paper-0);padding:var(--section-y) 0}
+.split{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.player{background:#fff;box-shadow:0 30px 60px -20px rgba(0,0,0,.25);border:1px solid var(--gray-200)}
+.player .bar{display:flex;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--gray-200);font:700 10px var(--f-label);letter-spacing:.22em}
+.player .song{display:flex;gap:16px;align-items:center;padding:18px}
+.player .thumb{width:64px;height:64px;background:#ddd url() center/cover;flex:none;overflow:hidden}
+.player .thumb img{width:100%;height:100%;object-fit:cover;object-position:56% 40%;filter:grayscale(1)}
+.player .meta b{display:block;font:500 15px var(--f-body)}
+.player .meta span{font-size:12px;color:#6b6b6b}
+.tracks{list-style:none;margin:0;padding:0}
+.tracks li{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--gray-200);font-size:13px}
+.tracks li.on{background:var(--accent);color:var(--on-accent);font-weight:500}
+.tracks li em{margin-left:auto;font-style:normal;font:600 10px var(--f-label);letter-spacing:.18em;opacity:.75}
+.tracks svg{flex:none}
+.progress{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid var(--gray-200);font-size:11px;color:#6b6b6b}
+.progress .line{flex:1;height:2px;background:var(--gray-200);position:relative}
+.progress .line::before{content:"";position:absolute;inset:0 62% 0 0;background:var(--accent)}
+.caption{margin-top:22px;text-align:center;font:600 11px var(--f-label);letter-spacing:.25em;color:#555}
+.side-copy{text-align:center}
+.side-copy h2{font-size:clamp(30px,3.4vw,40px)}
+.side-copy h2 .ko{display:block;font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:.8em;margin-top:6px}
+.side-copy .rule{margin:22px auto}
+.side-copy p{margin:0 0 26px}
+.tip{margin-top:20px;font-size:12px;color:#555}
+
+/* 3. 받는 파일 */
+.center{text-align:center}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:56px}
+.file svg{color:var(--ink-700)}
+.file h3{font:700 22px/1.2 var(--f-display);margin:14px 0 4px;letter-spacing:.02em}
+.file h3 .ko{font-family:"Do Hyeon",sans-serif;font-weight:400}
+.file p{margin:6px 0 0;font-size:13px;color:#3a3a3a}
+.file .tag{display:inline-block;margin-top:12px;padding:4px 10px;font:700 10px var(--f-label);letter-spacing:.2em;background:var(--accent);color:var(--on-accent)}
+
+/* 4. 흐름 (어두운 띠) */
+.dark{background:var(--ink-800);color:#fff;padding:var(--section-y) 0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:48px}
+.step{border-top:2px solid rgba(255,255,255,.18);padding-top:20px}
+.step .label{color:var(--accent)}
+.step h3{font:400 26px/1.25 "Do Hyeon",sans-serif;margin:10px 0 6px}
+.step p{margin:0;color:#cfcfcf;font-size:13px}
+
+/* 5. 후원 상자 */
+.box{max-width:720px;margin:0 auto;background:var(--paper-100);outline:10px solid #fff;outline-offset:-10px;padding:56px clamp(24px,6vw,72px);text-align:center;border:1px solid var(--gray-200)}
+.box .label{color:#555}
+.box h2{font-size:clamp(28px,3vw,36px);margin-top:14px}
+.box h2 .ko{display:block;font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:.85em}
+.box .rule{margin:22px auto}
+.box p{margin:0 0 26px}
+.box strong{font-weight:500;background:linear-gradient(transparent 62%,rgba(255,61,127,.35) 62%)}
+
+/* 6. 푸터 */
+.made{background:var(--ink-900);color:#bdbdbd;text-align:center;padding:16px;font:600 11px var(--f-label);letter-spacing:.25em}
+.made b{color:#fff}.made .h{color:var(--accent)}
+footer{background:var(--ink-800);color:#cfcfcf;padding:56px 0}
+footer .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;font-size:13px}
+footer .label{color:var(--accent);margin-bottom:12px;display:block;font-size:11px}
+footer ul{list-style:none;margin:0;padding:0;line-height:2}
+footer a{text-decoration:none}footer a:hover{color:#fff}
+.brand{font:700 22px/1 var(--f-display);letter-spacing:.06em;color:#fff}
+.brand small{display:block;font:600 10px var(--f-label);letter-spacing:.3em;color:var(--gray-500);margin-top:8px}
+
+.sample{font-size:11px;color:var(--gray-500);text-align:center;margin-top:14px}
+
+@media (max-width:760px){
+  .side{display:none}
+  .hero{min-height:auto;display:flex;flex-direction:column}
+  .hero img{position:relative;order:2;height:auto;aspect-ratio:4/5;object-position:57% 60%;margin-top:-40px}
+  .hero::after{background:linear-gradient(to bottom,#0b0b0b 0%,rgba(11,11,11,0) 18%,rgba(11,11,11,0) 55%,rgba(35,35,35,.85) 78%,#232323 92%)}
+  .hero .copy{order:1;padding-top:56px;padding-bottom:0}
+  .scroll{display:none}
+  .split,.files,.steps{grid-template-columns:minmax(0,1fr)}
+  .side-copy{order:-1}
+  footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:filter .15s}.btn.fill:hover{filter:brightness(1.08)}}
+</style>
+</head>
+<body>
+
+<!-- 1. 히어로: 대표 흑백 축가 사진 (원본 파일을 바탕화면에서 바로 불러옴) -->
+<section class="hero">
+  <img src="file:///C:/Users/User/Desktop/KakaoTalk_20261214_223653.jpg" alt="식장에서 마이크를 들고 축가를 부르는 모습, 흑백 사진">
+  <span class="side l" aria-hidden="true">PRACTICE TODAY</span>
+  <span class="side r" aria-hidden="true">SING ON THE DAY</span>
+  <div class="wrap">
+    <div class="copy">
+      <div class="label">Ladida Wedding</div>
+      <h1 style="margin-top:14px">ONE SONG,<br>DONE RIGHT<span class="ko">축가, 한 곡을 제대로</span></h1>
+      <div class="sub">내 키 · 연습용 MR · 예비본까지</div>
+      <hr class="rule">
+      <p>원곡을 올리면 노래만 빼고, 내 키에 맞춰, 식장에서 바로 틀 수 있는 MR로 만들어 드려요. 따라 부르며 연습하고, 본식엔 깨끗한 MR로.</p>
+      <a class="btn fill" href="#start">내 축가 MR 만들기</a>
+      <div class="note">지금은 무료 Beta · 전곡을 끝까지 들어 보고 받으세요</div>
+    </div>
+  </div>
+  <div class="scroll" aria-hidden="true">SCROLL<br>DOWN<i></i></div>
+</section>
+
+<!-- 2. 결과 화면 미리보기 -->
+<section class="light" id="start">
+  <div class="wrap split">
+    <div>
+      <div class="player" role="img" aria-label="결과 화면 예시: 본식용 MR, 연습용 MR, 한 키 낮은 예비본 세 파일">
+        <div class="bar"><span>내 축가</span><span>LADIDA WEDDING</span></div>
+        <div class="song">
+          <div class="thumb"><img src="file:///C:/Users/User/Desktop/KakaoTalk_20261214_223653.jpg" alt=""></div>
+          <div class="meta"><b>축가 예시곡</b><span>원곡 4:52 → 완성본 3:41 · 키 −2</span></div>
+        </div>
+        <ul class="tracks">
+          <li class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>본식용 MR<em>WAV · MP3</em></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>연습용 MR (원곡 노래 살짝)<em>MP3</em></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>한 키 낮은 예비본<em>KEY −3</em></li>
+        </ul>
+        <div class="progress"><span>1:24</span><span class="line"></span><span>3:41</span></div>
+      </div>
+      <div class="caption">결과 화면 예시</div>
+    </div>
+    <div class="side-copy">
+      <h2>PRACTICE,<br>THEN SING<span class="ko">연습하고, 그날엔 깨끗하게</span></h2>
+      <hr class="rule">
+      <p>원곡 노래를 살짝 남긴 <b>연습용 MR</b>로 따라 부르며 익히고, 본식에는 노래를 뺀 MR을 틀어요. 당일 목 상태를 위한 한 키 낮은 예비본도 함께.</p>
+      <a class="btn" href="#files">받는 파일 보기</a>
+      <div class="tip">음원 사이트의 깨끗한 원곡(AR)을 올릴수록 MR이 깨끗해요.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 받는 파일 -->
+<section class="white" id="files">
+  <div class="wrap center">
+    <div class="label">What you get</div>
+    <h2 style="font-size:clamp(28px,3vw,36px);margin-top:12px"><span style="font-family:'Do Hyeon',sans-serif;font-weight:400">한 번에 받는 세 가지</span></h2>
+    <div class="files">
+      <div class="file">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <h3><span class="ko">본식용 MR</span></h3>
+        <p>노래를 뺀 반주. 내 키로 맞추고, 앞뒤 자르기와 끝 페이드까지. 식장 스피커에 맞춘 음량.</p>
+        <span class="tag">WAV · MP3</span>
+      </div>
+      <div class="file">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
+        <h3><span class="ko">연습용 MR</span></h3>
+        <p>원곡 노래를 살짝 남겨, 따라 부르며 연습하기 좋은 파일. 다른 MR 도구엔 없는 것.</p>
+        <span class="tag">PRACTICE</span>
+      </div>
+      <div class="file">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        <h3><span class="ko">한 키 낮은 예비본</span></h3>
+        <p>당일 목 상태가 안 좋을 때를 위한 한 키 낮은 MR. 음향 기사님께 같이 드리면 안심.</p>
+        <span class="tag">KEY −1</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 흐름 -->
+<section class="dark">
+  <div class="wrap">
+    <div class="label" style="color:#bdbdbd">How it works</div>
+    <div class="steps">
+      <div class="step"><div class="label">Upload</div><h3>원곡 올리기</h3><p>음원 사이트에서 받은 원곡 파일 하나면 충분해요.</p></div>
+      <div class="step"><div class="label">Adjust</div><h3>키·길이 고르기</h3><p>키를 바꿔 들어 보고, 앞뒤를 자르고, 끝을 부드럽게.</p></div>
+      <div class="step"><div class="label">Listen &amp; get</div><h3>전곡 듣고 받기</h3><p>워터마크가 들어간 전곡으로 끝까지 확인한 뒤 받아요.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 후원 -->
+<section class="white">
+  <div class="wrap">
+    <div class="box">
+      <div class="label">Free beta</div>
+      <h2>ENJOYED IT?<span class="ko">괜찮으셨다면, 응원해 주세요</span></h2>
+      <hr class="rule">
+      <p>Ladida Wedding은 지금 <strong>무료로 운영</strong>하고 있어요. 축가 준비에 도움이 되셨다면 커피 한 잔 값으로 응원해 주세요.</p>
+      <a class="btn" href="#">후원하기</a>
+    </div>
+  </div>
+</section>
+
+<div class="made">MADE WITH <span class="h">♥</span> BY <b>LADIDA LAB</b></div>
+<footer>
+  <div class="wrap cols">
+    <div class="brand">LADIDA<br>WEDDING<small>BY LADIDA LAB</small></div>
+    <div><span class="label">Wedding</span><ul><li><a href="#">축가 MR 만들기</a></li><li><a href="#">많이 부르는 축가</a></li><li><a href="#">자주 묻는 것</a></li></ul></div>
+    <div><span class="label">Ladida Lab</span><ul><li><a href="#">보컬 제거</a></li><li><a href="#">악기 분리</a></li><li><a href="#">키 조절</a></li></ul></div>
+    <div><span class="label">Info</span><ul><li><a href="#">이용약관</a></li><li><a href="#">개인정보 처리방침</a></li><li><a href="#">문의</a></li></ul></div>
+  </div>
+</footer>
+</body>
+</html>
