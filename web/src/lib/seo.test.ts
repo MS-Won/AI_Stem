@@ -28,7 +28,9 @@ describe("검색 노출 기본", () => {
     expect(urls).toContain("https://ladidalab.com/en");
     expect(urls).toContain("https://ladidalab.com/voice-cut");
     expect(urls).toContain("https://ladidalab.com/en/voice-cut");
-    expect(urls).toHaveLength((PUBLIC_PATHS.length + GUIDE_PATHS.length) * 2);
+    expect(urls).toHaveLength((PUBLIC_PATHS.length + GUIDE_PATHS.length) * 2 + 1); // + 한국어 전용 /wedding
+    expect(urls).toContain("https://ladidalab.com/wedding");
+    expect(urls.some((u) => u.includes("/wedding/make"))).toBe(false);
     expect(urls).toContain("https://ladidalab.com/guides");
     expect(urls).toContain("https://ladidalab.com/en/guides/choir-mr-sounds-empty");
     expect(urls).toContain("https://ladidalab.com/guides/instrumental-version-copyright");

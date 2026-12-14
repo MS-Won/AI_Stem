@@ -88,7 +88,7 @@ export function WeddingUpload({ userId }: { userId: string }) {
           pick(pickDroppedFile(e.dataTransfer.files));
         }}
       >
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <svg style={{ display: "block", margin: "0 auto" }} width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
           <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
         </svg>
         {picked ? (

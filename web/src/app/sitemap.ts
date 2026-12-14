@@ -10,7 +10,9 @@ const LANDING_PATHS = new Set(Object.values(LANDINGS).map((l) => l.path));
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
   const abs = (p: string) => `${base}${p}`;
-  return [...PUBLIC_PATHS, ...GUIDE_PATHS].flatMap((p) => {
+  // 축가(Ladida Wedding)는 한국 한정이라 한국어 한 페이지만
+  const wedding = { url: abs("/wedding"), changeFrequency: "weekly" as const, priority: 0.9 };
+  return [wedding, ...[...PUBLIC_PATHS, ...GUIDE_PATHS].flatMap((p) => {
     const languages = { ko: abs(localePath(p, "ko")), en: abs(localePath(p, "en")) };
     return LANGS.map((lang) => ({
       url: abs(localePath(p, lang)),
@@ -19,5 +21,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(LANDING_PATHS.has(p) ? { lastModified: LANDING_UPDATED } : {}),
       alternates: { languages },
     }));
-  });
+  })];
 }
