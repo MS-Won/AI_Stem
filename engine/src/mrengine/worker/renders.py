@@ -57,7 +57,8 @@ def parse_edit(d: dict) -> Edit:
             raise ValueError("구간 형식")
         keep.append((float(seg[0]), float(seg[1])))
     try:
-        return Edit(keep=keep, xfade_s=float(d.get("xfade_s", 0.06)), fade_out_s=float(d.get("fade_out_s", 0.0)))
+        return Edit(keep=keep, xfade_s=float(d.get("xfade_s", 0.06)), fade_out_s=float(d.get("fade_out_s", 0.0)),
+                    fade_in_s=float(d.get("fade_in_s", 0.0)))
     except (TypeError, ValueError) as e:
         raise ValueError("숫자 형식") from e
 

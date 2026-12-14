@@ -60,6 +60,18 @@ def test_apply_edit_fade_out_reaches_silence():
     assert np.abs(y[:, : SR]).max() > 0.29  # 앞부분은 그대로
 
 
+def test_apply_edit_fade_in_starts_from_silence():
+    x = tone(10)
+    y = apply_edit(x, Edit(fade_in_s=3.0), duration_s=10)
+    assert np.abs(y[:, :10]).max() < 1e-3
+    assert np.abs(y[:, -SR:]).max() > 0.29  # 뒷부분은 그대로
+
+
+def test_validate_edit_rejects_unknown_fade_in():
+    with pytest.raises(ValueError):
+        validate_edit(Edit(fade_in_s=4.0), 10)
+
+
 # --- 가이드 MR ---
 
 def test_guide_mix_keeps_only_a_little_vocal():

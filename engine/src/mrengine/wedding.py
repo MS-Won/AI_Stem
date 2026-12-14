@@ -22,6 +22,7 @@ from mrengine.audio_io import SR, fit_length, load_audio, write_mp3, write_wav
 from mrengine.keyshift import KEY_MAX, KEY_MIN, shift_key
 
 FADE_OUT_CHOICES = (0.0, 3.0, 5.0, 8.0)
+FADE_IN_CHOICES = (0.0, 1.0, 2.0, 3.0)  # 시작 페이드 인(Basic, 대표 결정 12-15)
 TARGET_LUFS = -14.0
 PEAK_CEILING = 0.89
 DEFAULT_GUIDE_DB = -12.0
@@ -39,12 +40,15 @@ class Edit:
     keep: list[tuple[float, float]] = field(default_factory=list)  # 비면 곡 전체
     xfade_s: float = 0.06
     fade_out_s: float = 0.0
+    fade_in_s: float = 0.0
 
 
 def validate_edit(edit: Edit, duration_s: float) -> list[tuple[float, float]]:
     """검사한 남길 구간 목록을 돌려준다. 잘못되면 ValueError."""
     if edit.fade_out_s not in FADE_OUT_CHOICES:
         raise ValueError(f"끝 페이드: {edit.fade_out_s}")
+    if edit.fade_in_s not in FADE_IN_CHOICES:
+        raise ValueError(f"시작 페이드: {edit.fade_in_s}")
     if not 0.0 <= edit.xfade_s <= 0.5:
         raise ValueError(f"교차 페이드: {edit.xfade_s}")
     keep = [(float(a), float(b)) for a, b in edit.keep] or [(0.0, duration_s)]
@@ -58,7 +62,7 @@ def validate_edit(edit: Edit, duration_s: float) -> list[tuple[float, float]]:
             raise ValueError(f"구간이 너무 짧음: {a}~{b}")
         prev_end = b
     total = sum(b - a for a, b in keep)
-    if edit.fade_out_s and total < edit.fade_out_s + 1.0:
+    if (edit.fade_out_s or edit.fade_in_s) and total < edit.fade_out_s + edit.fade_in_s + 1.0:
         raise ValueError("끝 페이드보다 곡이 짧음")
     return keep
 
@@ -81,6 +85,9 @@ def apply_edit(x: np.ndarray, edit: Edit, duration_s: float) -> np.ndarray:
     if edit.fade_out_s:
         k = min(int(edit.fade_out_s * SR), out.shape[1])
         out[:, -k:] *= np.linspace(1.0, 0.0, k, dtype=np.float32)
+    if edit.fade_in_s:
+        k = min(int(edit.fade_in_s * SR), out.shape[1])
+        out[:, :k] *= np.linspace(0.0, 1.0, k, dtype=np.float32)
     return out.astype(np.float32, copy=False)
 
 

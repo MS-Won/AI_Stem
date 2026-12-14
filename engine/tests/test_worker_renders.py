@@ -49,6 +49,10 @@ def fake_render(calls):
     return render
 
 
+def test_parse_edit_reads_fade_in():
+    assert parse_edit({"fade_in_s": 3}).fade_in_s == 3.0
+
+
 def test_parse_edit_defaults_and_values():
     assert parse_edit({}) == Edit()
     e = parse_edit({"keep": [[0, 60], [90, 150.5]], "fade_out_s": 5, "xfade_s": 0.08})
