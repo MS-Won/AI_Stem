@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pageMetadata, privateMetadata } from "@/lib/page-meta";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 describe("언어별 페이지 정보(검색엔진)", () => {
   it("영어 페이지는 영어 제목과 두 언어 주소를 알린다", () => {
@@ -28,7 +28,13 @@ describe("언어별 페이지 정보(검색엔진)", () => {
   });
 
   it("루트 레이아웃은 모든 화면의 대표 주소를 홈으로 덮지 않는다", () => {
-    const src = readFileSync("src/app/layout.tsx", "utf8");
+    const src = readFileSync("src/components/RootShell.tsx", "utf8");
     expect(src).not.toMatch(/canonical:\s*"\/"/);
+  });
+
+  it("영어 페이지(/en)는 html lang=en, 나머지는 ko로 나간다(루트 레이아웃 두 개)", () => {
+    expect(readFileSync("src/app/en/layout.tsx", "utf8")).toMatch(/<RootShell lang="en">/);
+    expect(readFileSync("src/app/(ko)/layout.tsx", "utf8")).toMatch(/<RootShell lang="ko">/);
+    expect(existsSync("src/app/layout.tsx")).toBe(false);
   });
 });

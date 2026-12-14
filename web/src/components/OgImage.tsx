@@ -1,11 +1,7 @@
 import { ImageResponse } from "next/og";
 
-// 링크 공유 미리보기(카카오톡·SNS). 기본 글꼴에 한글이 없어 영문만 쓴다.
-export const alt = "Ladida Lab — AI Voice Removal & Stem Recovery";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-
-export default function OpengraphImage() {
+// 링크 공유 미리보기(카카오톡·SNS). 기본 글꼴에 한글이 없어 영문만 쓴다. 한국어·영어 루트가 같이 쓴다.
+export function renderOgImage(size: { width: number; height: number }) {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#151515", color: "#f2f2f2" }}>

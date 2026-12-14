@@ -11,7 +11,7 @@ describe("가이드 글", () => {
     for (const g of GUIDES) {
       expect(existsSync(guideFile(g.slug, "ko")), `${g.slug} ko`).toBe(true);
       expect(existsSync(guideFile(g.slug, "en")), `${g.slug} en`).toBe(true);
-      expect(existsSync(path.join("src", "app", "guides", g.slug, "page.tsx")), `${g.slug} ko page`).toBe(true);
+      expect(existsSync(path.join("src", "app", "(ko)", "guides", g.slug, "page.tsx")), `${g.slug} ko page`).toBe(true);
       expect(existsSync(path.join("src", "app", "en", "guides", g.slug, "page.tsx")), `${g.slug} en page`).toBe(true);
     }
   });
