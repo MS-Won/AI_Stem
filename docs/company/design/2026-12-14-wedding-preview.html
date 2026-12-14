@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>축가 MR 웨딩 라인 시안 (2026-12-14, 디자인팀)</title>
+<meta name="claude:search" content="축가 MR 서비스의 휴대폰 화면 시안 8장을 옆으로 넘겨 보는 페이지. 곡 올리기, 미리듣기, 키 고르기, 곡 구조 블록으로 길이 줄이기, 결제, 결과물 받기, 음향 기사용 링크까지의 흐름을 보여 준다. 위 버튼으로 밝은 잎사귀색 안과 남색·금색 안을 바꿔 본다. 웨딩 앱 목업, UX 시안.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* A안: 낮 예식(부케) */
+  :root, [data-theme="a"] {
+    --bg: #EDF0E6; --surface: #FBFCF7; --ink: #263024; --muted: #5F6A58;
+    --accent: #A8445F; --on-accent: #FFFFFF; --line: #CDD4C2; --soft: #E2E8D8;
+    --display: "Gowun Batang", "Batang", serif;
+    --radius-l: 28px; --radius-s: 12px;
+  }
+  /* B안: 본식 조명 */
+  [data-theme="b"] {
+    --bg: #161A33; --surface: #20264A; --ink: #F5EFE3; --muted: #A9ADC8;
+    --accent: #E8C77A; --on-accent: #1B1F3B; --line: #363E6B; --soft: #2A3159;
+    --display: "Hahmlet", "Batang", serif;
+    --radius-l: 6px; --radius-s: 4px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.6 "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar strong { margin-right: auto; font-weight: 600; }
+  .bar button { border: 1px solid var(--line); background: var(--surface); padding: 6px 14px; border-radius: 999px; }
+  .bar button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  .intro { max-width: 70ch; padding: 32px 24px 8px; }
+  .intro h1 { font-family: var(--display); font-size: 30px; line-height: 1.25; margin: 0 0 8px; }
+  .intro p { margin: 0; color: var(--muted); }
+
+  .rail { display: flex; gap: 28px; overflow-x: auto; padding: 24px; scroll-snap-type: x mandatory; }
+  .step { flex: none; width: 320px; scroll-snap-align: start; }
+  .step > p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  .phone { height: 640px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 34px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; }
+  [data-theme="b"] .phone { border-radius: 20px; }
+
+  h2 { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.3; margin: 0; }
+  h3 { font-size: 15px; margin: 0; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .small { font-size: 12.5px; color: var(--muted); margin: 0; }
+  .cta { background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--radius-s);
+    padding: 14px; font-weight: 600; width: 100%; }
+  .ghost { background: transparent; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 12px; width: 100%; }
+  .box { background: var(--soft); border-radius: var(--radius-s); padding: 12px 14px; }
+  .note { border-left: 3px solid var(--accent); padding: 8px 12px; font-size: 13px; color: var(--muted); background: var(--soft); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .grow { flex: 1; }
+
+  /* 곡 구조 블록: 이 시안의 단 하나의 주인공 */
+  .song { display: flex; gap: 3px; height: 46px; }
+  .blk { border: 0; border-radius: 6px; padding: 0; font-size: 11px; line-height: 1.1; background: var(--accent);
+    color: var(--on-accent); display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden;
+    transition: flex-grow .35s ease, opacity .35s ease; }
+  .blk.inst { background: var(--line); color: var(--ink); }
+  .blk.off { opacity: .22; background: repeating-linear-gradient(135deg, var(--line) 0 4px, transparent 4px 8px); color: var(--muted); }
+  .blk.shrunk { filter: saturate(.6); }
+  .blk.fade { -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent); mask-image: linear-gradient(90deg, #000 30%, transparent); }
+  .time { font-family: var(--display); font-size: 34px; line-height: 1; }
+  .time small { font-size: 14px; color: var(--muted); font-family: inherit; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 12px; font-size: 13px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+  .ab { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ab button { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-s); padding: 10px 6px; font-size: 13px; }
+  .ab button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  .keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .keys button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 0; font-size: 13px; }
+  .keys button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  .file { display: flex; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .file:last-child { border-bottom: 0; }
+  .file b { display: block; font-weight: 600; }
+  .list { margin: 0; padding-left: 18px; }
+  .list li { margin: 2px 0; }
+  .songs li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 14px; list-style: none; }
+  .songs { padding: 0; margin: 0; }
+  .card { border: 1px dashed var(--line); border-radius: var(--radius-s); padding: 14px; }
+  .qr { width: 72px; height: 72px; flex: none; background:
+    conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0) 0 0/18px 18px; border: 4px solid var(--surface); outline: 1px solid var(--line); }
+
+  @media (prefers-reduced-motion: reduce) { .blk { transition: none; } }
+</style>
+</head>
+<body data-theme="a">
+
+<div class="bar" role="toolbar" aria-label="브랜드 안 고르기">
+  <strong>축가 MR 웨딩 라인 시안 · 디자인팀 12-14</strong>
+  <button type="button" data-set="a" aria-pressed="true">A안 낮 예식</button>
+  <button type="button" data-set="b" aria-pressed="false">B안 본식 조명</button>
+</div>
+
+<section class="intro">
+  <h1>축가 한 곡을 식장에서 바로 틀 수 있게</h1>
+  <p>휴대폰 화면 8장. 위 버튼으로 색·글꼴 2안을 바꿔 보세요. 길이 편집 화면(5번)의 블록과 버튼은 눌러 볼 수 있습니다. 서비스 이름은 아직 정하지 않아 "축가 MR"로 둡니다.</p>
+</section>
+
+<div class="rail">
+
+  <!-- 1 홈 -->
+  <div class="step"><p>1. 홈 첫 화면</p>
+    <div class="phone">
+      <p class="small">축가 MR · 한 곡을 끝까지</p>
+      <h2>축가 한 곡,<br>식장에서 바로 틀 수 있게.</h2>
+      <p class="sub">노래만 빼고, 내 키로 맞추고, 3분대로 줄여 드립니다.</p>
+      <div class="song" aria-label="곡 구조 예시: 4분 52초에서 3분 34초로">
+        <span class="blk inst" style="flex:2">전주</span><span class="blk" style="flex:4">1절</span><span class="blk" style="flex:3">후렴</span>
+        <span class="blk inst off" style="flex:2">간주</span><span class="blk off" style="flex:4">2절</span><span class="blk" style="flex:3">후렴</span><span class="blk inst fade" style="flex:2">끝</span>
+      </div>
+      <div class="row"><span class="time">3:34</span><span class="small">원곡 4:52 · 2절 빼고 끝은 페이드</span></div>
+      <div class="ab" role="group" aria-label="예시 듣기">
+        <button type="button" aria-pressed="false">원곡 듣기</button>
+        <button type="button" aria-pressed="true">완성 MR 듣기</button>
+      </div>
+      <button class="cta" type="button">내 축가 곡 올리기</button>
+      <p class="small">미리듣기까지 무료. 마음에 들 때만 결제합니다.</p>
+      <div class="box"><h3>마음에 안 들면 전액 환불</h3><p class="small">받은 뒤 7일 안에 말씀만 주세요. [대표 결정 필요]</p></div>
+      <h3>많이 부르는 축가</h3>
+      <ul class="songs">
+        <li><span>(곡 제목 자리)</span><span class="small">남자 솔로</span></li>
+        <li><span>(곡 제목 자리)</span><span class="small">여자 솔로</span></li>
+        <li><span>(곡 제목 자리)</span><span class="small">듀엣</span></li>
+        <li><span>(곡 제목 자리)</span><span class="small">신랑 깜짝</span></li>
+      </ul>
+      <div class="card"><p class="small">후기 자리: 첫 주문 3건이 생기면 채웁니다. 그 전에는 비워 두지 않고 "식장 음향 기사님께 이렇게 전달됩니다" 예시 카드를 둡니다.</p></div>
+    </div>
+  </div>
+
+  <!-- 2 올리기 -->
+  <div class="step"><p>2. 곡 올리기</p>
+    <div class="phone">
+      <h2>부를 곡을 올려 주세요</h2>
+      <p class="sub">MP3·WAV 원곡 파일 하나면 됩니다.</p>
+      <button class="ghost" type="button" style="padding:40px 12px">파일 고르기</button>
+      <h3>예식 날짜 (선택)</h3>
+      <div class="box row"><span class="grow">2027년 4월 17일 토요일</span><span class="small">D-124</span></div>
+      <p class="small">날짜를 알려 주시면 연습 일정과 파일 보관 기간을 맞춰 드립니다.</p>
+      <h3>누가 부르나요</h3>
+      <div class="chips">
+        <button class="chip" type="button" aria-pressed="true">남자 혼자</button>
+        <button class="chip" type="button" aria-pressed="false">여자 혼자</button>
+        <button class="chip" type="button" aria-pressed="false">둘이서</button>
+        <button class="chip" type="button" aria-pressed="false">여럿이</button>
+      </div>
+      <div class="note">공연 실황(라이브) 음원은 일부 구간이 끊겨 들릴 수 있습니다. 스튜디오 음원을 올려 주세요.</div>
+      <button class="cta" type="button">무료 미리듣기 만들기</button>
+    </div>
+  </div>
+
+  <!-- 3 미리듣기 -->
+  <div class="step"><p>3. 무료 미리듣기</p>
+    <div class="phone">
+      <p class="small">약 2분 뒤 완성 · 창을 닫아도 계속됩니다</p>
+      <h2>노래를 뺀 반주예요</h2>
+      <p class="sub">가장 큰 후렴 30초를 먼저 들려 드립니다.</p>
+      <div class="ab" role="group" aria-label="비교 듣기">
+        <button type="button" aria-pressed="false">원곡</button>
+        <button type="button" aria-pressed="true">노래 뺀 반주</button>
+      </div>
+      <div class="song" aria-hidden="true">
+        <span class="blk inst" style="flex:2">전주</span><span class="blk" style="flex:4">1절</span><span class="blk" style="flex:3;outline:2px solid var(--ink)">후렴 ▶</span>
+        <span class="blk inst" style="flex:2">간주</span><span class="blk" style="flex:4">2절</span><span class="blk" style="flex:3">후렴</span><span class="blk inst" style="flex:2">후주</span>
+      </div>
+      <p class="small">곡을 자동으로 나눠 봤어요. 다음 단계에서 이 블록으로 길이를 고칩니다.</p>
+      <div class="box"><h3>노래가 조금 남아 들리나요?</h3><p class="small">결제 전에 알려 주시면 다시 만들어 드립니다.</p></div>
+      <div class="note">실황 음원으로 보여요. 일부 구간이 끊겨 들릴 수 있습니다. (실황으로 판단된 곡에만 표시)</div>
+      <button class="cta" type="button">이 반주로 계속하기</button>
+    </div>
+  </div>
+
+  <!-- 4 키 -->
+  <div class="step"><p>4. 키 고르기</p>
+    <div class="phone">
+      <h2>내 목소리에 맞는 키</h2>
+      <p class="sub">후렴 제일 높은 소절을 키별로 들려 드려요. 따라 불러 보고 편한 키를 고르세요.</p>
+      <div class="box"><p class="small" style="margin:0">남자가 여자 노래를 부르면 보통 -4 ~ -5, 여자가 남자 노래면 +3 ~ +5에서 시작해 보세요. [추정]</p></div>
+      <div class="keys" role="group" aria-label="키">
+        <button type="button" aria-pressed="false">-3</button><button type="button" aria-pressed="true">-2</button>
+        <button type="button" aria-pressed="false">-1</button><button type="button" aria-pressed="false">원키</button>
+        <button type="button" aria-pressed="false">+1</button><button type="button" aria-pressed="false">+2</button>
+        <button type="button" aria-pressed="false">+3</button>
+      </div>
+      <p class="small">-6 ~ +6까지 됩니다. 버튼을 누르면 그 키로 최고음 소절이 바로 나옵니다.</p>
+      <h3>당일 목 상태가 걱정되면</h3>
+      <div class="box row"><span class="grow">한 키 낮은 예비본도 같이 받기</span><b>포함</b></div>
+      <p class="small">긴장하면 목이 잠기기 쉬워요. 본식 직전에 바꿀 수 있게 넣어 드립니다.</p>
+      <button class="cta" type="button">-2 키로 정하기</button>
+    </div>
+  </div>
+
+  <!-- 5 길이 -->
+  <div class="step"><p>5. 길이 편집 (눌러 보세요)</p>
+    <div class="phone" id="edit">
+      <h2>길이 줄이기</h2>
+      <div class="row"><span class="time" id="t">4:52</span><span class="small" id="tmsg">축가는 3~4분이 알맞아요. [추정]</span></div>
+      <div class="song" id="song">
+        <button class="blk inst" data-s="18" data-k="intro" style="flex:18" type="button">전주</button>
+        <button class="blk" data-s="44" style="flex:44" type="button">1절</button>
+        <button class="blk" data-s="34" style="flex:34" type="button">후렴</button>
+        <button class="blk inst" data-s="22" data-k="gap" style="flex:22" type="button">간주</button>
+        <button class="blk" data-s="44" data-k="v2" style="flex:44" type="button">2절</button>
+        <button class="blk" data-s="34" style="flex:34" type="button">후렴</button>
+        <button class="blk" data-s="26" data-k="bridge" style="flex:26" type="button">브릿지</button>
+        <button class="blk" data-s="38" style="flex:38" type="button">후렴</button>
+        <button class="blk inst" data-s="32" data-k="outro" style="flex:32" type="button">후주</button>
+      </div>
+      <p class="small">블록을 누르면 빼거나 다시 넣습니다. 이음새는 박자에 맞춰 자연스럽게 잇습니다.</p>
+      <div class="chips" role="group" aria-label="한 번에 고치기">
+        <button class="chip" type="button" data-p="v2" aria-pressed="false">2절 빼기</button>
+        <button class="chip" type="button" data-p="gap" aria-pressed="false">간주 반으로</button>
+        <button class="chip" type="button" data-p="intro" aria-pressed="false">전주 짧게</button>
+        <button class="chip" type="button" data-p="fade" aria-pressed="false">끝 페이드</button>
+      </div>
+      <button class="ghost" type="button">이음새만 들어 보기 (앞뒤 5초씩)</button>
+      <button class="ghost" type="button">처음으로 되돌리기</button>
+      <button class="cta" type="button">이 길이로 정하기</button>
+    </div>
+  </div>
+
+  <!-- 6 결제 -->
+  <div class="step"><p>6. 결제</p>
+    <div class="phone">
+      <h2>이렇게 만들어 드려요</h2>
+      <div class="box">
+        <div class="file"><span>노래 뺀 반주</span><span>원곡 4:52 → 3:34</span></div>
+        <div class="file"><span>키</span><span>-2 (예비본 -3)</span></div>
+        <div class="file"><span>끝</span><span>페이드 4초</span></div>
+      </div>
+      <h3>받는 파일</h3>
+      <ul class="list small">
+        <li>본식용 MR (WAV·MP3)</li>
+        <li>연습용 가이드 MR (원곡 노래 작게)</li>
+        <li>한 키 낮은 예비본</li>
+        <li>음향 기사님께 보낼 링크</li>
+      </ul>
+      <div class="row"><span class="time">12,900<small>원</small></span><span class="small">[가격 대표 결정]</span></div>
+      <p class="small">받은 뒤 7일 안에 마음에 안 들면 전액 환불. 예식일 다음 날까지 다시 고칠 수 있어요.</p>
+      <button class="cta" type="button">12,900원 결제하기</button>
+    </div>
+  </div>
+
+  <!-- 7 받기 -->
+  <div class="step"><p>7. 결과물 받기</p>
+    <div class="phone">
+      <h2>축가 준비 끝</h2>
+      <p class="sub">예식일(4월 17일) 다음 날까지 보관합니다.</p>
+      <div>
+        <div class="file"><div><b>본식용 MR</b><span class="small">3:34 · -2키 · 끝 페이드</span></div><button class="chip" type="button">받기</button></div>
+        <div class="file"><div><b>연습용 가이드 MR</b><span class="small">원곡 노래가 작게 들어 있어요</span></div><button class="chip" type="button">받기</button></div>
+        <div class="file"><div><b>예비본 -3키</b><span class="small">당일 목이 안 좋을 때</span></div><button class="chip" type="button">받기</button></div>
+      </div>
+      <button class="cta" type="button">음향 기사님께 링크 보내기</button>
+      <p class="small">카카오톡·문자로 보내는 링크입니다. 기사님은 가입 없이 파일과 재생 메모를 받습니다.</p>
+      <div class="note">실황 음원이라 일부 구간이 끊겨 들릴 수 있습니다. (실황으로 판단된 곡에만 표시)</div>
+      <button class="ghost" type="button">길이·키 다시 고치기</button>
+    </div>
+  </div>
+
+  <!-- 8 기사님 페이지 -->
+  <div class="step"><p>8. 음향 기사님이 여는 링크</p>
+    <div class="phone">
+      <p class="small">4월 17일 토 12:30 · ○○홀</p>
+      <h2>축가 MR 한 곡</h2>
+      <div class="box">
+        <div class="file"><span>곡</span><span>(곡 제목)</span></div>
+        <div class="file"><span>부르는 사람</span><span>신랑 친구 1명</span></div>
+        <div class="file"><span>길이</span><span>3:34, 끝 페이드</span></div>
+        <div class="file"><span>시작</span><span>앞 무음 없음, 바로 전주</span></div>
+        <div class="file"><span>음량</span><span>피크 -1 dBFS, 곡 전체 고르게</span></div>
+      </div>
+      <button class="cta" type="button">본식용 MR 받기 (WAV)</button>
+      <button class="ghost" type="button">MP3 · 예비본 함께 받기 (ZIP)</button>
+      <div class="row card">
+        <div class="qr" aria-hidden="true"></div>
+        <p class="small" style="margin:0">인쇄용 큐 카드: QR, 곡 제목, 길이, 시작·끝 방식. USB와 함께 드리기 좋게 A6 크기.</p>
+      </div>
+      <p class="small">파일 이름: 20270417_축가_곡제목_-2키_본식.wav</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 안 바꾸기
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+    document.body.dataset.theme = b.dataset.set;
+    document.querySelectorAll('[data-set]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+
+  // 길이 편집 데모
+  const blocks = [...document.querySelectorAll('#song .blk')];
+  const tEl = document.getElementById('t'), msg = document.getElementById('tmsg');
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  function len(b) {
+    if (b.classList.contains('off')) return 0;
+    return +b.dataset.s * (b.classList.contains('shrunk') ? 0.5 : 1);
+  }
+  function update() {
+    let total = 0;
+    blocks.forEach(b => { const l = len(b); total += l; b.style.flexGrow = Math.max(l, 6); });
+    tEl.textContent = fmt(total);
+    msg.textContent = total <= 240 && total >= 180 ? '알맞은 길이예요.' : total > 240 ? '조금 길어요. 축가는 3~4분이 알맞아요. [추정]' : '조금 짧아요.';
+    const v2 = blocks.find(b => b.dataset.k === 'v2'), gap = blocks.find(b => b.dataset.k === 'gap'),
+      intro = blocks.find(b => b.dataset.k === 'intro'), out = blocks.find(b => b.dataset.k === 'outro');
+    const state = { v2: v2.classList.contains('off'), gap: gap.classList.contains('shrunk'),
+      intro: intro.classList.contains('shrunk'), fade: out.classList.contains('fade') };
+    document.querySelectorAll('[data-p]').forEach(c => c.setAttribute('aria-pressed', String(state[c.dataset.p])));
+  }
+  blocks.forEach(b => b.addEventListener('click', () => { b.classList.toggle('off'); update(); }));
+  document.querySelectorAll('[data-p]').forEach(c => c.addEventListener('click', () => {
+    const p = c.dataset.p;
+    if (p === 'v2') { const on = !blocks.find(b => b.dataset.k === 'v2').classList.contains('off');
+      ['v2', 'gap'].forEach(k => blocks.find(b => b.dataset.k === k).classList.toggle('off', on)); }
+    if (p === 'gap') blocks.find(b => b.dataset.k === 'gap').classList.toggle('shrunk');
+    if (p === 'intro') blocks.find(b => b.dataset.k === 'intro').classList.toggle('shrunk');
+    if (p === 'fade') { const o = blocks.find(b => b.dataset.k === 'outro'); o.classList.toggle('fade'); o.classList.toggle('shrunk'); }
+    update();
+  }));
+  update();
+</script>
+</body>
+</html>
