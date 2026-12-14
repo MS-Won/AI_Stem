@@ -1,0 +1,180 @@
+"""축가 완성본 굽기 (대표 결정 2026-12-14, 계획 docs/superpowers/plans/2026-12-14-wedding-mvp.md).
+
+복구 MR과 원곡에서 본식용 MR(WAV·MP3), 한 키 낮은 예비본, 연습용 가이드 MR을 만든다.
+- 편집: 남길 구간들을 같은 전력 교차 페이드로 잇고, 끝 페이드를 건다. 기본값은 자르지 않음.
+- 가이드 MR = MR + g·(원곡 − MR). 보컬만 작게 남긴다(새 모델 없음).
+- 음량: −14 LUFS 쪽으로 맞추되 피크 0.89(약 −1 dBFS)에서 멈춘다. 엔진 MR의 '낮추기만' 규칙은
+  축가 완성본에만 예외다(식장에서 조용한 곡이 안 들리는 문제, 품질팀 12-14).
+- 엔진 규칙 '출력 길이 = 입력 길이'와 A1은 엔진 MR 규칙이다. 완성본 길이는 사용자가 고른 길이다.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+import numpy as np
+
+from mrengine.audio_io import SR, fit_length, load_audio, write_mp3, write_wav
+from mrengine.keyshift import KEY_MAX, KEY_MIN, shift_key
+
+FADE_OUT_CHOICES = (0.0, 3.0, 5.0, 8.0)
+TARGET_LUFS = -14.0
+PEAK_CEILING = 0.89
+DEFAULT_GUIDE_DB = -12.0
+
+
+@dataclass
+class Edit:
+    keep: list[tuple[float, float]] = field(default_factory=list)  # 비면 곡 전체
+    xfade_s: float = 0.06
+    fade_out_s: float = 0.0
+
+
+def validate_edit(edit: Edit, duration_s: float) -> list[tuple[float, float]]:
+    """검사한 남길 구간 목록을 돌려준다. 잘못되면 ValueError."""
+    if edit.fade_out_s not in FADE_OUT_CHOICES:
+        raise ValueError(f"끝 페이드: {edit.fade_out_s}")
+    if not 0.0 <= edit.xfade_s <= 0.5:
+        raise ValueError(f"교차 페이드: {edit.xfade_s}")
+    keep = [(float(a), float(b)) for a, b in edit.keep] or [(0.0, duration_s)]
+    prev_end = -1.0
+    for a, b in keep:
+        if not (0.0 <= a < b <= duration_s + 0.01):
+            raise ValueError(f"구간이 곡 밖이거나 거꾸로: {a}~{b}")
+        if a < prev_end:
+            raise ValueError(f"구간이 겹침: {a}")
+        if len(keep) > 1 and b - a < 2 * edit.xfade_s + 0.1:
+            raise ValueError(f"구간이 너무 짧음: {a}~{b}")
+        prev_end = b
+    total = sum(b - a for a, b in keep)
+    if edit.fade_out_s and total < edit.fade_out_s + 1.0:
+        raise ValueError("끝 페이드보다 곡이 짧음")
+    return keep
+
+
+def apply_edit(x: np.ndarray, edit: Edit, duration_s: float) -> np.ndarray:
+    keep = validate_edit(edit, duration_s)
+    n = x.shape[1]
+    segs = [x[:, int(a * SR): min(int(b * SR), n)] for a, b in keep]
+    out = segs[0].copy()
+    xf = int(edit.xfade_s * SR)
+    if len(segs) > 1 and xf > 0:
+        t = np.linspace(0.0, np.pi / 2, xf, dtype=np.float32)
+        fo, fi = np.cos(t), np.sin(t)  # 같은 전력
+    for s in segs[1:]:
+        if xf > 0:
+            out[:, -xf:] = out[:, -xf:] * fo + s[:, :xf] * fi
+            out = np.concatenate([out, s[:, xf:]], axis=1)
+        else:
+            out = np.concatenate([out, s], axis=1)
+    if edit.fade_out_s:
+        k = min(int(edit.fade_out_s * SR), out.shape[1])
+        out[:, -k:] *= np.linspace(1.0, 0.0, k, dtype=np.float32)
+    return out.astype(np.float32, copy=False)
+
+
+def guide_mix(mr: np.ndarray, mix: np.ndarray, vocal_db: float = DEFAULT_GUIDE_DB) -> np.ndarray:
+    g = 10 ** (vocal_db / 20)
+    return (mr + g * (mix - mr)).astype(np.float32)
+
+
+def spare_key(key: int) -> int | None:
+    k = key - 1
+    return k if KEY_MIN <= k <= KEY_MAX else None
+
+
+def _k(n: int) -> str:
+    return "k0" if n == 0 else f"k{'p' if n > 0 else 'm'}{abs(n)}"
+
+
+def output_names(key: int) -> dict[str, str]:
+    names = {
+        "mr_wav": f"wedding_mr_{_k(key)}.wav",
+        "mr_mp3": f"wedding_mr_{_k(key)}.mp3",
+        "guide_mp3": f"wedding_guide_{_k(key)}.mp3",
+    }
+    s = spare_key(key)
+    if s is not None:
+        names["spare_mp3"] = f"wedding_mr_spare_{_k(s)}.mp3"
+    return names
+
+
+_LUFS_RE = re.compile(r"I:\s+(-?\d+(?:\.\d+)?) LUFS")
+
+
+def measure_lufs(path: Path) -> float:
+    """ffmpeg ebur128 통합 음량(LUFS)."""
+    r = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "ebur128=framelog=quiet", "-f", "null", "-"],
+        capture_output=True, text=True, check=True,
+    )
+    found = _LUFS_RE.findall(r.stderr)
+    if not found:
+        raise RuntimeError("음량 측정 실패")
+    return float(found[-1])
+
+
+def loudness_gain(lufs: float, peak: float, target: float = TARGET_LUFS, ceiling: float = PEAK_CEILING) -> float:
+    g = 10 ** ((target - lufs) / 20)
+    if peak > 0 and peak * g > ceiling:
+        g = ceiling / peak
+    return g
+
+
+def _normalize(x: np.ndarray, work: Path, name: str) -> np.ndarray:
+    tmp = work / f"{name}_measure.wav"
+    write_wav(tmp, x)
+    g = loudness_gain(measure_lufs(tmp), float(np.abs(x).max()))
+    return (x * g).astype(np.float32)
+
+
+ShiftFn = Callable[[Path, Path, int], None]
+
+
+def render_package(
+    mr_path: Path,
+    mix_path: Path,
+    out_dir: Path,
+    *,
+    edit: Edit,
+    key: int = 0,
+    guide_db: float = DEFAULT_GUIDE_DB,
+    shift: ShiftFn = shift_key,
+) -> dict[str, Path]:
+    """완성본 파일들을 out_dir에 쓰고 {종류: 경로}를 돌려준다. 경로는 ASCII여야 한다."""
+    if not (KEY_MIN <= key <= KEY_MAX) or isinstance(key, bool):
+        raise ValueError(f"키: {key}")
+    out_dir = Path(out_dir)
+    work = out_dir / "_work"
+    work.mkdir(parents=True, exist_ok=True)
+    try:
+        mr = load_audio(mr_path)
+        mix = fit_length(load_audio(mix_path), mr.shape[1])
+        if mix.shape[0] != mr.shape[0]:
+            mix = np.broadcast_to(mix.mean(axis=0, keepdims=True), mr.shape).copy()
+        duration = mr.shape[1] / SR
+        main = _normalize(apply_edit(mr, edit, duration), work, "main")
+        guide = _normalize(apply_edit(guide_mix(mr, mix, guide_db), edit, duration), work, "guide")
+
+        names = output_names(key)
+        out = {k: out_dir / v for k, v in names.items()}
+        main_wav, guide_wav = work / "main.wav", work / "guide.wav"
+        write_wav(main_wav, main)
+        write_wav(guide_wav, guide)
+        if key == 0:
+            shutil.copyfile(main_wav, out["mr_wav"])
+            write_mp3(out["mr_mp3"], main)
+            write_mp3(out["guide_mp3"], guide)
+        else:
+            shift(main_wav, out["mr_wav"], key)
+            shift(main_wav, out["mr_mp3"], key)
+            shift(guide_wav, out["guide_mp3"], key)
+        if "spare_mp3" in out:
+            shift(main_wav, out["spare_mp3"], spare_key(key))
+        return out
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
