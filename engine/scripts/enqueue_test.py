@@ -1,6 +1,6 @@
 """테스트 곡을 실제 사용자 경로(업로드 → create_job)로 대기열에 넣는다.
 
-사용: .venv/Scripts/python scripts/enqueue_test.py [곡 파일] [--stem] [--crowd]   (곡 없으면 TEST_SONG_DIR에서 무작위, --stem은 악기 분리 작업, --crowd는 관객 소리 지우기)
+사용: .venv/Scripts/python scripts/enqueue_test.py [곡 파일] [--stem|--wedding] [--crowd]   (곡 없으면 TEST_SONG_DIR에서 무작위, --stem은 악기 분리 작업, --wedding은 축가 작업, --crowd는 관객 소리 지우기)
 처음 실행하면 테스트 계정(worker-test@example.com)을 만들고 비밀번호를 engine/.env에 적는다.
 """
 from __future__ import annotations
@@ -40,9 +40,9 @@ def main() -> int:
     if not (url and anon and service):
         print("engine/.env에 SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY가 필요합니다.")
         return 1
-    tool = "stem" if "--stem" in sys.argv else "mr"
+    tool = "stem" if "--stem" in sys.argv else "wedding" if "--wedding" in sys.argv else "mr"
     crowd = "--crowd" in sys.argv
-    args = [a for a in sys.argv[1:] if a not in ("--stem", "--crowd")]
+    args = [a for a in sys.argv[1:] if a not in ("--stem", "--wedding", "--crowd")]
     song = Path(args[0]) if args else random.choice(sorted(TEST_SONG_DIR.glob("*.mp3")))
     ext = song.suffix.lower()
     if ext not in CTYPES:

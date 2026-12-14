@@ -285,6 +285,45 @@ try {
   const su3 = await admin.rpc("storage_usage_bytes");
   check("22 service role storage_usage_bytes 숫자", !su3.error && Number.isFinite(Number(su3.data)), su3.error?.message ?? String(su3.data));
 
+  // 23. 축가: 완성본 굽기 요청·설정 저장은 본인의 완료된 wedding 작업만, 표는 본인 것만 읽기, 워커 RPC는 service role만
+  const wj = randomUUID();
+  const rw = await A.client.rpc("create_job", { p_job_id: wj, p_input_path: `${A.id}/${wj}/input.mp3`, p_original_name: "축가.mp3", p_tool: "wedding" });
+  check("23 wedding 작업 생성", !rw.error, rw.error?.message);
+  const early = await A.client.rpc("request_render", { p_job_id: wj, p_edit: {}, p_key: 0 });
+  check("23 완료 전 굽기 요청 거절", early.error?.message?.includes("not_your_job"), early.error?.message);
+  const cw = await claimA();
+  const cwd = await admin.rpc("complete_job", { p_job_id: cw?.id, p_output_paths: {}, p_report: {} });
+  check("23 wedding 작업 완료", cw?.id === wj && !cwd.error, cwd.error?.message ?? JSON.stringify(cw));
+  const rr1 = await A.client.rpc("request_render", { p_job_id: wj, p_edit: { trim: [0, 60] }, p_key: -2 });
+  const rr2 = await A.client.rpc("request_render", { p_job_id: wj, p_edit: {}, p_key: 0 });
+  check("23 굽기 요청 생성, 굽는 중엔 같은 요청 반환", !rr1.error && rr1.data?.length === 1 && rr2.data?.[0]?.id === rr1.data[0].id, rr1.error?.message ?? rr2.error?.message);
+  const rrB = await B.client.rpc("request_render", { p_job_id: wj, p_edit: {}, p_key: 0 });
+  const rrN = await anon.rpc("request_render", { p_job_id: wj, p_edit: {}, p_key: 0 });
+  check("23 남·anon 굽기 요청 거절", !!rrB.error && !!rrN.error, [rrB, rrN].map((r) => r.error?.message).join(" | "));
+  const rrK = await A.client.rpc("request_render", { p_job_id: wj, p_edit: {}, p_key: 9 });
+  const rrG = await A.client.rpc("request_render", { p_job_id: wj, p_edit: {}, p_key: 0, p_guide_db: 0 });
+  check("23 잘못된 키·가이드 크기 거절", rrK.error?.message?.includes("invalid_key") && rrG.error?.message?.includes("invalid_guide_db"), [rrK, rrG].map((r) => r.error?.message).join(" | "));
+  const rrMr = await A.client.rpc("request_render", { p_job_id: job3, p_edit: {}, p_key: 0 });
+  check("23 MR 작업에는 굽기 요청 거절", rrMr.error?.message?.includes("not_your_job"), rrMr.error?.message);
+  const { data: rqA } = await A.client.from("render_requests").select("id");
+  const { data: rqB } = await B.client.from("render_requests").select("id");
+  const rqN = await anon.from("render_requests").select("id");
+  check("23 render_requests 본인 것만 보임", rqA?.length === 1 && (rqB ?? []).length === 0 && (!!rqN.error || (rqN.data ?? []).length === 0), JSON.stringify({ rqA, rqB }));
+  const rqIns = await A.client.from("render_requests").insert({ job_id: wj, user_id: A.id, edit: {}, key: 0, guide_db: -12 });
+  check("23 render_requests 직접 insert 불가", !!rqIns.error);
+  const wr1 = await A.client.rpc("claim_next_render_request");
+  const wr2 = await A.client.rpc("complete_render_request", { p_id: rr1.data?.[0]?.id ?? 0, p_outputs: {} });
+  const wr3 = await A.client.rpc("fail_render_request", { p_id: rr1.data?.[0]?.id ?? 0, p_error: "x" });
+  check("23 사용자 굽기 워커 RPC 거절", !!wr1.error && !!wr2.error && !!wr3.error, [wr1, wr2, wr3].map((r) => r.error?.message).join(" | "));
+  const sd1 = await A.client.rpc("save_wedding_draft", { p_job_id: wj, p_settings: { key: -2 } });
+  const sd2 = await A.client.rpc("save_wedding_draft", { p_job_id: wj, p_settings: { key: -1 } });
+  const { data: dA } = await A.client.from("wedding_drafts").select("settings");
+  check("23 설정 저장·덮어쓰기", !sd1.error && !sd2.error && dA?.length === 1 && dA[0].settings?.key === -1, sd1.error?.message ?? sd2.error?.message ?? JSON.stringify(dA));
+  const sdB = await B.client.rpc("save_wedding_draft", { p_job_id: wj, p_settings: { key: 0 } });
+  const sdN = await anon.rpc("save_wedding_draft", { p_job_id: wj, p_settings: { key: 0 } });
+  const { data: dB } = await B.client.from("wedding_drafts").select("job_id");
+  check("23 남·anon 설정 저장 거절, 남의 설정 안 보임", !!sdB.error && !!sdN.error && (dB ?? []).length === 0, [sdB, sdN].map((r) => r.error?.message).join(" | "));
+
   // 14. 없는 작업은 조용히 무시, worker_status는 읽기만
   const ghost = randomUUID();
   const g1 = await admin.rpc("complete_job", { p_job_id: ghost, p_output_paths: {}, p_report: {} });

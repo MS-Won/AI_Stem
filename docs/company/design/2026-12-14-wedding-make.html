@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladida Wedding 만들기 화면 시안 (/wedding/make)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Do+Hyeon&family=Montserrat:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+/* 토큰: docs/company/design/2026-12-14-voltra-tokens.md (홈 시안과 같음) */
+:root{
+  --ink-900:#1E1E1E;--ink-800:#232323;--ink-700:#202020;
+  --gray-500:#909090;--gray-200:#D7DBDE;--paper-100:#F4F6F8;--paper-0:#FFFFFF;
+  --accent:#FF3D7F;--on-accent:#1A1A1A;--accent-soft:rgba(255,61,127,.14);
+  --f-display:"Oswald","Do Hyeon",sans-serif;
+  --f-label:"Montserrat","Pretendard",sans-serif;
+  --f-body:"IBM Plex Mono","Pretendard",monospace;
+  --f-ko:"Do Hyeon",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper-100);color:var(--ink-700);font:15px/1.7 var(--f-body);overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+.label{font:600 11px/1.4 var(--f-label);letter-spacing:.25em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;font:700 13px/1 var(--f-label);letter-spacing:.16em;text-decoration:none;border:2px solid var(--ink-700);color:var(--ink-700);background:none;cursor:pointer}
+.btn.fill{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.block{width:100%}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* 위쪽 메뉴 (홈과 같은 로고, 어두운 띠) */
+.top{background:var(--ink-800);color:#fff}
+.top .row{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1180px;margin:0 auto;padding:0 20px}
+.logo{font:700 18px/1 var(--f-display);letter-spacing:.08em;text-decoration:none}.logo span{color:var(--accent)}
+.top nav{font:600 12px var(--f-label);letter-spacing:.12em;display:flex;gap:22px}.top nav a{text-decoration:none;opacity:.8}
+
+/* 단계 표시 */
+.stepper{background:var(--ink-800);color:#fff;padding:28px 0 34px}
+.stepper h1{font:400 clamp(30px,4.4vw,42px)/1.15 var(--f-ko);margin:6px 0 22px}
+.stepper ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stepper li{border-top:2px solid rgba(255,255,255,.2);padding-top:10px;font:600 11px/1.4 var(--f-label);letter-spacing:.14em;color:#9a9a9a}
+.stepper li b{display:block;font:400 17px/1.3 var(--f-ko);letter-spacing:0;color:#cfcfcf;margin-top:2px}
+.stepper li.done{border-color:#fff;color:#fff}.stepper li.done b{color:#fff}
+.stepper li.now{border-color:var(--accent);color:var(--accent)}.stepper li.now b{color:#fff}
+
+/* 시안 안내 띠: 한 화면에 상태 4개를 위아래로 보여 준다 */
+.state-tag{display:flex;align-items:center;gap:12px;margin:56px 0 14px;font:700 11px var(--f-label);letter-spacing:.2em;color:var(--gray-500)}
+.state-tag::after{content:"";flex:1;height:1px;background:var(--gray-200)}
+
+.card{background:#fff;border:1px solid var(--gray-200);box-shadow:0 24px 48px -28px rgba(0,0,0,.25);padding:clamp(22px,4vw,40px)}
+.card h2{font:400 26px/1.25 var(--f-ko);margin:6px 0 6px}
+.card .lead{margin:0 0 22px;color:#3a3a3a;font-size:14px}
+.muted{color:#6b6b6b;font-size:12px}
+
+/* 1. 올리기 */
+.drop{border:2px dashed #bfc5ca;background:var(--paper-100);text-align:center;padding:46px 20px}
+.drop svg{color:var(--accent)}
+.drop b{display:block;font:400 22px/1.3 var(--f-ko);margin:12px 0 4px}
+.checks{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:6px;font-size:13px}
+.checks li::before{content:"✓ ";color:var(--accent);font-weight:700}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:18px 0 22px;font-size:12px;color:#3a3a3a}
+.agree input{accent-color:var(--accent);width:18px;height:18px;margin-top:2px;flex:none}
+
+/* 처리 중 */
+.wait{display:flex;gap:18px;align-items:center}
+.ring{width:54px;height:54px;border-radius:50%;border:4px solid var(--gray-200);border-top-color:var(--accent);flex:none}
+.bar{height:4px;background:var(--gray-200);margin-top:14px;position:relative}.bar::before{content:"";position:absolute;inset:0 58% 0 0;background:var(--accent)}
+
+/* 2. 키·길이 */
+.player{display:flex;align-items:center;gap:14px;border:1px solid var(--gray-200);padding:12px 14px}
+.play{width:44px;height:44px;border-radius:50%;background:var(--accent);border:0;display:grid;place-items:center;flex:none;cursor:pointer}
+.player .t{font-size:12px;color:#6b6b6b}
+.ab{display:flex;margin-left:auto;border:1px solid var(--ink-700)}
+.ab button{border:0;background:none;padding:8px 12px;font:700 11px var(--f-label);letter-spacing:.12em;cursor:pointer}
+.ab button.on{background:var(--ink-700);color:#fff}
+
+.block{margin-top:28px}
+.block h3{font:400 20px/1.3 var(--f-ko);margin:0 0 4px}
+.keys{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin-top:12px}
+.keys button{min-height:44px;border:1px solid var(--gray-200);background:#fff;font:500 13px var(--f-body);cursor:pointer;padding:0}
+.keys button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.keys button.zero{border-color:var(--ink-700)}
+.keyhint{display:flex;justify-content:space-between;font-size:11px;color:#6b6b6b;margin-top:6px}
+
+/* 파형 + 자르기 손잡이 */
+.wave{position:relative;height:96px;background:var(--paper-100);margin-top:14px;overflow:hidden}
+.wave svg{position:absolute;inset:0;width:100%;height:100%}
+.cut{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(32,32,32,.55) 0 6px,rgba(32,32,32,.42) 6px 12px)}
+.handle{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--accent)}
+.handle::after{content:"";position:absolute;top:50%;left:-7px;width:18px;height:28px;margin-top:-14px;background:var(--accent);border-radius:3px}
+.fade{position:absolute;top:0;bottom:0;right:9%;width:7%;background:linear-gradient(to right,rgba(255,61,127,0),rgba(255,61,127,.35))}
+.times{display:flex;justify-content:space-between;font-size:11px;color:#6b6b6b;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--gray-200);background:#fff;padding:8px 14px;font:500 12px var(--f-body);cursor:pointer;min-height:40px}
+.chip.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.summary{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--gray-200);margin-top:28px;padding-top:18px;font-size:13px}
+.summary b{font:400 22px var(--f-ko)}
+
+/* 3. 받기 */
+.files{list-style:none;margin:0;padding:0;border:1px solid var(--gray-200)}
+.files li{display:flex;align-items:center;gap:14px;padding:16px;border-top:1px solid var(--gray-200)}
+.files li:first-child{border-top:0}
+.files li.main{background:var(--accent-soft)}
+.files .ico{width:40px;height:40px;display:grid;place-items:center;background:var(--ink-800);color:#fff;flex:none}
+.files li.main .ico{background:var(--accent);color:var(--on-accent)}
+.files .name b{display:block;font:400 19px/1.3 var(--f-ko)}
+.files .name span{font-size:12px;color:#5a5a5a}
+.files .get{margin-left:auto;display:flex;gap:6px;flex:none}
+.files .get a{min-height:40px;padding:0 14px;font-size:11px}
+.tipbox{margin-top:18px;background:var(--paper-100);padding:14px 16px;font-size:12px;color:#3a3a3a}
+.tipbox b{font-weight:500}
+
+.support{margin-top:28px;background:var(--ink-800);color:#fff;padding:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.support h3{font:400 24px/1.3 var(--f-ko);margin:4px 0}
+.support p{margin:0;color:#cfcfcf;font-size:13px}
+.support .label{color:var(--accent)}
+.more{margin-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:#5a5a5a}
+.more a{font-weight:500}
+
+footer{margin-top:80px;background:var(--ink-900);color:#9a9a9a;text-align:center;padding:18px;font:600 11px var(--f-label);letter-spacing:.25em}
+footer b{color:#fff}
+
+@media (max-width:640px){
+  .top nav a:not(:last-child){display:none}
+  .stepper ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .stepper li{font-size:9px;letter-spacing:.08em}.stepper li b{font-size:14px}
+  .keys{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .files li{flex-wrap:wrap}.files .get{margin-left:54px}
+  .support{grid-template-columns:minmax(0,1fr)}
+  .player{flex-wrap:wrap}.ab{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="row">
+    <a class="logo" href="2026-12-14-wedding-voltra.html">LADIDA <span>WEDDING</span></a>
+    <nav><a href="2026-12-14-wedding-voltra.html#how">사용 방법</a><a href="#">내 작업</a></nav>
+  </div>
+</header>
+
+<!-- 단계 표시: 실제 화면에선 지금 단계 하나만 보인다. 시안에선 2단계(키·길이)를 '지금'으로 표시 -->
+<section class="stepper">
+  <div class="wrap">
+    <div class="label" style="color:#9a9a9a">축가 MR 만들기</div>
+    <h1>내 축가, 식장에서 바로 틀 수 있게</h1>
+    <ol>
+      <li class="done">STEP 1<b>원곡 올리기</b></li>
+      <li class="now">STEP 2<b>키·길이 고르기</b></li>
+      <li>STEP 3<b>완성본 만들기</b></li>
+      <li>STEP 4<b>받기</b></li>
+    </ol>
+  </div>
+</section>
+
+<main class="wrap">
+
+<!-- ───────── 상태 A: 원곡 올리기 ───────── -->
+<div class="state-tag">상태 A · 원곡 올리기</div>
+<section class="card">
+  <div class="label" style="color:var(--accent)">Step 1</div>
+  <h2>부를 노래의 원곡을 올려 주세요</h2>
+  <p class="lead">음원 사이트에서 받은 원곡 파일 하나면 돼요. 노래만 빼서 MR로 만들어 드려요.</p>
+  <div class="drop" role="button" tabindex="0" aria-label="원곡 파일 고르기">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+    <b>여기에 끌어다 놓거나 눌러서 고르기</b>
+    <span class="muted">MP3 · WAV · M4A · FLAC, 15분까지</span>
+  </div>
+  <ul class="checks">
+    <li>깨끗한 원곡(AR)일수록 MR이 깨끗해요. 라이브·녹음본은 박수와 잡음이 남을 수 있어요.</li>
+    <li>유튜브 주소로는 만들 수 없어요. 직접 가진 파일만 올려 주세요.</li>
+    <li>로그인 없이 바로 시작해요. 결과는 24시간 보관돼요.</li>
+  </ul>
+  <label class="agree"><input type="checkbox" checked> <span>제가 이용할 권리가 있는 음원이에요. 만든 MR은 제 축가 연습·공연에만 써요.</span></label>
+  <button class="btn fill block">MR 만들기 시작</button>
+</section>
+
+<!-- ───────── 상태 A-2: 처리 중 ───────── -->
+<div class="state-tag">상태 A-2 · 처리 중 (2~4분)</div>
+<section class="card">
+  <div class="wait">
+    <div class="ring" aria-hidden="true"></div>
+    <div style="flex:1">
+      <h2 style="margin:0">노래를 빼고 있어요</h2>
+      <div class="muted">「축가 예시곡.mp3」 · 보통 2~4분 걸려요. 이 창을 닫아도 <b>내 작업</b>에서 이어 볼 수 있어요.</div>
+      <div class="bar" role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 상태 B: 키·길이 고르기 ───────── -->
+<div class="state-tag">상태 B · 키·길이 고르기 (자동 저장)</div>
+<section class="card">
+  <div class="label" style="color:var(--accent)">Step 2</div>
+  <h2>들어 보면서 키와 길이를 맞춰요</h2>
+  <p class="lead">바꾼 설정은 자동으로 저장돼요. 창을 닫았다 와도 그대로 이어서 할 수 있어요.</p>
+
+  <div class="player">
+    <button class="play" aria-label="재생"><svg width="16" height="16" viewBox="0 0 24 24" fill="#1A1A1A" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></button>
+    <div><b style="font-weight:500">축가 예시곡</b><div class="t">1:24 / 4:52</div></div>
+    <div class="ab" role="group" aria-label="듣는 파일">
+      <button class="on">MR</button><button>연습용</button><button>원곡</button>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>키</h3>
+    <div class="muted">반음 단위. 남자분이 여자 노래를 부르면 보통 −3 ~ −5, 반대는 +3 ~ +5가 편해요.</div>
+    <div class="keys" role="group" aria-label="키 선택">
+      <button>−6</button><button>−5</button><button>−4</button><button>−3</button><button class="on" aria-pressed="true">−2</button><button>−1</button><button class="zero">0</button><button>+1</button><button>+2</button><button>+3</button><button>+4</button><button>+5</button><button>+6</button>
+    </div>
+    <div class="keyhint"><span>낮게</span><span>원래 키</span><span>높게</span></div>
+  </div>
+
+  <div class="block">
+    <h3>길이</h3>
+    <div class="muted">분홍 손잡이로 앞뒤를 자르고, 빼고 싶은 구간은 끌어서 고르세요. 짙은 부분은 빠져요.</div>
+    <div class="wave" aria-label="파형: 앞 0:00~0:12 자름, 2:58~3:40 간주 뺌, 끝 4:40부터 자름">
+      <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="#9aa1a7">
+          <rect x="2" y="40" width="2" height="16"/><rect x="6" y="36" width="2" height="24"/><rect x="10" y="30" width="2" height="36"/><rect x="14" y="34" width="2" height="28"/><rect x="18" y="26" width="2" height="44"/><rect x="22" y="22" width="2" height="52"/><rect x="26" y="28" width="2" height="40"/><rect x="30" y="18" width="2" height="60"/><rect x="34" y="24" width="2" height="48"/><rect x="38" y="14" width="2" height="68"/>
+          <rect x="42" y="20" width="2" height="56"/><rect x="46" y="12" width="2" height="72"/><rect x="50" y="18" width="2" height="60"/><rect x="54" y="22" width="2" height="52"/><rect x="58" y="16" width="2" height="64"/><rect x="62" y="10" width="2" height="76"/><rect x="66" y="18" width="2" height="60"/><rect x="70" y="24" width="2" height="48"/><rect x="74" y="14" width="2" height="68"/><rect x="78" y="20" width="2" height="56"/>
+          <rect x="82" y="12" width="2" height="72"/><rect x="86" y="8" width="2" height="80"/><rect x="90" y="16" width="2" height="64"/><rect x="94" y="22" width="2" height="52"/><rect x="98" y="14" width="2" height="68"/><rect x="102" y="10" width="2" height="76"/><rect x="106" y="18" width="2" height="60"/><rect x="110" y="26" width="2" height="44"/><rect x="114" y="16" width="2" height="64"/><rect x="118" y="12" width="2" height="72"/>
+          <rect x="122" y="20" width="2" height="56"/><rect x="126" y="14" width="2" height="68"/><rect x="130" y="8" width="2" height="80"/><rect x="134" y="16" width="2" height="64"/><rect x="138" y="24" width="2" height="48"/><rect x="142" y="18" width="2" height="60"/><rect x="146" y="12" width="2" height="72"/><rect x="150" y="20" width="2" height="56"/><rect x="154" y="28" width="2" height="40"/><rect x="158" y="22" width="2" height="52"/>
+          <rect x="162" y="16" width="2" height="64"/><rect x="166" y="10" width="2" height="76"/><rect x="170" y="18" width="2" height="60"/><rect x="174" y="14" width="2" height="68"/><rect x="178" y="22" width="2" height="52"/><rect x="182" y="30" width="2" height="36"/><rect x="186" y="26" width="2" height="44"/><rect x="190" y="20" width="2" height="56"/><rect x="194" y="16" width="2" height="64"/><rect x="198" y="12" width="2" height="72"/>
+          <rect x="202" y="18" width="2" height="60"/><rect x="206" y="24" width="2" height="48"/><rect x="210" y="30" width="2" height="36"/><rect x="214" y="34" width="2" height="28"/><rect x="218" y="28" width="2" height="40"/><rect x="222" y="32" width="2" height="32"/><rect x="226" y="36" width="2" height="24"/><rect x="230" y="30" width="2" height="36"/><rect x="234" y="34" width="2" height="28"/><rect x="238" y="28" width="2" height="40"/>
+          <rect x="242" y="24" width="2" height="48"/><rect x="246" y="30" width="2" height="36"/><rect x="250" y="22" width="2" height="52"/><rect x="254" y="16" width="2" height="64"/><rect x="258" y="12" width="2" height="72"/><rect x="262" y="8" width="2" height="80"/><rect x="266" y="14" width="2" height="68"/><rect x="270" y="10" width="2" height="76"/><rect x="274" y="6" width="2" height="84"/><rect x="278" y="12" width="2" height="72"/>
+          <rect x="282" y="8" width="2" height="80"/><rect x="286" y="14" width="2" height="68"/><rect x="290" y="10" width="2" height="76"/><rect x="294" y="16" width="2" height="64"/><rect x="298" y="12" width="2" height="72"/><rect x="302" y="8" width="2" height="80"/><rect x="306" y="14" width="2" height="68"/><rect x="310" y="20" width="2" height="56"/><rect x="314" y="16" width="2" height="64"/><rect x="318" y="22" width="2" height="52"/>
+          <rect x="322" y="18" width="2" height="60"/><rect x="326" y="24" width="2" height="48"/><rect x="330" y="20" width="2" height="56"/><rect x="334" y="26" width="2" height="44"/><rect x="338" y="30" width="2" height="36"/><rect x="342" y="34" width="2" height="28"/><rect x="346" y="32" width="2" height="32"/><rect x="350" y="36" width="2" height="24"/><rect x="354" y="38" width="2" height="20"/><rect x="358" y="40" width="2" height="16"/>
+          <rect x="362" y="38" width="2" height="20"/><rect x="366" y="42" width="2" height="12"/><rect x="370" y="40" width="2" height="16"/><rect x="374" y="44" width="2" height="8"/><rect x="378" y="42" width="2" height="12"/><rect x="382" y="44" width="2" height="8"/><rect x="386" y="46" width="2" height="4"/><rect x="390" y="44" width="2" height="8"/><rect x="394" y="46" width="2" height="4"/>
+        </g>
+      </svg>
+      <div class="cut" style="left:0;width:4%"></div><div class="handle" style="left:4%"></div>
+      <div class="cut" style="left:61%;width:14%;background:repeating-linear-gradient(135deg,rgba(255,61,127,.38) 0 6px,rgba(255,61,127,.26) 6px 12px)"></div>
+      <div class="fade"></div>
+      <div class="cut" style="left:91%;width:9%"></div><div class="handle" style="left:91%"></div>
+    </div>
+    <div class="times"><span>0:12 시작</span><span>간주 2:58~3:40 뺌 <a href="#" style="color:var(--accent)">되돌리기</a></span><span>4:40 끝</span></div>
+    <div class="chips" role="group" aria-label="빠른 편집">
+      <button class="chip">+ 빼는 구간 추가</button>
+      <button class="chip">처음부터 다시</button>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>끝 처리</h3>
+    <div class="chips" role="group" aria-label="끝 페이드">
+      <button class="chip">그대로 끝</button><button class="chip">3초 페이드</button><button class="chip on" aria-pressed="true">5초 페이드</button><button class="chip">8초 페이드</button>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div><span class="muted">완성본 길이</span><br><b>3:46</b> <span class="muted">· 원곡 4:52 · 키 −2</span></div>
+    <button class="btn fill">완성본 만들기</button>
+  </div>
+</section>
+
+<!-- ───────── 상태 C: 받기 ───────── -->
+<div class="state-tag">상태 C · 받기 (완성본 굽기 약 30초 뒤)</div>
+<section class="card">
+  <div class="label" style="color:var(--accent)">Step 4</div>
+  <h2>완성됐어요. 세 파일을 받아 가세요</h2>
+  <p class="lead">본식용 MR은 음향 기사님께, 연습용 MR은 내 휴대폰에. <span class="muted">파일은 24시간 뒤 지워져요.</span></p>
+
+  <ul class="files">
+    <li class="main">
+      <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+      <div class="name"><b>본식용 MR</b><span>키 −2 · 3:46 · 식장 스피커에 맞춘 음량</span></div>
+      <div class="get"><a class="btn fill" href="#">WAV</a><a class="btn" href="#">MP3</a></div>
+    </li>
+    <li>
+      <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></span>
+      <div class="name"><b>연습용 MR</b><span>원곡 노래를 작게 남겨 따라 부르기 좋아요</span></div>
+      <div class="get"><a class="btn" href="#">MP3</a></div>
+    </li>
+    <li>
+      <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span>
+      <div class="name"><b>한 키 낮은 예비본</b><span>키 −3 · 당일 목 상태가 안 좋을 때</span></div>
+      <div class="get"><a class="btn" href="#">MP3</a></div>
+    </li>
+  </ul>
+  <div class="tipbox"><b>식장 팁</b> · USB와 휴대폰에 두 벌 담아 가세요. 리허설 때 음향 기사님과 한 번 맞춰 보면 안심이에요.</div>
+
+  <!-- 후원 상자 (사업자등록 전 후원제) -->
+  <div class="support">
+    <div>
+      <div class="label">Free beta</div>
+      <h3>축가 준비에 도움이 됐다면</h3>
+      <p>Ladida Wedding은 지금 무료예요. 커피 한 잔 값으로 응원해 주시면 큰 힘이 돼요.</p>
+    </div>
+    <a class="btn fill" href="#">후원하기</a>
+  </div>
+
+  <div class="more">
+    <span>키나 길이를 바꾸고 싶다면 <a href="#">다시 고르기</a> (몇 번이든 무료)</span>
+    <span>사람 손으로 다듬어 받고 싶다면 <a href="#">추가 편집 요청</a></span>
+  </div>
+</section>
+
+</main>
+
+<footer>MADE WITH <span style="color:var(--accent)">♥</span> BY <b>LADIDA LAB</b></footer>
+</body>
+</html>
