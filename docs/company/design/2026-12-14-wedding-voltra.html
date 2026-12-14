@@ -102,6 +102,10 @@ h1,h2{font-family:var(--f-display);font-weight:700;margin:0;line-height:1.02;let
 .step h3{font:400 26px/1.25 "Do Hyeon",sans-serif;margin:10px 0 6px}
 .step p{margin:0;color:#cfcfcf;font-size:13px}
 
+.sch{display:block;width:100%;max-width:280px;height:auto;color:#e9e9e9;margin:0 0 18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.sch .pk{stroke:var(--accent)}.sch .pkf{fill:var(--accent);stroke:var(--accent)}
+.opts{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.opts li{font:600 11px var(--f-label);letter-spacing:.04em;padding:5px 10px;border:1px solid var(--accent);color:#fff}
 /* 5. 후원 상자 */
 .box{max-width:720px;margin:0 auto;background:var(--paper-100);outline:10px solid #fff;outline-offset:-10px;padding:56px clamp(24px,6vw,72px);text-align:center;border:1px solid var(--gray-200)}
 .box .label{color:#555}
@@ -154,10 +158,10 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
   <div class="wrap">
     <div class="copy">
       <div class="label">Ladida Wedding</div>
-      <h1 style="margin-top:14px">ONE SONG,<br>DONE RIGHT<span class="ko">축가, 한 곡을 제대로</span></h1>
-      <div class="sub">내 키 · 연습용 MR · 예비본까지</div>
+      <h1 style="margin-top:14px">YOUR SONG<br>FOR THE MOST<br>SPECIAL MOMENT<span class="ko">가장 특별한 순간을 위한 당신의 노래</span></h1>
+      <div class="sub">축가 MR · 연습용 MR · 키 조절 MR</div>
       <hr class="rule">
-      <p>원곡을 올리면 노래만 빼고, 내 키에 맞춰, 식장에서 바로 틀 수 있는 MR로 만들어 드려요. 따라 부르며 연습하고, 본식엔 깨끗한 MR로.</p>
+      <p>원곡 음원을 업로드하면 보컬을 제거하고, 내 음역대에 맞춰 키를 조절하여 식장에서 바로 재생할 수 있는 MR을 만들어 드립니다. 또한 축가 연습을 위한 연습용 MR도 제공합니다.</p>
       <a class="btn fill" href="2026-12-14-wedding-make.html">내 축가 MR 만들기</a> <a class="btn ghost" href="#how">사용 방법</a>
       <div class="note">지금은 무료 Beta · 전곡을 끝까지 들어 보고 받으세요</div>
     </div>
@@ -171,9 +175,34 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
     <div class="label" style="color:#bdbdbd">How it works</div>
     <h2 style="font-size:clamp(28px,3vw,36px);margin-top:12px;font-family:'Do Hyeon',sans-serif;font-weight:400">세 단계면 끝나요</h2>
     <div class="steps">
-      <div class="step"><div class="label">Upload</div><h3>원곡 올리기</h3><p>음원 사이트에서 받은 원곡 파일 하나면 충분해요.</p></div>
-      <div class="step"><div class="label">Adjust</div><h3>키·길이 고르기</h3><p>키를 바꿔 들어 보고, 앞뒤를 자르고, 끝을 부드럽게.</p></div>
-      <div class="step"><div class="label">Listen &amp; get</div><h3>전곡 듣고 받기</h3><p>워터마크가 들어간 전곡으로 끝까지 확인한 뒤 받아요.</p></div>
+      <div class="step"><svg class="sch" viewBox="0 0 240 140" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect x="20" y="20" width="200" height="100" rx="6" stroke-dasharray="6 5" opacity=".55"/>
+<path d="M150 40h28l12 12v44h-40z"/><path d="M178 40v12h12"/>
+<text x="158" y="80" font-size="11" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700">MP3</text>
+<path d="M120 104V64M108 76l12-12 12 12" class="pk"/>
+<path d="M58 52l0 34 9-8 6 14 6-3-6-13 12-1z" fill="#232323"/></g></svg><div class="label">01 · Upload</div><h3>음원 업로드</h3><p>가지고 계신 음원 파일을 업로드합니다. 깨끗한 음질의 정식 음원, 스튜디오 녹음 음원을 추천합니다.</p></div>
+      <div class="step"><svg class="sch" viewBox="0 0 240 140" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14 40h8l4-10 5 20 5-26 5 30 4-14 4 6h7"/>
+<text x="14" y="66" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">ORIGINAL</text>
+<path d="M60 40h16"/><rect x="78" y="22" width="44" height="36" rx="3"/>
+<text x="84" y="44" font-size="9" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700">VOCAL</text>
+<path d="M88 50h24" class="pk"/><path d="M122 30l18-10M122 50l18 10"/>
+<text x="144" y="22" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">VOX ✕</text>
+<path d="M142 62h8l3-6 4 12 3-14 4 16 3-8 3 4h10"/>
+<text x="144" y="82" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700">MR</text>
+<path d="M30 100h180" opacity=".4"/><path d="M30 96v8M120 94v12M210 96v8" opacity=".4"/>
+<rect x="88" y="91" width="16" height="18" rx="2" class="pkf"/>
+<text x="26" y="124" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">−6</text>
+<text x="112" y="124" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">KEY</text>
+<text x="200" y="124" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">+6</text></g></svg><div class="label">02 · Generation &amp; Adjust</div><h3>MR 조정하기</h3><p>중간 결과를 듣고 키(피치)를 조정하고, 필요한 세부 조정 사항을 알려 주세요.</p><ul class="opts"><li>페이드 인·아웃</li><li>간주 편집</li><li>코러스 살리기</li><li>두 곡 이어 붙이기</li></ul></div>
+      <div class="step"><svg class="sch" viewBox="0 0 240 140" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="60" cy="62" r="26"/><path d="M53 50v24l20-12z" class="pkf"/>
+<path d="M98 62h18"/>
+<rect x="124" y="30" width="96" height="20" rx="2" class="pk"/><rect x="124" y="56" width="96" height="20" rx="2"/><rect x="124" y="82" width="96" height="20" rx="2"/>
+<text x="132" y="44" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat" font-weight="700">MR · WAV</text>
+<text x="132" y="70" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">PRACTICE</text>
+<text x="132" y="96" font-size="8" fill="currentColor" stroke="none" font-family="Montserrat">KEY −1</text>
+<path d="M172 112v14M165 120l7 7 7-7"/></g></svg><div class="label">03 · Listen &amp; Get</div><h3>완성된 MR 다운로드</h3><p>완성된 MR을 들어 보고, 만족하시면 MR 세트를 다운로드할 수 있어요.</p></div>
     </div>
     <div style="margin-top:44px"><a class="btn fill" href="2026-12-14-wedding-make.html">축가 MR 만들기</a></div>
   </div>
@@ -191,8 +220,8 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
         </div>
         <ul class="tracks">
           <li class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>본식용 MR<em>WAV · MP3</em></li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>연습용 MR (원곡 노래 살짝)<em>MP3</em></li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>한 키 낮은 예비본<em>KEY −3</em></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>연습용 MR (보컬 볼륨 낮춤)<em>MP3</em></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>한 키 낮은 예비 MR<em>KEY −3</em></li>
         </ul>
         <div class="progress"><span>1:24</span><span class="line"></span><span>3:41</span></div>
       </div>
@@ -201,7 +230,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
     <div class="side-copy">
       <h2>PRACTICE,<br>THEN SING<span class="ko">연습하고, 그날엔 깨끗하게</span></h2>
       <hr class="rule">
-      <p>원곡 노래를 살짝 남긴 <b>연습용 MR</b>로 따라 부르며 익히고, 본식에는 노래를 뺀 MR을 틀어요. 당일 목 상태를 위한 한 키 낮은 예비본도 함께.</p>
+      <p>원곡의 보컬 볼륨을 낮춘 <b>연습용 MR</b>로 연습하며 곡을 익히고, 본식에는 보컬이 제거된 MR 완성본을 재생합니다. 당일 컨디션을 대비하여 한 키 낮은 예비본도 함께 제공합니다.</p>
       <a class="btn" href="#files">받는 파일 보기</a>
       <div class="tip">음원 사이트의 깨끗한 원곡(AR)을 올릴수록 MR이 깨끗해요.</div>
     </div>
@@ -217,19 +246,19 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
       <div class="file">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <h3><span class="ko">본식용 MR</span></h3>
-        <p>노래를 뺀 반주. 내 키로 맞추고, 앞뒤 자르기와 끝 페이드까지. 식장 스피커에 맞춘 음량.</p>
+        <p>보컬을 제거한 MR. 내 음역에 맞춘 피치 조절과 상세 조정, 식장 스피커에 맞춘 음량.</p>
         <span class="tag">WAV · MP3</span>
       </div>
       <div class="file">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
         <h3><span class="ko">연습용 MR</span></h3>
-        <p>원곡 노래를 살짝 남겨, 따라 부르며 연습하기 좋은 파일. 다른 MR 도구엔 없는 것.</p>
+        <p>원곡 보컬의 볼륨을 낮춰, 따라 부르며 연습하기 위한 MR.</p>
         <span class="tag">PRACTICE</span>
       </div>
       <div class="file">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-        <h3><span class="ko">한 키 낮은 예비본</span></h3>
-        <p>당일 목 상태가 안 좋을 때를 위한 한 키 낮은 MR. 음향 기사님께 같이 드리면 안심.</p>
+        <h3><span class="ko">한 키 낮은 예비 MR</span></h3>
+        <p>결혼식 당일 컨디션을 위해 한 키 낮춘 MR을 함께 드려요. (식장 담당자에게 함께 보내 놓으세요!)</p>
         <span class="tag">KEY −1</span>
       </div>
     </div>
