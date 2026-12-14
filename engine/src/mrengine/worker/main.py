@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Callable
 
 from mrengine.worker.keys import KeyStore, run_key_loop
+from mrengine.worker.renders import RenderStore, run_render_loop
 from mrengine.worker.process import EngineFn, process_one
 from mrengine.worker.store import JobStore
 
@@ -83,6 +84,13 @@ def run_loop(
         except Exception:  # 네트워크 끊김 등: 잠시 쉬고 다시
             log.exception("대기열 처리 오류, %.0f초 뒤 다시 시도", poll_s)
             sleep(poll_s)
+
+
+def start_render_worker(store: RenderStore, tmp_root: Path, thread_factory=threading.Thread):
+    """축가 완성본 굽기(CPU, ffmpeg)를 MR 작업과 따로(데몬 스레드) 처리한다(12-14)."""
+    t = thread_factory(target=run_render_loop, args=(store, tmp_root), daemon=True, name="render-worker")
+    t.start()
+    return t
 
 
 def start_key_worker(store: KeyStore, tmp_root: Path, thread_factory=threading.Thread):
@@ -214,6 +222,7 @@ def main() -> int:
         return 1
     store = SupabaseJobStore(url, key)
     start_key_worker(SupabaseJobStore(url, key), tmp_root)  # 스레드마다 HTTP 클라이언트를 따로 쓴다
+    start_render_worker(SupabaseJobStore(url, key), tmp_root)
     log.info("키 조절 처리 시작")
     engine = build_engine(tmp_root)
     log.info("워커 시작. 대기열을 기다립니다 (Ctrl+C로 종료)")

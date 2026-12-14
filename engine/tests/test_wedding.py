@@ -65,8 +65,7 @@ def test_apply_edit_fade_out_reaches_silence():
 def test_guide_mix_keeps_only_a_little_vocal():
     mr = tone(2, amp=0.2, f=220)
     vocal = tone(2, amp=0.2, f=880)
-    mix = mr + vocal
-    g = guide_mix(mr, mix, vocal_db=-12.0)
+    g = guide_mix(mr, vocal, vocal_db=-12.0)
     np.testing.assert_allclose(g, mr + 10 ** (-12 / 20) * vocal, atol=1e-6)
 
 
@@ -120,7 +119,7 @@ def test_render_package_writes_files_with_target_loudness(tmp_path):
     mr = tone(8, amp=0.02, f=220)  # 아주 조용한 MR
     vocal = tone(8, amp=0.02, f=660)
     write_wav(tmp_path / "mr.wav", mr)
-    write_wav(tmp_path / "mix.wav", mr + vocal)
+    write_wav(tmp_path / "vocals.wav", vocal)
     shifted = []
 
     def fake_shift(src, dst, n):
@@ -128,7 +127,7 @@ def test_render_package_writes_files_with_target_loudness(tmp_path):
         _mp3(src, dst)  # 키는 그대로 두고 형식만 바꾸는 가짜 변환
 
     out = render_package(
-        tmp_path / "mr.wav", tmp_path / "mix.wav", tmp_path / "out",
+        tmp_path / "mr.wav", tmp_path / "vocals.wav", tmp_path / "out",
         edit=Edit(keep=[(0.0, 3.0), (5.0, 8.0)], fade_out_s=3.0), key=0, guide_db=-12.0,
         shift=fake_shift,
     )
@@ -159,8 +158,8 @@ def _has_rubberband() -> bool:
 def test_render_package_real_key_shift_writes_wav_and_mp3(tmp_path):
     mr = tone(6, amp=0.1, f=220)
     write_wav(tmp_path / "mr.wav", mr)
-    write_wav(tmp_path / "mix.wav", mr + tone(6, amp=0.1, f=660))
-    out = render_package(tmp_path / "mr.wav", tmp_path / "mix.wav", tmp_path / "out", edit=Edit(), key=-2)
+    write_wav(tmp_path / "vocals.wav", tone(6, amp=0.1, f=660))
+    out = render_package(tmp_path / "mr.wav", tmp_path / "vocals.wav", tmp_path / "out", edit=Edit(), key=-2)
     assert {p.name for p in out.values()} == {
         "wedding_mr_km2.wav", "wedding_mr_km2.mp3", "wedding_mr_spare_km3.mp3", "wedding_guide_km2.mp3"}
     y = load_audio(out["mr_wav"])

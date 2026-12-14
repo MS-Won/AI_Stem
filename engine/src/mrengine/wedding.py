@@ -1,8 +1,8 @@
 """축가 완성본 굽기 (대표 결정 2026-12-14, 계획 docs/superpowers/plans/2026-12-14-wedding-mvp.md).
 
-복구 MR과 원곡에서 본식용 MR(WAV·MP3), 한 키 낮은 예비본, 연습용 가이드 MR을 만든다.
+복구 MR과 보컬 트랙(원곡 − MR, 작업 결과 vocals.mp3)에서 본식용 MR(WAV·MP3), 한 키 낮은 예비본, 연습용 가이드 MR을 만든다.
 - 편집: 남길 구간들을 같은 전력 교차 페이드로 잇고, 끝 페이드를 건다. 기본값은 자르지 않음.
-- 가이드 MR = MR + g·(원곡 − MR). 보컬만 작게 남긴다(새 모델 없음).
+- 가이드 MR = MR + g·보컬. 보컬만 작게 남긴다(새 모델 없음, 원곡 파일이 지워진 뒤에도 됨).
 - 음량: −14 LUFS 쪽으로 맞추되 피크 0.89(약 −1 dBFS)에서 멈춘다. 엔진 MR의 '낮추기만' 규칙은
   축가 완성본에만 예외다(식장에서 조용한 곡이 안 들리는 문제, 품질팀 12-14).
 - 엔진 규칙 '출력 길이 = 입력 길이'와 A1은 엔진 MR 규칙이다. 완성본 길이는 사용자가 고른 길이다.
@@ -77,9 +77,9 @@ def apply_edit(x: np.ndarray, edit: Edit, duration_s: float) -> np.ndarray:
     return out.astype(np.float32, copy=False)
 
 
-def guide_mix(mr: np.ndarray, mix: np.ndarray, vocal_db: float = DEFAULT_GUIDE_DB) -> np.ndarray:
+def guide_mix(mr: np.ndarray, vocals: np.ndarray, vocal_db: float = DEFAULT_GUIDE_DB) -> np.ndarray:
     g = 10 ** (vocal_db / 20)
-    return (mr + g * (mix - mr)).astype(np.float32)
+    return (mr + g * vocals).astype(np.float32)
 
 
 def spare_key(key: int) -> int | None:
@@ -137,7 +137,7 @@ ShiftFn = Callable[[Path, Path, int], None]
 
 def render_package(
     mr_path: Path,
-    mix_path: Path,
+    vocals_path: Path,
     out_dir: Path,
     *,
     edit: Edit,
@@ -153,12 +153,12 @@ def render_package(
     work.mkdir(parents=True, exist_ok=True)
     try:
         mr = load_audio(mr_path)
-        mix = fit_length(load_audio(mix_path), mr.shape[1])
-        if mix.shape[0] != mr.shape[0]:
-            mix = np.broadcast_to(mix.mean(axis=0, keepdims=True), mr.shape).copy()
+        vocals = fit_length(load_audio(vocals_path), mr.shape[1])
+        if vocals.shape[0] != mr.shape[0]:
+            vocals = np.broadcast_to(vocals.mean(axis=0, keepdims=True), mr.shape).copy()
         duration = mr.shape[1] / SR
         main = _normalize(apply_edit(mr, edit, duration), work, "main")
-        guide = _normalize(apply_edit(guide_mix(mr, mix, guide_db), edit, duration), work, "guide")
+        guide = _normalize(apply_edit(guide_mix(mr, vocals, guide_db), edit, duration), work, "guide")
 
         names = output_names(key)
         out = {k: out_dir / v for k, v in names.items()}

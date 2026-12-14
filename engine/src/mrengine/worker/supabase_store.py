@@ -7,6 +7,7 @@ from pathlib import Path
 from supabase import create_client
 
 from mrengine.worker.keys import KeyRequest
+from mrengine.worker.renders import RenderRequest
 from mrengine.worker.retry import retry
 from mrengine.worker.store import Job
 
@@ -20,6 +21,14 @@ def _key_request(row: dict) -> KeyRequest:
     return KeyRequest(
         id=int(row["id"]), job_id=row["job_id"], user_id=row["user_id"],
         semitones=int(row["semitones"]), source_path=row.get("source_path"),
+    )
+
+
+def _render_request(row: dict) -> RenderRequest:
+    return RenderRequest(
+        id=int(row["id"]), job_id=row["job_id"], user_id=row["user_id"], edit=row.get("edit") or {},
+        key=int(row["key"]), guide_db=float(row["guide_db"]),
+        mr_path=row.get("mr_path"), vocals_path=row.get("vocals_path"),
     )
 
 
@@ -92,3 +101,13 @@ class SupabaseJobStore:
 
     def fail_key_request(self, req_id: int, error: str) -> None:
         self.c.rpc("fail_key_request", {"p_id": req_id, "p_error": error}).execute()
+
+    def claim_render_request(self) -> RenderRequest | None:
+        rows = self.c.rpc("claim_next_render_request").execute().data or []
+        return _render_request(rows[0]) if rows else None
+
+    def complete_render_request(self, req_id: int, outputs: dict[str, str]) -> None:
+        self.c.rpc("complete_render_request", {"p_id": req_id, "p_outputs": outputs}).execute()
+
+    def fail_render_request(self, req_id: int, error: str) -> None:
+        self.c.rpc("fail_render_request", {"p_id": req_id, "p_error": error}).execute()
