@@ -358,3 +358,14 @@ def test_crowd_track_optional(tmp_path):
     process_one(store, fake_engine(), tmp_path)
     paths, _ = store.completed["j-1"]
     assert "crowd_mp3" not in paths
+
+
+def test_process_one_uploads_low_quality_previews(tmp_path, monkeypatch):
+    """조정 화면용 저음질 미리듣기(mr_preview·vocals_preview)도 올린다(12-16)."""
+    import mrengine.worker.process as proc
+    monkeypatch.setattr(proc, "make_preview", lambda src, dst: dst.write_bytes(b"p"))
+    store = FakeStore([make_job()])
+    process_one(store, fake_engine(), tmp_path, sleep=lambda s: None)
+    paths, _ = store.completed["j-1"]
+    assert paths["mr_preview_mp3"].endswith("/mr_preview.mp3")
+    assert paths["vocals_preview_mp3"].endswith("/vocals_preview.mp3")

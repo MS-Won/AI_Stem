@@ -7,6 +7,7 @@
 - 코드 `web/src/app/(ko)/wedding/`, 로직 `web/src/lib/wedding.ts`, 시안→코드 `python web/scripts/wedding-from-mockup.py`(홈 HTML·CSS 다시 만듦).
 - 12-16 새벽 추가: 빠르기 ±10%(−10/−5/0/+5/+10, 음정 유지, 플레이어 바로 반영, 엔진 rubberband tempo), 조정 화면 키 미리 듣기(Lab의 request_key_change 재사용, 1분쯤), Pro 요청 양식(요청·예식 날짜를 적으면 곡 정보·설정이 채워진 메일이 열림. DB 저장은 마이그레이션 필요해 보류). 로컬 실제 흐름 확인: 키 −2·−5% → 완성본 4파일(_km2_tm5).
 - 12-16: /wedding/admin(관리자만) — /wedding 일별 방문자·페이지뷰·완성본 수, Pro 요청 목록(처리 표시). Pro 요청은 DB(pro_requests, 답장 이메일 필수). 방문 경로 /wedding/make/<작업> → /wedding/make/id로 묶음. 테스트 요청 1건(id 1) 남김.
+- 12-16: 워터마크 없앰(보컬 제거 툴로 쉽게 지워짐). 결제 전 듣는 소리는 전부 저음질 모노 64kbps(mr_preview·vocals_preview·mr_key_*_preview·완성본 preview), 받기는 고음질(WAV·320kbps). 화면에 둘 다 명시. 남은 구멍: 사용자가 저장소의 원본 경로(mr_restored)를 직접 서명하면 받을 수 있음 → 결제 오픈 때 저장소 정책으로 막기.
 - 다음: 대표 실사용 피드백, 1월 결제.
 
 ## 확정된 웨딩 결정 (자세히는 decisions.md)

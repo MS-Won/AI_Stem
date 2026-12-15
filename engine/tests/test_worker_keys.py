@@ -142,3 +142,19 @@ def test_supabase_row_to_key_request():
 
     r = _key_request({"id": 7, "job_id": "j", "user_id": "u", "semitones": -1, "source_path": "u/j/mr_restored.wav"})
     assert r == KeyRequest(id=7, job_id="j", user_id="u", semitones=-1, source_path="u/j/mr_restored.wav")
+
+
+def test_also_uploads_low_quality_preview(tmp_path):
+    """축가 조정 화면 키 미리 듣기용 저음질 파일도 올린다(12-16)."""
+    store = FakeKeyStore([req()])
+    process_key_one(store, tmp_path, shift=ok_shift(), preview=lambda s, d: Path(d).write_bytes(b"p"))
+    assert "u/j/mr_key_m2_preview.mp3" in store.uploads
+    assert store.completed == {1: "u/j/mr_key_m2.mp3"}
+
+
+def test_preview_failure_still_completes(tmp_path):
+    def bad(s, d):
+        raise RuntimeError("x")
+    store = FakeKeyStore([req()])
+    process_key_one(store, tmp_path, shift=ok_shift(), preview=bad)
+    assert store.completed == {1: "u/j/mr_key_m2.mp3"}

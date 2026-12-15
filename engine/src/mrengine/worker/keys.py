@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Callable, Protocol
 
+from mrengine.preview import make_preview
 from mrengine.keyshift import key_file_name, shift_key, validate_semitones
 
 log = logging.getLogger("mrengine.worker")
@@ -39,7 +40,8 @@ class KeyStore(Protocol):
 ShiftFn = Callable[[Path, Path, int], None]
 
 
-def process_key_one(store: KeyStore, tmp_root: Path, shift: ShiftFn = shift_key) -> int | None:
+def process_key_one(store: KeyStore, tmp_root: Path, shift: ShiftFn = shift_key,
+                    preview: Callable[[Path, Path], None] = make_preview) -> int | None:
     req = store.claim_key_request()
     if req is None:
         return None
@@ -58,6 +60,12 @@ def process_key_one(store: KeyStore, tmp_root: Path, shift: ShiftFn = shift_key)
         shift(src, dst, n)
         dest = f"{req.user_id}/{req.job_id}/{key_file_name(n)}"
         store.upload_result(dest, dst, "audio/mpeg")
+        try:  # 축가 조정 화면 키 미리 듣기용 저음질(12-16). 실패해도 키 변환은 완료
+            low = work / "low.mp3"
+            preview(dst, low)
+            store.upload_result(dest.replace(".mp3", "_preview.mp3"), low, "audio/mpeg")
+        except Exception:
+            log.warning("키 미리듣기 만들기 실패 %s", req.job_id, exc_info=True)
         store.complete_key_request(req.id, dest)
         log.info("키 변환 완료 %s %+d", req.job_id, n)
     except Exception as e:

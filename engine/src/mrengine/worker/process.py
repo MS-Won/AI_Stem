@@ -9,6 +9,8 @@ from typing import Callable
 
 import soundfile as sf
 
+from mrengine.preview import make_preview, preview_name
+
 from mrengine.audio_io import AudioDecodeError
 from mrengine.pipeline import JobCanceled
 from mrengine.worker.store import MAX_UPLOAD_BYTES, JobStore
@@ -29,6 +31,9 @@ OUTPUTS: dict[str, tuple[str, str]] = {
     "mr_restored_wav": ("mr_restored.wav", "audio/wav"),
     "mr_baseline_mp3": ("mr_baseline.mp3", "audio/mpeg"),
     "vocals_mp3": ("vocals.mp3", "audio/mpeg"),  # 결과 화면 믹서(보컬/MR)용
+    # 축가 조정 화면용 저음질 모노 64kbps 미리듣기(12-16). 만들기 실패해도 작업은 완료한다
+    "mr_preview_mp3": ("mr_preview.mp3", "audio/mpeg"),
+    "vocals_preview_mp3": ("vocals_preview.mp3", "audio/mpeg"),
     "report": ("report.json", "application/json"),
     # 악기 분리 트랙: 선택 항목. 없거나 저장소가 차거나 업로드가 실패해도 작업은 완료한다(Stem은 덤)
     "drums_mp3": ("drums.mp3", "audio/mpeg"),
@@ -39,7 +44,7 @@ OUTPUTS: dict[str, tuple[str, str]] = {
     # 관객 소리 지우기를 고른 작업만: 지운 박수·환호(결과 믹서에서 S/M으로 다시 들어 보기, 12-14)
     "crowd_mp3": ("crowd.mp3", "audio/mpeg"),
 }
-OPTIONAL_KEYS = ("crowd_mp3",)
+OPTIONAL_KEYS = ("crowd_mp3", "mr_preview_mp3", "vocals_preview_mp3")
 STEM_KEYS = ("drums_mp3", "bass_mp3", "piano_mp3", "strings_mp3", "other_mp3")
 STORAGE_LIMIT_BYTES = 1024**3  # Supabase 무료 요금제 전체 저장소
 STEM_SKIP_RATIO = 0.7  # 이보다 많이 차 있으면 Stem 업로드만 건너뛴다(대표 결정 2026-12-06)
@@ -110,6 +115,19 @@ def _upload_outputs(store: JobStore, out: Path, prefix: str, report: dict) -> di
     return paths
 
 
+def _make_previews(out: Path) -> None:
+    for name in ("mr_restored.mp3", "vocals.mp3"):
+        src = out / name
+        if not src.exists():
+            continue
+        dst = out / preview_name(name)
+        try:
+            make_preview(src, dst)
+        except Exception:
+            log.warning("미리듣기 만들기 실패 %s", name, exc_info=True)
+            dst.unlink(missing_ok=True)
+
+
 def _canceled(store: JobStore, job_id: str) -> bool:
     try:
         return store.is_canceled(job_id)
@@ -136,6 +154,7 @@ def process_one(
         report = engine(inp, work / "out", lambda: _canceled(store, job.id), tool=job.tool, crowd=job.crowd)
         if _canceled(store, job.id):
             raise JobCanceled()
+        _make_previews(work / "out")
         paths = _upload_outputs(store, work / "out", f"{job.user_id}/{job.id}", report)
     except JobCanceled:  # 사용자가 취소함: 결과를 올리지 않고 끝낸다(상태·환불은 cancel_job이 이미 처리)
         log.info("취소됨 %s", job.id)

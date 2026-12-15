@@ -166,7 +166,7 @@ export function WeddingEditor({
     if (!keyPath || keyUrls[s.key]) return;
     const k = s.key;
     let off = false;
-    void createClient().storage.from("results").createSignedUrl(keyPath, 3600).then(({ data }) => {
+    void createClient().storage.from("results").createSignedUrl(keyPath.replace(/.mp3$/, "_preview.mp3"), 3600).then(({ data }) => {
       if (!off && data) setKeyUrls((u) => ({ ...u, [k]: data.signedUrl }));
     });
     return () => {
@@ -310,6 +310,11 @@ export function WeddingEditor({
         )}
         {vocalsUrl && <audio ref={voc} src={vocalsUrl} preload="auto" />}
       </div>
+      <p className="muted" style={{ marginTop: 8 }}>
+        {mrUrl
+          ? "여기서 듣는 소리는 미리듣기용 저음질(모노 64kbps)이에요. 완성본은 고음질(WAV · MP3 320kbps 스테레오)로 받아요."
+          : "이 곡은 미리듣기 파일이 없어요. 곡을 다시 올려 주세요."}
+      </p>
 
       <div className="block">
         <h3>길이 <Tier name="Basic" /></h3>

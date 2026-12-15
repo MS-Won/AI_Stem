@@ -93,7 +93,7 @@ async function Body({ params }: Pick<PageProps<"/wedding/make/[id]">, "params">)
   const ttl = signedUrlTtl(job.expires_at, new Date());
   const sign = async (p: string | undefined, download?: string) =>
     p ? ((await results.createSignedUrl(p, ttl, download ? { download } : undefined)).data?.signedUrl ?? null) : null;
-  const [mrUrl, vocalsUrl] = await Promise.all([sign(paths.mr_restored_mp3), sign(paths.vocals_mp3)]);
+  const [mrUrl, vocalsUrl] = await Promise.all([sign(paths.mr_preview_mp3), sign(paths.vocals_preview_mp3)]);
   const base = job.original_name.replace(/\.[^.]+$/, "");
   const busy = render && (render.status === "queued" || render.status === "processing");
   const plan = planOf(settings);
@@ -126,7 +126,7 @@ async function Body({ params }: Pick<PageProps<"/wedding/make/[id]">, "params">)
             </div>
             <h2>MR 세트를 받아 가세요</h2>
             <p className="lead">
-              본식용 MR은 식장 담당자에게, 연습용 MR은 내 휴대폰에. <span className="muted">완성본 길이 {fmtTime(totalOf(settings))} · 파일은 보관 기간이 지나면 지워져요.</span>
+              본식용 MR은 식장 담당자에게, 연습용 MR은 내 휴대폰에. 받는 파일은 모두 <b>고음질</b>(WAV 16-bit 44.1kHz · MP3 320kbps 스테레오)이에요. <span className="muted">완성본 길이 {fmtTime(totalOf(settings))} · 파일은 보관 기간이 지나면 지워져요.</span>
             </p>
             <ul className="files">
               {files.map((f, i) => (
