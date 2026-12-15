@@ -65,6 +65,26 @@ export function WeddingEditor({
   const [keyErr, setKeyErr] = useState(false);
   const [proText, setProText] = useState("");
   const [proDate, setProDate] = useState("");
+  const [proContact, setProContact] = useState("");
+  const [proBusy, setProBusy] = useState(false);
+  const [proSent, setProSent] = useState(false);
+  const [proErr, setProErr] = useState(false);
+  const proOk = !!proText.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(proContact.trim());
+
+  async function sendPro() {
+    setProBusy(true);
+    setProErr(false);
+    const { error: e } = await createClient().rpc("submit_pro_request", {
+      p_job_id: jobId,
+      p_body: proText.trim(),
+      p_contact: proContact.trim(),
+      p_date: proDate || null,
+      p_settings: s,
+    });
+    setProBusy(false);
+    if (e) setProErr(true);
+    else setProSent(true);
+  }
   const resumeAt = useRef<{ t: number; play: boolean } | null>(null);
   const keyNow = keyState(keyRows[s.key] ?? null, new Date());
   const keyUrl = s.key !== 0 ? keyUrls[s.key] : undefined;
@@ -427,18 +447,20 @@ export function WeddingEditor({
           />
           <label className="muted" htmlFor="pro-date">예식 날짜(선택)</label>
           <input id="pro-date" type="date" value={proDate} onChange={(e) => setProDate(e.target.value)} style={{ display: "block", marginTop: 4, padding: 8, borderRadius: 10, border: "1px solid #ddd", font: "inherit" }} />
+          <label className="muted" htmlFor="pro-contact" style={{ display: "block", marginTop: 8 }}>답장받을 이메일</label>
+          <input id="pro-contact" type="email" value={proContact} onChange={(e) => setProContact(e.target.value.slice(0, 200))} placeholder="name@example.com" style={{ display: "block", width: "100%", marginTop: 4, padding: 8, borderRadius: 10, border: "1px solid #ddd", font: "inherit" }} />
           <div className="chips" style={{ marginTop: 8 }}>
-            <a
-              className="chip"
-              aria-disabled={!proText.trim()}
-              style={proText.trim() ? undefined : { opacity: 0.5, pointerEvents: "none" }}
-              href={proMail(name, jobId, s, proText, proDate)}
-            >
-              요청 메일 보내기
-            </a>
+            {proSent ? (
+              <span className="muted">요청을 받았어요. 하루 안에 적어 주신 이메일로 답장드려요.</span>
+            ) : (
+              <button type="button" className="chip" disabled={!proOk || proBusy} style={proOk ? undefined : { opacity: 0.5 }} onClick={() => void sendPro()}>
+                {proBusy ? "보내는 중…" : "Pro 편집 요청하기"}
+              </button>
+            )}
           </div>
+          {proErr && <div className="muted" role="alert">요청을 보내지 못했어요. 잠시 뒤 다시 누르거나 hello@ladidalab.com으로 보내 주세요.</div>}
           <div className="muted" style={{ marginTop: 6 }}>
-            메일 앱이 열리고 곡 정보와 지금 설정이 채워져요. 그대로 보내 주시면 hello@ladidalab.com에서 하루 안에 답장드려요.
+            곡과 지금 설정이 함께 전달돼요. 이메일은 이 요청에 답장할 때만 써요.
           </div>
         </div>
       </div>
@@ -476,16 +498,3 @@ function gaps(keep: [number, number][], start: number, end: number, duration: nu
   return out;
 }
 
-/** Pro 요청 메일(요청 양식 DB는 결제 오픈 때). 곡·작업 번호·지금 설정을 본문에 채운다. */
-function proMail(name: string, jobId: string, s: WeddingSettings, text: string, date: string): string {
-  const body = [
-    "[원하시는 편집]",
-    text.trim(),
-    "",
-    `예식 날짜: ${date || "미정"}`,
-    `곡: ${name}`,
-    `작업 번호: ${jobId}`,
-    `지금 설정: 키 ${s.key}, 빠르기 ${s.tempo}%, 구간 ${s.keep.map(([a, b]) => `${fmtTime(a)}~${fmtTime(b)}`).join(", ")}`,
-  ].join("\n");
-  return `mailto:hello@ladidalab.com?subject=${encodeURIComponent("[Pro 편집 요청] " + name)}&body=${encodeURIComponent(body)}`;
-}

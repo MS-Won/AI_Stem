@@ -11,7 +11,7 @@ export function VisitBeacon() {
   const pathname = usePathname();
   useEffect(() => {
     try {
-      if (pathname.startsWith("/admin")) localStorage.setItem(INTERNAL_KEY, "1");
+      if (pathname.startsWith("/admin") || pathname.startsWith("/wedding/admin")) localStorage.setItem(INTERNAL_KEY, "1");
       if (localStorage.getItem(INTERNAL_KEY) || isBot(navigator.userAgent, navigator.webdriver)) return;
       const today = kstDay(new Date());
       const touch = decodeFirstTouch(cookieValue(document.cookie, FIRST_TOUCH_COOKIE));

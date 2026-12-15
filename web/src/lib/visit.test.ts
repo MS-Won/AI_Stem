@@ -45,3 +45,10 @@ describe("방문자 집계(브라우저당 하루 1명, 개인 식별 정보 없
     expect(visitorLine(null)).toBe("방문자: 확인 못 함");
   });
 });
+
+describe("축가 방문 경로", () => {
+  it("작업 번호는 하나로 묶고 관리 화면은 세지 않는다", () => {
+    expect(visitArgs("/wedding/make/89351382-bd63-4296-aae3-e81f4deb0671", null, "2026-12-16")?.p_path).toBe("/wedding/make/id");
+    expect(visitArgs("/wedding/admin", null, "2026-12-16")).toBeNull();
+  });
+});
