@@ -20,3 +20,6 @@ engine/out/
 *.aif
 *.opus
 listening/**/clips/
+
+# 쇼츠 영상(원곡 음원 포함, 커밋 금지)
+축가쇼츠/
