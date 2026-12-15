@@ -29,10 +29,10 @@ export function ShareButton() {
   return (
     <div className="tipbox" style={{ marginTop: 14, display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
       <span>
-        <b>축가 준비하는 친구가 있나요?</b> · 카카오톡으로 바로 알려 주세요.
+        <b>축가 준비하는 친구가 있나요?</b> · 카카오톡으로 링크를 공유해 주세요.
       </span>
       <button type="button" className="btn fill" onClick={share}>
-        {copied ? "링크를 복사했어요" : "친구에게 공유하기"}
+        {copied ? "링크를 복사했어요" : "카카오톡으로 공유하기"}
       </button>
     </div>
   );

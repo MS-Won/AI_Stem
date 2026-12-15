@@ -106,7 +106,7 @@ export function HomeView({ lang }: { lang: Lang }) {
         {lang === "ko" && (
           <section className="flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
             <p className="m-0 text-sm text-ink-dim">
-              <b className="text-text">괜찮으셨다면, 응원해 주세요.</b> Ladida Lab은 지금 무료로 운영하고 있어요. 커피 한 잔 후원은 엔진을 더 좋게 만드는 데 쓰여요.
+              <b className="text-text">괜찮으셨다면, 응원해 주세요.</b> 지금은 Beta 기간이라 모든 서비스가 무료로 제공됩니다. 작은 후원금은 제가 더 좋은 서비스를 개발하는 데 너무나도 큰 도움이 됩니다.
             </p>
             <a href={KAKAOPAY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-full border border-text px-6 font-semibold text-text no-underline">
               카카오페이로 후원하기

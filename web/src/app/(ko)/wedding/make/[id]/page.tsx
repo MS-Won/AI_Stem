@@ -11,6 +11,7 @@ import { MakeShell } from "../shell";
 import { WeddingEditor } from "./editor";
 import { KAKAOPAY_URL } from "@/lib/donate";
 import { FeedbackBox } from "./feedback";
+import { DownloadButton } from "./download";
 import { ShareButton } from "./share";
 
 export const metadata: Metadata = { title: "축가 MR 만들기 · Ladida Wedding", robots: { index: false, follow: false } };
@@ -107,7 +108,8 @@ async function Body({ params, searchParams }: Pick<PageProps<"/wedding/make/[id]
           await Promise.all(
             FILES.filter((f) => render.outputs![f.key] && (f.key !== "spare_mp3" || plan === "advanced")).map(async (f) => ({
               ...f,
-              url: await sign(render.outputs![f.key], `${base} ${f.title.replace(" (MP3)", "")} (${keyText(f.key === "spare_mp3" ? render.key - 1 : f.key === "guide_mp3" ? render.key : render.key)}).${f.ext}`),
+              url: await sign(render.outputs![f.key]),
+              name: `${base} ${f.title.replace(" (MP3)", "")} (${keyText(f.key === "spare_mp3" ? render.key - 1 : render.key)}).${f.ext}`,
             })),
           )
         ).filter((f) => f.url)
@@ -173,25 +175,25 @@ async function Body({ params, searchParams }: Pick<PageProps<"/wedding/make/[id]
                     <span>{f.desc(render!.key)}</span>
                   </div>
                   <div className="get">
-                    <a className={`btn${i === 0 ? " fill" : ""}`} href={f.url!}>
+                    <DownloadButton className={`btn${i === 0 ? " fill" : ""}`} url={f.url!} name={f.name}>
                       {f.ext.toUpperCase()}
-                    </a>
+                    </DownloadButton>
                   </div>
                 </li>
               ))}
             </ul>
             <div className="tipbox">
-              <b>식장 팁</b> · USB와 휴대폰에 두 벌 담아 가세요. 리허설 때 식장 담당자와 한 번 맞춰 보면 안심이에요.
+              <b>식장 팁</b> · USB와 휴대폰에 두 곡 모두 담아 가세요. 리허설 때 식장 담당자와 한 번 맞춰 보면 안심이에요.
             </div>
             <div className="more">
-              <span>키나 길이를 바꾸고 싶다면 조정 화면에서 다시 고르고 &lsquo;완성본 만들기&rsquo;를 누르세요.</span>
+              <span>MR을 다시 수정하고 싶은 경우 &lsquo;다시 고치기&rsquo; 버튼을 눌러 주세요. (Basic: 재편집 1회 · Advanced: 재편집 무제한)</span>
               <Link className="btn" href={`/wedding/make/${id}?edit=1`}>
                 다시 고치기
               </Link>
             </div>
             <div className="tipbox" style={{ marginTop: 14, display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
               <span>
-                <b>도움이 되셨나요?</b> · 지금은 Beta 기간이라 무료예요. 커피 한 잔 후원은 더 좋은 MR을 만드는 데 쓰여요.
+                <b>도움이 되셨나요?</b> · 지금은 Beta 기간이라 모든 서비스가 무료로 제공됩니다. 작은 후원금은 제가 더 좋은 서비스를 개발하는 데 너무나도 큰 도움이 됩니다.
               </span>
               <a className="btn" href={KAKAOPAY_URL} target="_blank" rel="noopener noreferrer">
                 카카오페이로 후원하기
