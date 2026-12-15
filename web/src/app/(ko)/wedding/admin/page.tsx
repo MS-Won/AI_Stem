@@ -88,7 +88,7 @@ async function Body() {
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
               <b style={{ wordBreak: "break-all" }}>{r.original_name}</b>
               <span className="muted">
-                {kst(r.created_at)} · 예식 {r.wedding_date ?? "미정"} · 키 {r.settings?.key ?? 0} · 빠르기 {r.settings?.tempo ?? 0}%
+                {kst(r.created_at)} · 키 {r.settings?.key ?? 0} · 빠르기 {r.settings?.tempo ?? 0}%
               </span>
             </div>
             <p style={{ whiteSpace: "pre-wrap", margin: "6px 0" }}>{r.body}</p>

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  fadeGain,
+  peaks,
   cutRange,
   defaultSettings,
   fmtTime,
@@ -73,5 +75,21 @@ describe("빠르기 ±10% (Advanced)", () => {
     expect(settingsFrom(base, 100).tempo).toBe(0);
     expect(settingsFrom({ ...base, tempo: -10 }, 100).tempo).toBe(-10);
     expect(settingsFrom({ ...base, key: 2, tempo: 7 }, 100).key).toBe(0);
+  });
+});
+
+describe("파형·페이드 표시", () => {
+  it("peaks는 구간별 최대 절댓값(0~1)", () => {
+    const d = new Float32Array([0, 0.5, -1, 0.2, 0, 0.1]);
+    expect(peaks([d], 3).map((v) => Math.round(v * 100) / 100)).toEqual([0.5, 1, 0.1]);
+  });
+  it("fadeGain은 완성본 시간 기준으로 시작·끝을 줄인다", () => {
+    const keep: [number, number][] = [[10, 20], [30, 40]];
+    expect(fadeGain(10, keep, 2, 4)).toBe(0);
+    expect(fadeGain(11, keep, 2, 4)).toBeCloseTo(0.5);
+    expect(fadeGain(15, keep, 2, 4)).toBe(1);
+    expect(fadeGain(38, keep, 2, 4)).toBeCloseTo(0.5);
+    expect(fadeGain(25, keep, 2, 4)).toBe(0); // 뺀 구간
+    expect(fadeGain(15, keep, 0, 0)).toBe(1);
   });
 });

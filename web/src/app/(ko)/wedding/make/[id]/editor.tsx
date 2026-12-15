@@ -12,6 +12,8 @@ import {
   planOf,
   PLAN_LABEL,
   setTrim,
+  peaks,
+  fadeGain,
   TEMPO,
   toEdit,
   totalLength,
@@ -19,6 +21,7 @@ import {
 } from "@/lib/wedding";
 import { KEY_POLL_MS, keyState, type KeyRow } from "@/lib/key-change";
 
+const WAVE_BARS = 180;
 const KEYS = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
 const GUIDE = [
   { db: -20, label: "작게" },
@@ -63,8 +66,29 @@ export function WeddingEditor({
   const [keyRows, setKeyRows] = useState<Record<number, KeyRow>>({});
   const [keyUrls, setKeyUrls] = useState<Record<number, string>>({});
   const [keyErr, setKeyErr] = useState(false);
+  const [wave, setWave] = useState<number[] | null>(null);
+  // 파형: MR을 브라우저에서 낮은 샘플레이트로 풀어 막대 높이를 구한다(실패하면 막대 없이)
+  useEffect(() => {
+    if (!mrUrl) return;
+    let off = false;
+    (async () => {
+      try {
+        const buf = await (await fetch(mrUrl)).arrayBuffer();
+        const ctx = new OfflineAudioContext(1, 1, 8000);
+        const audio = await ctx.decodeAudioData(buf);
+        const ch = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i));
+        const p = peaks(ch, WAVE_BARS);
+        const top = Math.max(...p) || 1;
+        if (!off) setWave(p.map((v) => v / top));
+      } catch {
+        // 파형은 보조 표시라 실패해도 편집은 된다
+      }
+    })();
+    return () => {
+      off = true;
+    };
+  }, [mrUrl]);
   const [proText, setProText] = useState("");
-  const [proDate, setProDate] = useState("");
   const [proContact, setProContact] = useState("");
   const [proBusy, setProBusy] = useState(false);
   const [proSent, setProSent] = useState(false);
@@ -78,7 +102,6 @@ export function WeddingEditor({
       p_job_id: jobId,
       p_body: proText.trim(),
       p_contact: proContact.trim(),
-      p_date: proDate || null,
       p_settings: s,
     });
     setProBusy(false);
@@ -293,7 +316,7 @@ export function WeddingEditor({
         <div className="muted">아래 막대를 눌러 그 위치로 이동해요. 짙은 부분은 완성본에서 빠져요.</div>
         <div
           className="wave"
-          style={{ height: 56, cursor: "pointer" }}
+          style={{ height: 72, cursor: "pointer" }}
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             seek(((e.clientX - r.left) / r.width) * duration);
@@ -310,6 +333,18 @@ export function WeddingEditor({
             if (e.key === "ArrowLeft") seek(Math.max(0, now - 5));
           }}
         >
+          {wave && (
+            <svg viewBox={`0 0 ${WAVE_BARS} 100`} preserveAspectRatio="none" aria-hidden="true">
+              {wave.map((v, i) => {
+                const t = ((i + 0.5) / WAVE_BARS) * duration;
+                const g = fadeGain(t, s.keep, s.fadeIn, s.fadeOut);
+                const kept = s.keep.some(([a, b]) => t >= a && t < b);
+                const h = Math.max(1.5, v * 90 * (kept ? g : 1));
+                const fading = kept && g < 0.999;
+                return <rect key={i} x={i + 0.15} width={0.7} y={50 - h / 2} height={h} fill={fading ? "#FF3D7F" : "#2a2a2a"} opacity={kept ? 0.85 : 0.35} />;
+              })}
+            </svg>
+          )}
           {removed.map(([a, b]) => (
             <div key={a} className="cut" style={{ left: pct(a), width: pct(b - a) }} />
           ))}
@@ -360,7 +395,7 @@ export function WeddingEditor({
             </button>
           ))}
         </div>
-        <div className="muted" style={{ marginTop: 6 }}>페이드는 완성본에서 들어 볼 수 있어요.</div>
+        <div className="muted" style={{ marginTop: 6 }}>위 파형에 페이드가 분홍색으로 표시돼요. 소리는 완성본에서 들어 볼 수 있어요.</div>
       </div>
 
       <div className="block">
@@ -445,13 +480,13 @@ export function WeddingEditor({
             placeholder="예) 1:20~1:35를 줄이고, 마지막 후렴을 한 번 더 반복해 주세요."
             style={{ width: "100%", marginTop: 4, padding: 10, borderRadius: 10, border: "1px solid #ddd", font: "inherit" }}
           />
-          <label className="muted" htmlFor="pro-date">예식 날짜(선택)</label>
-          <input id="pro-date" type="date" value={proDate} onChange={(e) => setProDate(e.target.value)} style={{ display: "block", marginTop: 4, padding: 8, borderRadius: 10, border: "1px solid #ddd", font: "inherit" }} />
-          <label className="muted" htmlFor="pro-contact" style={{ display: "block", marginTop: 8 }}>답장받을 이메일</label>
+          <label className="muted" htmlFor="pro-contact" style={{ display: "block", marginTop: 8 }}>
+            Pro를 선택하시는 경우, 해당 곡의 상세 편집내용 설명을 위해 이메일로 연락이 필요할 수 있습니다. 연락가능한 메일주소를 남겨주세요
+          </label>
           <input id="pro-contact" type="email" value={proContact} onChange={(e) => setProContact(e.target.value.slice(0, 200))} placeholder="name@example.com" style={{ display: "block", width: "100%", marginTop: 4, padding: 8, borderRadius: 10, border: "1px solid #ddd", font: "inherit" }} />
           <div className="chips" style={{ marginTop: 8 }}>
             {proSent ? (
-              <span className="muted">요청을 받았어요. 하루 안에 적어 주신 이메일로 답장드려요.</span>
+              <span className="muted">요청을 받았어요. 필요하면 남겨 주신 메일로 연락드릴게요.</span>
             ) : (
               <button type="button" className="chip" disabled={!proOk || proBusy} style={proOk ? undefined : { opacity: 0.5 }} onClick={() => void sendPro()}>
                 {proBusy ? "보내는 중…" : "Pro 편집 요청하기"}
@@ -459,9 +494,7 @@ export function WeddingEditor({
             )}
           </div>
           {proErr && <div className="muted" role="alert">요청을 보내지 못했어요. 잠시 뒤 다시 누르거나 hello@ladidalab.com으로 보내 주세요.</div>}
-          <div className="muted" style={{ marginTop: 6 }}>
-            곡과 지금 설정이 함께 전달돼요. 이메일은 이 요청에 답장할 때만 써요.
-          </div>
+          <div className="muted" style={{ marginTop: 6 }}>곡과 지금 설정이 함께 전달돼요. 이메일은 이 요청 연락에만 써요.</div>
         </div>
       </div>
 

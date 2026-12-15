@@ -89,3 +89,33 @@ export function fmtTime(sec: number): string {
 }
 
 export const PLAN_LABEL: Record<Plan, string> = { basic: "Basic", advanced: "Advanced" };
+
+/** 파형 막대: 채널들을 n칸으로 나눠 칸마다 최대 절댓값(0~1). */
+export function peaks(channels: Float32Array[], n: number): number[] {
+  const len = channels[0]?.length ?? 0;
+  const out = new Array<number>(n).fill(0);
+  if (!len) return out;
+  const step = len / n;
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor(i * step);
+    const b = Math.max(a + 1, Math.floor((i + 1) * step));
+    let m = 0;
+    for (const c of channels) for (let j = a; j < b && j < len; j++) m = Math.max(m, Math.abs(c[j]));
+    out[i] = Math.min(1, m);
+  }
+  return out;
+}
+
+/** 원곡 시각 t에서 완성본 페이드 배율(0~1). 완성본 시간(남긴 구간을 이은 시간)으로 계산하고, 뺀 구간은 0. */
+export function fadeGain(t: number, keep: Seg[], fadeIn: number, fadeOut: number): number {
+  let o = -1;
+  let acc = 0;
+  for (const [a, b] of keep) {
+    if (t >= a && t < b) o = acc + (t - a);
+    acc += b - a;
+  }
+  if (o < 0) return 0;
+  const gin = fadeIn > 0 ? Math.min(1, o / fadeIn) : 1;
+  const gout = fadeOut > 0 ? Math.min(1, (acc - o) / fadeOut) : 1;
+  return gin * gout;
+}
