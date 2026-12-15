@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-/** 받기 화면의 '개발자에게 한 마디'. 베타 사용자 의견을 /wedding/admin에서 본다. */
+/** 받기 화면의 '개발자에게 한 마디'. 베타 사용자 의견을 /admin(Feedback 탭)에서 본다. */
 export function FeedbackBox({ jobId }: { jobId: string }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
