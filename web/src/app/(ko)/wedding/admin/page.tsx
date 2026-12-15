@@ -51,6 +51,9 @@ type Pro = {
   status: "new" | "done";
 };
 
+type Fb = { id: number; created_at: string; job_id: string; original_name: string; body: string; internal: string | null };
+
+
 const kst = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -71,11 +74,13 @@ async function Body() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) notFound();
-  const [v, p, jb] = await Promise.all([
+  const [v, p, jb, fb] = await Promise.all([
     supabase.rpc("admin_wedding_visits", { p_days: 30 }),
     supabase.rpc("admin_pro_requests"),
     supabase.rpc("admin_wedding_jobs", { p_limit: 100 }),
+    supabase.rpc("admin_wedding_feedback"),
   ]);
+  const fbs = (fb.data ?? []) as Fb[];
   if (v.error && p.error) notFound();
   const jobs = (jb.data ?? []) as Job[];
   const guestJobs = jobs.filter((j) => !j.internal).length;
@@ -170,6 +175,25 @@ async function Body() {
               <span className="muted" style={{ fontSize: 12 }}>작업 {r.job_id.slice(0, 8)}</span>
               <ProStatus id={r.id} status={r.status} />
             </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="card" style={{ marginTop: 20 }}>
+        <h2 style={{ fontSize: 20 }}>
+          개발자에게 한 마디 <span className="muted">· {fbs.filter((f) => !f.internal).length}건</span>
+        </h2>
+        {fbs.length === 0 && <p className="muted">아직 의견이 없어요.</p>}
+        {fbs.map((f) => (
+          <div key={f.id} style={{ borderTop: "1px solid #eee", padding: "12px 0", opacity: f.internal ? 0.55 : 1 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+              <b style={{ wordBreak: "break-all" }}>{f.original_name}</b>
+              <span className="muted">
+                {kst(f.created_at)}
+                {f.internal ? ` · ${f.internal === "admin" ? "대표" : "기획실 테스트"}` : ""} · 작업 {f.job_id.slice(0, 8)}
+              </span>
+            </div>
+            <p style={{ whiteSpace: "pre-wrap", margin: "6px 0 0" }}>{f.body}</p>
           </div>
         ))}
       </section>

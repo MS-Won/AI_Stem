@@ -10,6 +10,8 @@ import { AutoRefresh } from "../../../app/auto-refresh";
 import { MakeShell } from "../shell";
 import { WeddingEditor } from "./editor";
 import { KAKAOPAY_URL } from "@/lib/donate";
+import { FeedbackBox } from "./feedback";
+import { ShareButton } from "./share";
 
 export const metadata: Metadata = { title: "축가 MR 만들기 · Ladida Wedding", robots: { index: false, follow: false } };
 
@@ -160,6 +162,8 @@ async function Body({ params }: Pick<PageProps<"/wedding/make/[id]">, "params">)
                 카카오페이로 후원하기
               </a>
             </div>
+            <ShareButton />
+            <FeedbackBox jobId={id} />
           </section>
         </>
       )}
