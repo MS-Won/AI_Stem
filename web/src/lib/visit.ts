@@ -36,3 +36,9 @@ export function visitorLine(s: VisitStats | null): string {
   if (!s) return "방문자: 확인 못 함";
   return `방문자 오늘 ${s.today}명 · 최근 7일 ${s.d7}명 · 누적 ${s.total}명 (페이지뷰 누적 ${s.views_total})`;
 }
+
+/** 내부 방문 구분: localhost = 개발(기획실 테스트), 관리 화면을 연 브라우저 = 대표. 손님이면 null. */
+export function internalWho(hostname: string, adminFlag: boolean): "dev" | "admin" | null {
+  if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]") return "dev";
+  return adminFlag ? "admin" : null;
+}

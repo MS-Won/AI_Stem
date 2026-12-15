@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { VISIT_DAY_KEY, INTERNAL_KEY, kstDay, isBot, visitArgs, visitorLine } from "@/lib/visit";
+import { VISIT_DAY_KEY, INTERNAL_KEY, internalWho, kstDay, isBot, visitArgs, visitorLine } from "@/lib/visit";
 
 describe("방문자 집계(브라우저당 하루 1명, 개인 식별 정보 없음)", () => {
   it("저장 키 이름", () => {
@@ -50,5 +50,14 @@ describe("축가 방문 경로", () => {
   it("작업 번호는 하나로 묶고 관리 화면은 세지 않는다", () => {
     expect(visitArgs("/wedding/make/89351382-bd63-4296-aae3-e81f4deb0671", null, "2026-12-16")?.p_path).toBe("/wedding/make/id");
     expect(visitArgs("/wedding/admin", null, "2026-12-16")).toBeNull();
+  });
+});
+
+describe("내부 방문 구분(12-16)", () => {
+  it("localhost는 개발, 관리 표시가 있으면 대표, 아니면 손님", () => {
+    expect(internalWho("localhost", false)).toBe("dev");
+    expect(internalWho("127.0.0.1", true)).toBe("dev");
+    expect(internalWho("ladidalab.com", true)).toBe("admin");
+    expect(internalWho("ladidalab.com", false)).toBeNull();
   });
 });
