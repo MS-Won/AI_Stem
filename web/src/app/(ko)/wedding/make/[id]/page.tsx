@@ -9,6 +9,7 @@ import { settingsFrom, planOf, fmtTime } from "@/lib/wedding";
 import { AutoRefresh } from "../../../app/auto-refresh";
 import { MakeShell } from "../shell";
 import { WeddingEditor } from "./editor";
+import { KAKAOPAY_URL } from "@/lib/donate";
 
 export const metadata: Metadata = { title: "축가 MR 만들기 · Ladida Wedding", robots: { index: false, follow: false } };
 
@@ -150,6 +151,14 @@ async function Body({ params }: Pick<PageProps<"/wedding/make/[id]">, "params">)
             </div>
             <div className="more">
               <span>키나 길이를 바꾸고 싶다면 위에서 다시 고르고 &lsquo;완성본 만들기&rsquo;를 누르세요.</span>
+            </div>
+            <div className="tipbox" style={{ marginTop: 14, display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+              <span>
+                <b>도움이 되셨나요?</b> · 지금은 Beta 기간이라 무료예요. 커피 한 잔 후원은 더 좋은 MR을 만드는 데 쓰여요.
+              </span>
+              <a className="btn" href={KAKAOPAY_URL} target="_blank" rel="noopener noreferrer">
+                카카오페이로 후원하기
+              </a>
             </div>
           </section>
         </>

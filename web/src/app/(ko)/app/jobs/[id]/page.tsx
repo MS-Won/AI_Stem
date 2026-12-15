@@ -22,6 +22,7 @@ import type { KeyRow } from "@/lib/key-change";
 import { dict, fill, type Dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
 import { requestLang } from "@/lib/lang-server";
+import { KAKAOPAY_URL } from "@/lib/donate";
 
 export default function ResultPage({ params }: PageProps<"/app/jobs/[id]">) {
   return (
@@ -227,6 +228,17 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
       </section>
 
       <KeyChange jobId={job.id} originalName={job.original_name} ttl={ttl} initial={keyInitial} lang={lang} />
+
+      {lang === "ko" && (
+        <section className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+          <p className="m-0 text-sm text-text-sub">
+            <b className="text-text">도움이 되셨나요?</b> 지금은 Beta 기간이라 무료예요. 커피 한 잔 후원은 엔진을 더 좋게 만드는 데 쓰여요.
+          </p>
+          <a href={KAKAOPAY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-full border border-text px-6 font-semibold text-text no-underline">
+            카카오페이로 후원하기
+          </a>
+        </section>
+      )}
     </>
   );
 }
