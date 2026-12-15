@@ -70,20 +70,43 @@ for k, body in pages.items():
                    check=True, capture_output=True)
 
 # ---- 배경: 흑백 사진 + 어두운 막
-ff("-i", str(HERO), "-vf", "scale=-2:1920,crop=1080:1920,format=gray,eq=contrast=1.05,format=rgb24,colorchannelmixer=rr=.45:gg=.45:bb=.45",
+ff("-i", str(HERO), "-vf", "scale=-2:1920,crop=1080:1920,format=gray,eq=contrast=1.05,format=rgb24,colorchannelmixer=rr=.27:gg=.27:bb=.27",
    "-frames:v", "1", str(w / "bg.png"))
 
 WAVE_Y = 1240
-def seg(i, dur, audio, wave_color):
-    vf = (f"[0:v]format=rgba[bg];[bg][2:v]overlay=0:0[b];"
-          f"[1:a]aformat=channel_layouts=mono,showwaves=s=314x110:mode=cline:rate=30:scale=sqrt:colors=white,format=rgba,scale=940x330:flags=neighbor,colorchannelmixer={wave_color}[wv];"
-          f"[b][wv]overlay=70:{WAVE_Y},format=yuv420p[v]") if wave_color else "[0:v]format=rgba[bg];[bg][2:v]overlay=0:0,format=yuv420p[v]"
-    ff("-loop", "1", "-t", str(dur), "-r", "30", "-i", str(w / "bg.png"), "-i", str(audio), "-i", str(w / f"o{i}.png"),
+WW, WH, NB = 940, 330, 56
+def wave_raw(audio, played, dur):
+    """막대 파형: 재생된 부분은 색, 남은 부분은 회색 + 재생 위치 선."""
+    y, sr = sf.read(str(audio), always_2d=True); m = y.mean(1)
+    hop = len(m) // NB
+    r = np.sqrt((m[: hop * NB].reshape(NB, hop) ** 2).mean(1)); r = r / (r.max() + 1e-9)
+    hs = np.maximum(0.06, r ** 0.8) * (WH - 10)
+    bw = WW / NB; gap = 6
+    nf = int(round(dur * 30)); raw = w / f"{audio.stem}.raw"
+    with raw.open("wb") as f:
+        for k in range(nf):
+            fr = np.zeros((WH, WW, 4), np.uint8); pos = k / nf * WW
+            for i, h in enumerate(hs):
+                x0 = int(i * bw + gap / 2); x1 = int((i + 1) * bw - gap / 2)
+                y0 = int((WH - h) / 2); y1 = int((WH + h) / 2)
+                fr[y0:y1, x0:x1] = played if x1 <= pos else (120, 120, 120, 150)
+            px = min(WW - 3, int(pos)); fr[:, px:px + 3] = (255, 255, 255, 255)
+            f.write(fr.tobytes())
+    return raw
+
+def seg(i, dur, audio, color):
+    if color:
+        raw = wave_raw(audio, color, dur)
+        vf = f"[0:v]format=rgba[bg];[bg][2:v]overlay=0:0[b];[b][3:v]overlay=70:{WAVE_Y},format=yuv420p[v]"
+        extra = ["-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{WW}x{WH}", "-r", "30", "-i", str(raw)]
+    else:
+        vf = "[0:v]format=rgba[bg];[bg][2:v]overlay=0:0,format=yuv420p[v]"; extra = []
+    ff("-loop", "1", "-t", str(dur), "-r", "30", "-i", str(w / "bg.png"), "-i", str(audio), "-i", str(w / f"o{i}.png"), *extra,
        "-filter_complex", vf, "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
        "-c:a", "aac", "-b:a", "192k", "-t", str(dur), str(w / f"s{i}.mp4"))
 
-seg(1, SEG, w / "a1f.wav", "rr=1:gg=1:bb=1:aa=0.85")
-seg(2, SEG, w / "a2f.wav", "rr=1:gg=0.24:bb=0.5")
+seg(1, SEG, w / "a1f.wav", (255, 255, 255, 255))
+seg(2, SEG, w / "a2f.wav", (255, 61, 127, 255))
 seg(3, END, w / "a3.wav", None)
 (w / "list.txt").write_text("".join(f"file 's{i}.mp4'\n" for i in (1, 2, 3)))
 out_dir.mkdir(parents=True, exist_ok=True)
