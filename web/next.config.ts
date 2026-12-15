@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
         destination: "/?utm_source=youtube&utm_medium=shorts&utm_campaign=beta",
         permanent: false,
       },
+      {
+        source: "/ywd",
+        destination: "/wedding?utm_source=youtube&utm_medium=shorts&utm_campaign=wedding",
+        permanent: false,
+      },
     ];
   },
   turbopack: {
