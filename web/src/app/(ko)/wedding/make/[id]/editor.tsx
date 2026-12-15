@@ -266,6 +266,7 @@ export function WeddingEditor({
     });
     setBusy(false);
     if (r.error) return setError("완성본 만들기를 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.");
+    router.replace(`/wedding/make/${jobId}`); // ?edit=1을 떼고 Step 3(만드는 중) 화면으로
     router.refresh();
   }
 

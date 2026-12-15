@@ -15,10 +15,10 @@ import { ShareButton } from "./share";
 
 export const metadata: Metadata = { title: "축가 MR 만들기 · Ladida Wedding", robots: { index: false, follow: false } };
 
-export default function WeddingJobPage({ params }: PageProps<"/wedding/make/[id]">) {
+export default function WeddingJobPage({ params, searchParams }: PageProps<"/wedding/make/[id]">) {
   return (
     <Suspense fallback={<MakeShell step={2}><p className="muted">불러오는 중…</p></MakeShell>}>
-      <Body params={params} />
+      <Body params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -36,8 +36,10 @@ function keyText(k: number) {
   return k === 0 ? "원래 키" : `키 ${k > 0 ? "+" : "−"}${Math.abs(k)}`;
 }
 
-async function Body({ params }: Pick<PageProps<"/wedding/make/[id]">, "params">) {
+async function Body({ params, searchParams }: Pick<PageProps<"/wedding/make/[id]">, "params" | "searchParams">) {
   const { id } = await params;
+  // 단계는 한 화면씩: 조정(2) → 만드는 중(3) → 받기(4). 받기 화면에서 '다시 고치기'를 누르면 ?edit=1로 조정 화면.
+  const editing = (await searchParams).edit === "1";
   await connection();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -111,15 +113,45 @@ async function Body({ params }: Pick<PageProps<"/wedding/make/[id]">, "params">)
         ).filter((f) => f.url)
       : [];
 
+  if (busy) {
+    return (
+      <MakeShell step={3}>
+        <section className="card">
+          <div className="label" style={{ color: "var(--accent)" }}>
+            Step 3
+          </div>
+          <div className="wait">
+            <div className="ring" aria-hidden="true" />
+            <div style={{ flex: 1 }}>
+              <h2 style={{ margin: 0 }}>완성본을 만들고 있어요</h2>
+              <div className="muted">
+                「{job.original_name}」 · 보통 30초쯤 걸려요. 끝나면 이 화면이 받기 화면으로 바뀌어요.
+              </div>
+              <div className="bar" role="progressbar" aria-label="만드는 중" />
+            </div>
+          </div>
+        </section>
+        <AutoRefresh active />
+      </MakeShell>
+    );
+  }
+
+  if (files.length === 0 || editing) {
+    return (
+      <MakeShell step={2}>
+        <WeddingEditor jobId={id} name={job.original_name} duration={duration} mrUrl={mrUrl} vocalsUrl={vocalsUrl} initial={settings} rendering={false} />
+        {render?.status === "failed" && (
+          <p role="alert" style={{ color: "var(--accent)" }}>
+            완성본을 만들지 못했어요. 설정을 확인하고 다시 눌러 주세요.
+          </p>
+        )}
+      </MakeShell>
+    );
+  }
+
   return (
-    <MakeShell step={files.length ? 4 : busy ? 3 : 2}>
-      <WeddingEditor jobId={id} name={job.original_name} duration={duration} mrUrl={mrUrl} vocalsUrl={vocalsUrl} initial={settings} rendering={!!busy} />
-      {render?.status === "failed" && (
-        <p role="alert" style={{ color: "var(--accent)" }}>
-          완성본을 만들지 못했어요. 설정을 확인하고 다시 눌러 주세요.
-        </p>
-      )}
-      {files.length > 0 && (
+    <MakeShell step={4}>
+      {(
         <>
           <div className="state-tag" id="get">완성됐어요</div>
           <section className="card">
@@ -152,7 +184,10 @@ async function Body({ params }: Pick<PageProps<"/wedding/make/[id]">, "params">)
               <b>식장 팁</b> · USB와 휴대폰에 두 벌 담아 가세요. 리허설 때 식장 담당자와 한 번 맞춰 보면 안심이에요.
             </div>
             <div className="more">
-              <span>키나 길이를 바꾸고 싶다면 위에서 다시 고르고 &lsquo;완성본 만들기&rsquo;를 누르세요.</span>
+              <span>키나 길이를 바꾸고 싶다면 조정 화면에서 다시 고르고 &lsquo;완성본 만들기&rsquo;를 누르세요.</span>
+              <Link className="btn" href={`/wedding/make/${id}?edit=1`}>
+                다시 고치기
+              </Link>
             </div>
             <div className="tipbox" style={{ marginTop: 14, display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
               <span>
@@ -167,7 +202,6 @@ async function Body({ params }: Pick<PageProps<"/wedding/make/[id]">, "params">)
           </section>
         </>
       )}
-      <AutoRefresh active={!!busy} />
     </MakeShell>
   );
 }
