@@ -12,7 +12,8 @@
 - 12-16: /wedding-mr 검색 페이지를 축가 화면 기능에 맞게 고침(한국어 시작 버튼 → /wedding/make, '자르기·페이드 없음' 문구 제거). 조정 화면 페이드 뜻 설명 추가. 축가 쇼츠는 보류: 디스크에 축가 원곡이 없고 지난 쇼츠 6개 유입 0.
 - 12-16: /wedding/admin에 내부 방문(대표=admin 표시 브라우저·기획실=localhost) 따로 세기, 축가 작업 목록(곡·설정·완성본·Pro). 마이그레이션 20261216130000 원격 적용(대표 승인). 대표 색인 요청 완료(/wedding·/wedding-mr, /wedding/make는 noindex).
 - 12-16: 축가 쇼츠 3편 공개(@LPBoi): 선물 키-2(ZeGZev6ft3M), 널 위한 멜로디 키-2(3xESVs_jm-c), 내일로 합창까지 완벽 제거(2pJIzH5ij2A). 웨딩 홈 디자인·막대 파형, 스크립트 engine/scripts/make_wedding_short.py, 영상은 축가쇼츠/(git 제외). 설명 링크 ladidalab.com/ywd → /wedding?utm_source=youtube&utm_campaign=wedding.
-- 다음: 12-19경 쇼츠 조회수·/wedding/admin 유입 점검, 1월 결제.
+- 12-16: 받기 화면에 '친구에게 공유하기'(휴대폰 공유 창→카톡, utm_source=share)·'개발자에게 한 마디'(wedding_feedback, 마이그레이션 20261216140000 적용, /wedding/admin에서 보기). 축가 화면 단계를 한 화면씩(조정 → 만드는 중 → 받기, 받기에서 '다시 고치기' = ?edit=1). 실제 사이트에서 전체 흐름 확인. 웨딩 홈 첫 화면 제목 3줄·2줄, 사람 사진 오른쪽.
+- 다음: 뽐뿌 웨딩포럼 글(대표), 12-19경 쇼츠 조회수·/wedding/admin 유입 점검, 1월 결제.
 
 ## 확정된 웨딩 결정 (자세히는 decisions.md)
 - 요금제: Basic 9,900(보컬 제거 MR·연습용 MR·자르기·간주·페이드, 재편집 1회·14일) / Advanced 14,900(키 조절 무제한·빠르기 ±10%·연습용 보컬 크기·재편집 무제한·30일·우선 처리) / Pro 19,900(최대 2곡·두 곡 이어 붙이기·맞춤 수작업). 편집 화면은 같고 받을 때 쓴 기능으로 요금제. 지금은 Beta 무료. Lab 키 조절도 결제 오픈 때 유료.
