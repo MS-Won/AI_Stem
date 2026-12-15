@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { DICTS } from "@/lib/dict";
 import { langOfPath, localePath } from "@/lib/i18n";
-import { LANDINGS, LANDING_KEYS, NEW_LANDING_KEYS, footerLandingLinks, homeLandingLinks, relatedLinks, type LandingKey } from "@/lib/landing-pages";
+import { LANDINGS, LANDING_KEYS, startHref, NEW_LANDING_KEYS, footerLandingLinks, homeLandingLinks, relatedLinks, type LandingKey } from "@/lib/landing-pages";
 import { faqJsonLd } from "@/lib/landing-page";
 import { pageMetadata } from "@/lib/page-meta";
 import { LANDING_EXTRA, LANDING_UPDATED } from "@/lib/landing-extra";
@@ -94,7 +94,7 @@ describe("페이지별 내용", () => {
     for (const w of ["축가 MR 만들기", "축가 MR 준비", "USB", "리허설"]) expect(all("weddingMr")).toContain(w);
     expect(c.notes.some((n) => n.link?.href === "/mr-key")).toBe(true);
     expect(LANDINGS.weddingMr.content("en").title.toLowerCase()).toContain("wedding");
-    expect(LANDINGS.weddingMr.start).toBe("/app");
+    expect(startHref("weddingMr", "en")).toBe("/app");
   });
 
   it("베이스 추출: 4트랙 솔로·받기, 악보는 만들지 않는다고 밝힌다, 시작은 악기 분리", () => {
@@ -224,5 +224,21 @@ describe("미색인 12개 보강(12-12): 페이지마다 고유 절·질문, 사
   it("sitemap의 검색용 페이지에 수정일이 붙는다", () => {
     const row = sitemap().find((r) => r.url.endsWith("/wedding-mr"));
     expect(String(row?.lastModified)).toContain(LANDING_UPDATED);
+  });
+});
+
+describe("축가 MR 페이지 → 축가 화면(12-16)", () => {
+  it("한국어 시작 버튼은 /wedding/make, 영어는 /app", () => {
+    expect(startHref("weddingMr", "ko")).toBe("/wedding/make");
+    expect(startHref("weddingMr", "en")).toBe("/app");
+    expect(startHref("mrKey", "ko")).toBe("/app");
+  });
+  it("한국어 문구가 지금 축가 화면 기능과 맞다", () => {
+    const c = LANDINGS.weddingMr.content("ko");
+    const all = JSON.stringify(c);
+    expect(all).not.toContain("아직 없습니다");
+    expect(all).toContain("페이드");
+    expect(all).toContain("빠르기");
+    expect(all).toContain("연습용 MR");
   });
 });

@@ -386,6 +386,7 @@ export function WeddingEditor({
 
       <div className="block">
         <h3>페이드 인·아웃 <Tier name="Basic" /></h3>
+        <div className="muted">페이드 인: 시작할 때 소리가 0에서 점점 커져요. 페이드 아웃: 끝날 때 소리가 점점 작아지며 사라져요.</div>
         <div className="chips" role="group" aria-label="시작 페이드 인">
           {FADE_IN.map((v) => (
             <button key={v} type="button" className={`chip${s.fadeIn === v ? " on" : ""}`} aria-pressed={s.fadeIn === v} onClick={() => update({ fadeIn: v })}>

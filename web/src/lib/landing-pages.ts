@@ -17,8 +17,8 @@ export type LandingKey = "mrKey" | "drumMr" | "weddingMr" | "bassExtract" | "mrM
 type Landing = {
   /** 한국어 기준 주소. */
   path: string;
-  /** 시작 버튼이 가는 곳. */
-  start: string;
+  /** 시작 버튼이 가는 곳. 언어마다 다르면 { ko, en }. */
+  start: string | Record<Lang, string>;
   content: (lang: Lang) => LandingPageContent;
   /** 다른 페이지에서 이 페이지로 거는 짧은 링크 글. */
   label: Record<Lang, string>;
@@ -59,7 +59,7 @@ const BASE_LANDINGS: Record<LandingKey, Landing> = {
   },
   weddingMr: {
     path: WEDDING_MR_PATH,
-    start: "/app",
+    start: { ko: "/wedding/make", en: "/app" }, // 한국어는 축가 전용 화면(12-16)
     content: weddingMrContent,
     label: { ko: "축가 MR 구하는 법과 준비 순서", en: "Wedding song backing tracks" },
   },
@@ -124,6 +124,11 @@ function linkFor(path: string, lang: Lang): RelatedLink {
 }
 
 /** 페이지 아래 '더 알아보기'에 거는 관련 페이지. */
+export function startHref(key: LandingKey, lang: Lang): string {
+  const st = LANDINGS[key].start;
+  return typeof st === "string" ? st : st[lang];
+}
+
 export function relatedLinks(key: LandingKey, lang: Lang): RelatedLink[] {
   return LANDINGS[key].content(lang).related.map((p) => linkFor(p, lang));
 }
