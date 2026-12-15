@@ -61,7 +61,9 @@ for a, b in [
      '<li><a href="/">보컬 제거</a></li><li><a href="/stem">악기 분리</a></li><li><a href="/mr-copyright">MR 저작권 Q&amp;A</a></li>'),
     ('<li><a href="#">이용약관</a></li><li><a href="#">개인정보 처리방침</a></li><li><a href="#">문의</a></li>',
      '<li><a href="/terms">이용약관</a></li><li><a href="/privacy">개인정보 처리방침</a></li><li><a href="mailto:hello@ladidalab.com">문의</a></li>'),
-    ('<a class="btn" href="#">후원하기</a>', '<a class="btn" href="/wedding/make">축가 MR 만들러 가기</a>'),
+    # 후원: 카카오페이 송금코드(대표 12-16, web/src/lib/donate.ts와 같은 주소)
+    ('<a class="btn" href="#">후원하기</a>',
+     '<a class="btn" href="https://qr.kakaopay.com/FedHeL5LJ" target="_blank" rel="noopener noreferrer">카카오페이로 후원하기</a>'),
 ]:
     body = body.replace(a, b)
 (OUT / "home-html.ts").write_text(
