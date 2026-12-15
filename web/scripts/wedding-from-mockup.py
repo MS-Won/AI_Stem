@@ -43,7 +43,7 @@ make = (DESIGN / "2026-12-14-wedding-make.html").read_text(encoding="utf-8")
 home_css = re.search(r"<style>(.*?)</style>", home, re.S).group(1)
 make_css = re.search(r"<style>(.*?)</style>", make, re.S).group(1)
 
-base = ".ldw" + tokens(home_css).replace("}", "--accent-soft:rgba(255,61,127,.14);--f-ko:\"Do Hyeon\",sans-serif;}") + "\n.ldw{min-height:100vh;width:100%}\n"
+base = ".ldw" + tokens(home_css).replace("}", "--accent-soft:rgba(255,61,127,.14);--f-ko:\"Do Hyeon\",sans-serif;}") + "\n.ldw{min-height:100vh;width:100%;word-break:keep-all;overflow-wrap:break-word}\n"
 css = base + scoped(home_css, ".ldw .hm") + "\n" + scoped(make_css, ".ldw .mk") + "\n"
 css += ".ldw .mk{min-height:100vh;display:flex;flex-direction:column}.ldw .mk main{flex:1;width:100%}\n"
 css = css.replace(" url() ", " ")

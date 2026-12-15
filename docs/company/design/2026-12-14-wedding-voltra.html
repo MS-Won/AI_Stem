@@ -19,7 +19,7 @@
   --section-y:clamp(72px,10vw,120px);
 }
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--ink-800);color:var(--ink-700);font:15px/1.7 var(--f-body);overflow-x:clip}
+body{word-break:keep-all;overflow-wrap:break-word;margin:0;background:var(--ink-800);color:var(--ink-700);font:15px/1.7 var(--f-body);overflow-x:clip}
 a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 .label{font:600 12px/1.4 var(--f-label);letter-spacing:.25em;text-transform:uppercase}
@@ -48,7 +48,7 @@ h1,h2{font-family:var(--f-display);font-weight:700;margin:0;line-height:1.02;let
   linear-gradient(to bottom,rgba(11,11,11,0) 0%,rgba(11,11,11,0) 52%,rgba(35,35,35,.82) 70%,#232323 86%),
   linear-gradient(to right,rgba(11,11,11,.55) 0%,rgba(11,11,11,0) 45%)}
 .hero .copy{position:relative;z-index:1;padding-top:clamp(96px,16vh,170px);max-width:760px}
-@media (min-width:761px){.hero h1{white-space:nowrap}.hero img{width:130%;max-width:none}}
+@media (min-width:1025px){.hero h1{white-space:nowrap}.hero img{width:130%;max-width:none}}
 .hero h1{font-size:clamp(52px,7.4vw,96px)}
 .hero h1 .ko{display:block;font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:.78em;line-height:1.1;margin-top:10px}
 .hero .sub{font:600 19px/1.5 var(--f-label);letter-spacing:.12em;margin-top:18px}
@@ -142,12 +142,21 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 
 .sample{font-size:11px;color:var(--gray-500);text-align:center;margin-top:14px}
 
-@media (max-width:760px){
+@media (max-width:1024px){
   .side{display:none}
-  .hero{min-height:auto;display:flex;flex-direction:column}
-  .hero img{position:relative;order:2;height:auto;aspect-ratio:4/5;object-position:57% 60%;margin-top:-40px}
-  .hero::after{background:linear-gradient(to bottom,#0b0b0b 0%,rgba(11,11,11,0) 18%,rgba(11,11,11,0) 55%,rgba(35,35,35,.85) 78%,#232323 92%)}
-  .hero .copy{order:1;padding-top:56px;padding-bottom:0}
+  /* 휴대폰도 PC처럼 사진 위에 글: 사람은 오른쪽, 글 쪽은 어둡게 */
+  .hero{min-height:100svh}
+  .hero img{top:auto;bottom:0;height:62%;object-position:62% 22%;filter:grayscale(1) contrast(1.05) brightness(.85)}
+  .hero::after{background:
+    linear-gradient(to bottom,#0b0b0b 0%,#0b0b0b 38%,rgba(11,11,11,.35) 58%,rgba(11,11,11,.1) 80%,#232323 100%),
+    linear-gradient(to right,rgba(11,11,11,.55) 0%,rgba(11,11,11,0) 60%)}
+  .hero .copy{padding-top:48px;padding-bottom:min(62vw,520px)}
+  .hero h1{font-size:clamp(34px,10.5vw,52px)}
+  .hero .sub{font-size:clamp(14px,4.2vw,17px);letter-spacing:.06em}
+  .hero p{max-width:30em;font-size:14px}
+  .hero .btn{margin:0 8px 10px 0}.hero .btn.ghost{margin-left:0}
+}
+@media (max-width:760px){
   .scroll{display:none}
   .split,.files,.steps{grid-template-columns:minmax(0,1fr)}
   .side-copy{order:-1}
@@ -218,7 +227,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 <text x="132" y="96" font-size="7" fill="currentColor" stroke="none" font-family="Montserrat">Key −1 MR</text>
 <path d="M172 112v14M165 120l7 7 7-7"/></g></svg><div class="label">03 · Listen &amp; Get</div><h3>완성된 MR 다운로드</h3><p>완성된 MR을 들어 보고, 만족하시면 MR 세트를 다운로드할 수 있어요.</p></div>
     </div>
-    <div style="margin-top:44px"><a class="btn fill" href="2026-12-14-wedding-make.html">축가 MR 만들기</a></div>
+    <div style="margin-top:44px;text-align:center"><a class="btn fill" href="2026-12-14-wedding-make.html">축가 MR 만들기</a></div>
   </div>
 </section>
 
