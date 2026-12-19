@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { startJob } from "@/lib/start-job";
 import { saveFirstTouch } from "@/lib/first-touch-client";
@@ -11,7 +10,6 @@ import { loadNames, rememberNames, saveNames } from "@/lib/job-names";
 
 /** 축가 원곡 올리기: 고르기 → 권리 확인 → 시작하면 작업 화면으로 이동. */
 export function WeddingUpload({ userId }: { userId: string }) {
-  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<File | null>(null);
   const [agree, setAgree] = useState(false);
@@ -59,7 +57,8 @@ export function WeddingUpload({ userId }: { userId: string }) {
       },
       "ko",
     );
-    if (r.ok) router.push(`/wedding/make/${r.jobId}`);
+    // router.push는 화면이 "올리는 중…"에 멈춘 채 다음 화면을 그리지 않는 경우가 있어(12-19 실제 사이트 확인) 전체 이동으로 바꾼다.
+    if (r.ok) window.location.assign(`/wedding/make/${r.jobId}`);
     else {
       setBusy(false);
       setMessage(r.message);
