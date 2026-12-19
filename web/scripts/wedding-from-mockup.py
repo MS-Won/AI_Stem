@@ -56,7 +56,7 @@ for a, b in [
     ("2026-12-14-wedding-make.html", "/wedding/make"),
     ('<a class="logo" href="#">', '<a class="logo" href="/wedding">'),
     ('<li><a href="#">많이 부르는 축가</a></li><li><a href="#">자주 묻는 것</a></li>',
-     '<li><a href="/wedding-mr">축가 MR 준비하는 법</a></li><li><a href="/mr-key">MR 키 조절</a></li>'),
+     '<li><a href="/wedding-mr">축가 MR 준비하는 법</a></li><li><a href="/wedding/guide/key-down">축가 MR 키 낮추기</a></li><li><a href="/wedding/guide">축가 안내 모음</a></li>'),
     ('<li><a href="#">보컬 제거</a></li><li><a href="#">악기 분리</a></li><li><a href="#">키 조절</a></li>',
      '<li><a href="/">보컬 제거</a></li><li><a href="/stem">악기 분리</a></li><li><a href="/mr-copyright">MR 저작권 Q&amp;A</a></li>'),
     ('<li><a href="#">이용약관</a></li><li><a href="#">개인정보 처리방침</a></li><li><a href="#">문의</a></li>',

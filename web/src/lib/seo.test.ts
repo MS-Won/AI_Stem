@@ -1,3 +1,4 @@
+import { WEDDING_GUIDES } from "@/lib/wedding-guides";
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import { GUIDE_PATHS } from "@/lib/guide-list";
@@ -28,7 +29,7 @@ describe("검색 노출 기본", () => {
     expect(urls).toContain("https://ladidalab.com/en");
     expect(urls).toContain("https://ladidalab.com/voice-cut");
     expect(urls).toContain("https://ladidalab.com/en/voice-cut");
-    expect(urls).toHaveLength((PUBLIC_PATHS.length + GUIDE_PATHS.length) * 2 + 1); // + 한국어 전용 /wedding
+    expect(urls).toHaveLength((PUBLIC_PATHS.length + GUIDE_PATHS.length) * 2 + 1 + 1 + WEDDING_GUIDES.length); // + 한국어 전용 /wedding, /wedding/guide 목록과 글
     expect(urls).toContain("https://ladidalab.com/wedding");
     expect(urls.some((u) => u.includes("/wedding/make"))).toBe(false);
     expect(urls).toContain("https://ladidalab.com/guides");
