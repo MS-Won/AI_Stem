@@ -11,6 +11,14 @@
 - [ ] RAM 32GB 교체(대표)
 # 할 일
 
+## Ladida Score 피아노 연구 (2026-12-19~, 기록 `docs/company/research/2026-12-19-piano-transcription.md`)
+- [ ] [대표] `engine/out/research/score_piano/real2/compare.html` 청취: 카레 D가 A보다 원곡에 가까운지, 우리 분리 피아노(②)에 카레 피아노가 빠졌는지, 카레 박자(4/4·6/8·2/4)
+- [ ] D(분리 피아노+그 밖 함께 채보·합치기)를 Score 기본 경로로(판정 통과 시)
+- [ ] Beat This!를 악보 정리에 연결(마디선·박자표), 손 나누기 개선, Seasons 14마디 박자표 깨짐, B♯ 표기
+- [ ] [대표 승인 필요] 피아노 분리기 재학습(pno2: 실제 녹음·합창과 겹친 피아노) — GPU를 오래 씀(워커와 같은 PC)
+- [ ] 베이스 판정, 보컬 음정 단순화(나중)
+- [ ] 메인 카테고리 정리: Ladida Lab 입구 → Sound / Score(준비 중) / Wedding
+
 ## 악기 분리 확장 (2026-12-09, 직접 학습)
 - [ ] 피아노 청취 r1 판정(대표) `listening/rounds/2026-12-10-piano-r1/task.md`
 - [ ] 기타 청취 r1 판정(대표) `listening/rounds/2026-12-10-guitar-r1/task.md`
