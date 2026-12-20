@@ -12,7 +12,8 @@
 # 할 일
 
 ## Ladida Score 피아노 연구 (2026-12-19~, 기록 `docs/company/research/2026-12-19-piano-transcription.md`)
-- [ ] [대표] `engine/out/research/score_piano/real2/compare.html` 청취: 카레 D가 A보다 원곡에 가까운지, 우리 분리 피아노(②)에 카레 피아노가 빠졌는지, 카레 박자(4/4·6/8·2/4)
+- [x] [대표] compare.html 청취(12-20): 카레 B≈D 좋음, C 최고, 우리 분리기는 음이 빠짐, 카레 4/4
+- [ ] [대표 결정] C(BS-Roformer-SW) 운영 사용 여부 — 권고: 안 씀(허락 사슬 없음), D + pno2 재학습
 - [ ] D(분리 피아노+그 밖 함께 채보·합치기)를 Score 기본 경로로(판정 통과 시)
 - [ ] Beat This!를 악보 정리에 연결(마디선·박자표), 손 나누기 개선, Seasons 14마디 박자표 깨짐, B♯ 표기
 - [ ] [대표 승인 필요] 피아노 분리기 재학습(pno2: 실제 녹음·합창과 겹친 피아노) — GPU를 오래 씀(워커와 같은 PC)
