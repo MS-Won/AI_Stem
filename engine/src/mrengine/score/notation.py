@@ -64,6 +64,55 @@ def quantize(notes: list, grid: np.ndarray, idx0: int) -> list[tuple[float, floa
     return out
 
 
+SLICE_S = 0.04  # 이만큼 안에 시작하는 음은 함께 치는 음(한 묶음)
+REACH = 12  # 한 손이 편하게 닿는 폭(반음). 넘으면 벌점, HARD_REACH를 넘으면 사실상 금지
+HARD_REACH = 16
+
+
+def split_hands(notes: list) -> tuple[list, list]:
+    """(오른손, 왼손). 가운데 도 하나로 자르지 않고, 함께 치는 음 묶음마다
+    ① 한 손이 닿는 폭, ② 각 손의 앞 음과 이어짐, ③ 움직이는 기준선(처음 가운데 도)에서 벗어난 정도를 따져 나눈다."""
+    rh: list = []
+    lh: list = []
+    center = float(SPLIT_PITCH)
+    last = {"l": None, "r": None}
+    xs = sorted(notes, key=lambda x: (x.start, x.pitch))
+    i = 0
+    while i < len(xs):
+        j = i + 1
+        while j < len(xs) and xs[j].start - xs[i].start < SLICE_S:
+            j += 1
+        group = sorted(xs[i:j], key=lambda x: x.pitch)
+        ps = [x.pitch for x in group]
+        best = None
+        for k in range(len(ps) + 1):
+            lo, hi = ps[:k], ps[k:]
+            cost = 0.0
+            for hand, key in ((lo, "l"), (hi, "r")):
+                if not hand:
+                    continue
+                span = hand[-1] - hand[0]
+                cost += 3.0 * max(0, span - REACH) + (100.0 if span > HARD_REACH else 0.0)
+                if last[key] is not None:
+                    cost += 0.15 * abs(float(np.mean(hand)) - last[key])
+            cost += 0.3 * (sum(max(0.0, x - center) for x in lo) + sum(max(0.0, center - x) for x in hi))
+            # 같으면 가운데 도 기준과 같은 쪽(예전 규칙)
+            tie = sum(1 for x in lo if x >= SPLIT_PITCH) + sum(1 for x in hi if x < SPLIT_PITCH)
+            if best is None or (cost, tie) < best[0]:
+                best = ((cost, tie), k)
+        k = best[1]
+        lh += group[:k]
+        rh += group[k:]
+        if k:
+            last["l"] = float(np.mean(ps[:k]))
+        if k < len(ps):
+            last["r"] = float(np.mean(ps[k:]))
+        if 0 < k < len(ps):
+            center = min(70.0, max(50.0, 0.8 * center + 0.2 * (ps[k - 1] + ps[k]) / 2))
+        i = j
+    return rh, lh
+
+
 def spelling(k) -> dict[int, str]:
     """조성에 맞는 음 이름표 {음높이 종류(0~11): 이름}. 조의 음계 음 + 단조의 올린 6·7음(c#단조의 이끔음 = B♯)은
     그 이름으로, 나머지는 조표 방향(♯조는 ♯, ♭조는 ♭)으로 적는다."""
@@ -134,8 +183,9 @@ def build_score(notes: list, grid: np.ndarray, idx0: int, tempo: float):
     """(music21 Score, {"tempo", "key"})."""
     import music21 as m21
 
-    rh = quantize([x for x in notes if x.pitch >= SPLIT_PITCH], grid, idx0)
-    lh = quantize([x for x in notes if x.pitch < SPLIT_PITCH], grid, idx0)
+    rh_notes, lh_notes = split_hands(notes)
+    rh = quantize(rh_notes, grid, idx0)
+    lh = quantize(lh_notes, grid, idx0)
     both = rh + lh
     if not both:
         raise ValueError("음이 없습니다")

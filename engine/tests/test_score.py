@@ -7,7 +7,7 @@ import pytest
 from mrengine.audio_io import SR, write_mp3, write_wav
 from mrengine.score import Note, make_piano_score
 from mrengine.score.merge import gate_db, merge_notes
-from mrengine.score.notation import build_score, halve_fast_beats, quantize
+from mrengine.score.notation import build_score, halve_fast_beats, quantize, split_hands
 from mrengine.score.render import render_musescore
 
 
@@ -118,6 +118,38 @@ def test_flat_key_spells_with_flats():
     assert info["key"] == "F major"
     names = _names(score)
     assert "B-" in names and "A#" not in names
+
+
+
+def _spans(hand):
+    by = {}
+    for x in hand:
+        by.setdefault(round(x.start, 3), []).append(x.pitch)
+    return [max(v) - min(v) for v in by.values()]
+
+
+def test_split_hands_keeps_each_hand_within_reach():
+    """가운데 도(60)로만 자르면 왼손에 E2~G3(15반음)이 몰린다. 한 손이 닿는 폭으로 나눠야 한다."""
+    notes = [n(i * 0.8, x) for i in range(8) for x in (40, 47, 52, 55, 62, 67)]
+    rh, lh = split_hands(notes)
+    assert len(rh) + len(lh) == len(notes)
+    assert max(_spans(lh)) <= 12 and max(_spans(rh)) <= 12
+
+
+def test_split_hands_keeps_melody_dipping_below_middle_c_in_right_hand():
+    notes = []
+    for i in range(4):
+        t = i * 2.0
+        notes += [n(t, 36), n(t, 43), n(t, 64), n(t + 0.5, 62), n(t + 1.0, 59), n(t + 1.5, 57)]
+    rh, lh = split_hands(notes)
+    assert {x.pitch for x in rh} == {64, 62, 59, 57}
+    assert {x.pitch for x in lh} == {36, 43}
+
+
+def test_split_hands_simple_two_hands():
+    notes = [n(i * 0.5, 48 + (i % 2) * 24) for i in range(16)]
+    rh, lh = split_hands(notes)
+    assert {x.pitch for x in rh} == {72} and {x.pitch for x in lh} == {48}
 
 
 # --- MuseScore로 그리기 ---
