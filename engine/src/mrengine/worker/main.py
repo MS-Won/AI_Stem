@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
+import shutil
 import threading
 import time
 from pathlib import Path
@@ -173,13 +174,38 @@ def build_engine(tmp_root: Path) -> EngineFn:
     instruments = load_instrument_models() if splitter is not None else None
     # 관객 제거는 사용자가 고른 작업에만(12-14 대표): 스튜디오 합창곡에선 복구한 합창까지 지울 수 있어(12-13 측정) 기본으로 켜지 않는다
     crowd = lazy_crowd_remover(tmp_root)
+    score = lazy_score_maker(tmp_root) if instruments else None  # 피아노 트랙이 있어야 악보를 만든다
 
-    return make_engine(separators, cfg, splitter, instruments, crowd)
+    return make_engine(separators, cfg, splitter, instruments, crowd, score)
 
 
-def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None) -> EngineFn:
+def lazy_score_maker(tmp_root: Path, loader=None) -> Callable[[Path], dict]:
+    """피아노 악보 만들기(Ladida Score 1차, 12-23). 채보 모델(Transkun)은 첫 Sound 작업 때 불러와 계속 쓴다.
+    MuseScore가 없으면 건너뛴다(작업은 그대로 완료)."""
+    box: list = []
+
+    def make(out: Path) -> dict:
+        from mrengine.score import make_piano_score
+        from mrengine.score.render import musescore_path, render_musescore
+
+        mscore = musescore_path()
+        if mscore is None:
+            return {"score_skipped": "renderer_missing"}
+        if not box:
+            if loader is None:
+                from mrengine.score.transcribe import load_transkun
+                box.append(load_transkun("cuda"))
+            else:
+                box.append(loader())
+        return make_piano_score(out, box[0], lambda xml, dest, name: render_musescore(xml, dest, name, mscore))
+
+    return make
+
+
+def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None, score=None) -> EngineFn:
     """작업 종류별 엔진. 보컬 제거(mr)는 MR·보컬만, 악기 분리(stem)일 때만 Stem 트랙을 만든다(대표 12-13: 낭비).
-    crowd는 관객 제거기를 돌려주는 함수(처음 쓸 때 로드). 작업이 '관객 소리 지우기'를 골랐을 때만 쓴다(12-14)."""
+    crowd는 관객 제거기를 돌려주는 함수(처음 쓸 때 로드). 작업이 '관객 소리 지우기'를 골랐을 때만 쓴다(12-14).
+    score는 Sound 결과 폴더로 피아노 악보를 만드는 함수(12-23). 악기 분리(stem)일 때만, 실패해도 작업은 완료."""
     from mrengine import pipeline
 
     load_crowd = crowd
@@ -193,6 +219,13 @@ def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None) ->
                                        instruments=instruments if stem else None, crowd=remover)
         if crowd_on and remover is None:
             report["crowd_skipped"] = "model_unavailable"
+        if stem and score is not None and not should_stop():
+            try:
+                report.update(score(out))
+            except Exception:  # 악보는 덤: 실패하면 반쯤 만든 파일을 지우고 작업은 완료
+                log.warning("피아노 악보 만들기 실패(작업은 완료)", exc_info=True)
+                shutil.rmtree(Path(out) / "score", ignore_errors=True)
+                report["score_skipped"] = "error"
         return report
 
     return run

@@ -220,3 +220,43 @@ def test_load_instruments_only_piano_now(tmp_path, monkeypatch):
     (tmp_path / "stem_strings.pt").write_bytes(b"x")
     monkeypatch.setattr(instruments, "RoformerExtractor", lambda k, p, d: k)
     assert instruments.load_instruments(device="cpu", model_dir=tmp_path) == {"piano": "piano"}
+
+
+@pytest.mark.parametrize("tool, wants_score", [("mr", False), ("stem", True), ("wedding", False)])
+def test_engine_makes_piano_score_only_for_stem_jobs(tmp_path, monkeypatch, tool, wants_score):
+    from mrengine import pipeline
+    from mrengine.worker.main import make_engine
+
+    monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: {"ok": True})
+    calls = []
+    run = make_engine(["sep"], "cfg", score=lambda out: calls.append(out) or {"score": {"pages": 1}})
+    rep = run(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool=tool)
+    assert (calls == [tmp_path / "o"]) is wants_score
+    assert ("score" in rep) is wants_score
+
+
+def test_engine_score_failure_keeps_job(tmp_path, monkeypatch):
+    from mrengine import pipeline
+    from mrengine.worker.main import make_engine
+
+    monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: {"ok": True})
+    (tmp_path / "o" / "score").mkdir(parents=True)
+    (tmp_path / "o" / "score" / "half.pdf").write_bytes(b"x")
+
+    def boom(out):
+        raise RuntimeError("gpu oom")
+
+    rep = make_engine(["sep"], "cfg", score=boom)(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool="stem")
+    assert rep == {"ok": True, "score_skipped": "error"}
+    assert not (tmp_path / "o" / "score").exists()  # 반쯤 만든 악보는 올리지 않는다
+
+
+def test_engine_skips_score_when_canceled(tmp_path, monkeypatch):
+    from mrengine import pipeline
+    from mrengine.worker.main import make_engine
+
+    monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: {"ok": True})
+    calls = []
+    run = make_engine(["sep"], "cfg", score=lambda out: calls.append(out) or {})
+    run(tmp_path / "i.mp3", tmp_path / "o", lambda: True, tool="stem")
+    assert calls == []

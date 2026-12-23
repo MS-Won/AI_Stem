@@ -1,0 +1,165 @@
+"""Ladida Score 1차(피아노 악보): 합치기·박·악보 만들기·그리기 연결. 채보 모델(GPU)은 가짜로 바꿔 끼운다."""
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from mrengine.audio_io import SR, write_mp3, write_wav
+from mrengine.score import Note, make_piano_score
+from mrengine.score.merge import gate_db, merge_notes
+from mrengine.score.notation import build_score, halve_fast_beats, quantize
+from mrengine.score.render import render_musescore
+
+
+def n(start, pitch, dur=0.4):
+    return Note(start, start + dur, pitch, 80)
+
+
+# --- 합치기(D) ---
+
+def test_merge_keeps_po_note_confirmed_by_separated_piano():
+    sep = [n(1.00, 60)]
+    po = [n(1.03, 60), n(2.0, 72)]  # 72는 분리 피아노에 없음
+    gate = np.zeros(100)  # 분리 피아노가 (피아노+그 밖)과 비슷한 크기 → 확인된 음만
+    assert merge_notes(sep, po, gate) == [po[0]]
+
+
+def test_merge_trusts_po_where_separator_lost_the_piano():
+    po = [n(1.0, 60), n(5.0, 64)]
+    gate = np.zeros(100)
+    gate[45:55] = -20.0  # 4.5~5.5초: 분리 피아노가 20dB 작음(분리기가 피아노를 놓친 구간)
+    assert merge_notes([], po, gate) == [po[1]]
+
+
+def test_merge_rejects_same_pitch_too_far_apart():
+    assert merge_notes([n(1.0, 60)], [n(1.2, 60)], np.zeros(100)) == []
+
+
+def test_gate_db_is_negative_when_piano_is_quiet():
+    rng = np.random.default_rng(0)
+    po = rng.standard_normal(SR * 4).astype(np.float32) * 0.3
+    g = gate_db(po * 0.01, po, SR)  # 분리 피아노가 40dB 작음
+    assert np.all(g < -35)
+    assert np.allclose(gate_db(po, po, SR), 0.0, atol=1e-3)
+
+
+# --- 박 ---
+
+def test_halve_fast_beats_takes_every_other_beat_on_stronger_side():
+    beats = np.arange(0, 20, 60 / 160)  # 160 BPM으로 읽힘
+    strength = np.tile([0.2, 1.0], len(beats))[: len(beats)]  # 홀수 박이 센 박
+    out = halve_fast_beats(beats, strength)
+    assert np.allclose(np.diff(out), 2 * 60 / 160)
+    assert out[0] == pytest.approx(beats[1])
+
+
+def test_halve_fast_beats_leaves_slow_songs_alone():
+    beats = np.arange(0, 20, 60 / 80)
+    assert np.array_equal(halve_fast_beats(beats, np.ones(len(beats))), beats)
+
+
+# --- 악보 ---
+
+def grid_at(bpm, count=200):
+    return np.arange(count) * 60 / bpm
+
+
+def test_quantize_snaps_onsets_to_sixteenths_and_groups_chords():
+    grid = grid_at(60)  # 1박 = 1초
+    ev = quantize([n(1.02, 60, 0.98), n(0.99, 64, 1.0), n(2.26, 67, 0.5)], grid, 0)
+    assert [e[0] for e in ev] == [1.0, 2.25]
+    assert ev[0][2] == [60, 64]
+
+
+def test_build_score_writes_two_staff_piano_musicxml(tmp_path):
+    grid = grid_at(90)
+    notes = [n(i * 60 / 90, 48 + (i % 2) * 24, 0.3) for i in range(32)]
+    score, info = build_score(notes, grid, 0, 90.0)
+    xml = tmp_path / "s.musicxml"
+    score.write("musicxml", fp=str(xml))
+    text = xml.read_text(encoding="utf-8")
+    assert text.count("<part ") == 1  # 피아노 한 대, 두 단
+    assert "<staves>2</staves>" in text
+    assert "<beats>4</beats>" in text
+    assert info["tempo"] == 90
+    assert info["key"]
+
+
+# --- MuseScore로 그리기 ---
+
+def test_render_musescore_runs_cli_and_caps_pages(tmp_path):
+    xml = tmp_path / "score_piano.musicxml"
+    xml.write_text("<x/>", encoding="utf-8")
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        out = Path(cmd[cmd.index("-o") + 1])
+        if out.suffix == ".png":
+            for i in range(1, 16):  # MuseScore는 쪽마다 name-N.png를 쓴다
+                (out.parent / f"{out.stem}-{i}.png").write_bytes(b"p")
+        else:
+            out.write_bytes(b"x")
+
+    got = render_musescore(xml, tmp_path, "score_piano", Path("mscore.exe"), run=fake_run, max_pages=12)
+    assert got["pdf"].name == "score_piano.pdf" and got["mp3"].name == "score_piano.mp3"
+    assert [p.name for p in got["pages"]] == [f"score_piano-{i}.png" for i in range(1, 13)]
+    assert not (tmp_path / "score_piano-13.png").exists()  # 넘치는 쪽은 지운다
+    assert all(c[0] == "mscore.exe" for c in calls)
+
+
+def test_render_musescore_without_pdf_raises(tmp_path):
+    xml = tmp_path / "score_piano.musicxml"
+    xml.write_text("<x/>", encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        render_musescore(xml, tmp_path, "score_piano", Path("m.exe"), run=lambda cmd, **kw: None)
+
+
+# --- 연결 ---
+
+def sound_out(tmp_path, seconds=12.0):
+    out = tmp_path / "out"
+    out.mkdir()
+    t = np.arange(int(SR * seconds)) / SR
+    clicks = (np.sin(2 * np.pi * 880 * t) * (np.mod(t, 0.75) < 0.03)).astype(np.float32)[None, :]  # 80 BPM
+    write_wav(out / "mr_restored.wav", clicks)
+    write_mp3(out / "piano.mp3", clicks * 0.5)
+    write_mp3(out / "other.mp3", clicks * 0.5)
+    return out
+
+
+def fake_render(xml, dest, name):
+    pdf = dest / f"{name}.pdf"
+    pdf.write_bytes(b"%PDF")
+    page = dest / f"{name}-1.png"
+    page.write_bytes(b"p")
+    return {"pdf": pdf, "mp3": None, "pages": [page]}
+
+
+def test_make_piano_score_writes_files_and_reports(tmp_path):
+    out = sound_out(tmp_path)
+    notes = [n(0.75 * i, 55 + (i % 8), 0.5) for i in range(14)] * 4  # 56음
+    seen = []
+
+    def transcribe(audio):
+        seen.append(audio.shape)
+        return notes
+
+    report = make_piano_score(out, transcribe, fake_render)
+    assert len(seen) == 2  # 분리 피아노, (피아노+그 밖)
+    assert report["score"]["notes"] > 0 and report["score"]["pages"] == 1
+    names = {p.name for p in (out / "score").iterdir()}
+    assert {"score_piano.mid", "score_piano.musicxml", "score_piano.pdf", "score_piano-1.png"} <= names
+
+
+def test_make_piano_score_skips_when_few_notes(tmp_path):
+    out = sound_out(tmp_path)
+    report = make_piano_score(out, lambda audio: [n(1.0, 60)], fake_render)
+    assert report == {"score_skipped": "no_piano"}
+    assert not (out / "score").exists()
+
+
+def test_make_piano_score_skips_without_piano_stem(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    assert make_piano_score(out, lambda a: [], fake_render) == {"score_skipped": "no_piano_stem"}

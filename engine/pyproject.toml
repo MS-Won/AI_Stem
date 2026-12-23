@@ -11,7 +11,10 @@ dependencies = ["numpy", "scipy", "soundfile", "matplotlib"]
 
 [project.optional-dependencies]
 gpu = ["audio-separator[gpu]", "audioread"]
-worker = ["supabase", "python-dotenv"]  # 대표 PC 워커 (mrengine.worker)  # audioread: audio-separator 0.48.0 이 import 하지만 의존성에 빠져 있음
+worker = ["supabase", "python-dotenv"]
+# 피아노 악보(Ladida Score 1차, 12-23). transkun은 따로 --no-deps로 설치한다(torchaudio 의존성이 CUDA torch를 바꿀 수 있음):
+#   .venv/Scripts/python -m pip install --no-deps transkun==2.0.1   · 악보 그리기는 MuseScore 4 설치(MRENGINE_MSCORE로 경로 지정 가능)
+score = ["music21==10.5.2", "pretty_midi==0.2.11.post0", "moduleconf==0.1.4", "mir_eval==0.8.2", "soxr", "librosa"]  # 대표 PC 워커 (mrengine.worker)  # audioread: audio-separator 0.48.0 이 import 하지만 의존성에 빠져 있음
 
 [tool.setuptools.packages.find]
 where = ["src"]

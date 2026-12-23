@@ -18,6 +18,8 @@ import {
 } from "@/lib/job-view";
 import { ABPlayer } from "./ab-player";
 import { KeyChange } from "./key-change";
+import { ScoreSection, type ScoreView } from "./score-section";
+import { scoreDownloads, scoreFileName, scorePages, scoreState, type ScoreReport } from "@/lib/score-view";
 import type { KeyRow } from "@/lib/key-change";
 import { dict, fill, type Dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
@@ -168,6 +170,24 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
     .select("semitones, status, output_path, created_at")
     .eq("job_id", job.id);
   const keyInitial = Object.fromEntries((keyRows ?? []).map((r) => [r.semitones as number, r as KeyRow]));
+  // 피아노 악보(Ladida Score 1차, 12-23): Sound 작업만. 주소를 못 만들면 그 쪽만 빠진다
+  const scoreReport = report as unknown as ScoreReport;
+  const sState = scoreState(paths, scoreReport);
+  let scoreView: ScoreView | null = null;
+  if (sState === "ready") {
+    const [mp3Url, ...pageUrls] = await Promise.all([
+      paths.score_mp3 ? sign(paths.score_mp3) : null,
+      ...scorePages(paths).map((p) => sign(p)),
+    ]);
+    scoreView = {
+      info: scoreReport.score,
+      mp3Url,
+      pageUrls: pageUrls.filter((u): u is string => !!u),
+      downloads: await Promise.all(
+        scoreDownloads(paths, lang).map(async (d) => ({ ...d, url: await sign(paths[d.key], scoreFileName(job.original_name, d.key, lang)) })),
+      ),
+    };
+  }
   const hoursLeft = Math.max(1, Math.ceil((new Date(job.expires_at).getTime() - now.getTime()) / 3_600_000));
   const zones = choirZones(report);
   const marks = residualMarks(report);
@@ -226,6 +246,8 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
           <p className="text-sm text-text-sub">{t.losslessOmitted}</p>
         )}
       </section>
+
+      <ScoreSection state={sState} view={scoreView} lang={lang} />
 
       <KeyChange jobId={job.id} originalName={job.original_name} ttl={ttl} initial={keyInitial} lang={lang} />
 

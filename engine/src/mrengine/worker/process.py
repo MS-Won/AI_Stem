@@ -46,6 +46,14 @@ OUTPUTS: dict[str, tuple[str, str]] = {
 }
 OPTIONAL_KEYS = ("crowd_mp3", "mr_preview_mp3", "vocals_preview_mp3")
 STEM_KEYS = ("drums_mp3", "bass_mp3", "piano_mp3", "strings_mp3", "other_mp3")
+# 피아노 악보(Ladida Score 1차, 12-23): 엔진이 out/score/에 만든 파일 → output_paths 키. 덤이라 실패해도 작업은 완료
+SCORE_DIR = "score"
+SCORE_FILES: dict[str, tuple[str, str]] = {
+    "score_pdf": ("score_piano.pdf", "application/pdf"),
+    "score_musicxml": ("score_piano.musicxml", "application/vnd.recordare.musicxml+xml"),
+    "score_midi": ("score_piano.mid", "audio/midi"),
+    "score_mp3": ("score_piano.mp3", "audio/mpeg"),
+}
 STORAGE_LIMIT_BYTES = 1024**3  # Supabase 무료 요금제 전체 저장소
 STEM_SKIP_RATIO = 0.7  # 이보다 많이 차 있으면 Stem 업로드만 건너뛴다(대표 결정 2026-12-06)
 
@@ -95,6 +103,36 @@ def _upload_stems(store: JobStore, out: Path, prefix: str, report: dict, paths: 
         report["stems_skipped"] = "upload_error"
 
 
+def _score_files(folder: Path) -> list[tuple[str, Path, str]]:
+    files = [(k, folder / name, ct) for k, (name, ct) in SCORE_FILES.items() if (folder / name).exists()]
+    i = 1
+    while (page := folder / f"score_piano-{i}.png").exists():
+        files.append((f"score_page_{i}", page, "image/png"))
+        i += 1
+    return files
+
+
+def _upload_score(store: JobStore, out: Path, prefix: str, report: dict, paths: dict[str, str]) -> None:
+    files = _score_files(out / SCORE_DIR)
+    if not any(k == "score_pdf" for k, _p, _c in files):
+        return
+    if _storage_full(store):
+        report.pop("score", None)
+        report["score_skipped"] = "storage"
+        return
+    try:
+        for key, src, ctype in files:
+            dest = f"{prefix}/{src.name}"
+            store.upload_result(dest, src, ctype)
+            paths[key] = dest
+    except Exception:  # 일부만 올라간 악보는 화면에 보이지 않게 뺀다(파일은 만료 때 폴더째 지워짐)
+        log.warning("악보 업로드 실패(작업은 완료)", exc_info=True)
+        for key in [k for k in paths if k.startswith("score_")]:
+            paths.pop(key)
+        report.pop("score", None)
+        report["score_skipped"] = "upload_error"
+
+
 def _upload_outputs(store: JobStore, out: Path, prefix: str, report: dict) -> dict[str, str]:
     paths: dict[str, str] = {}
     for key, (name, ctype) in OUTPUTS.items():
@@ -112,6 +150,7 @@ def _upload_outputs(store: JobStore, out: Path, prefix: str, report: dict) -> di
         store.upload_result(dest, src, ctype)
         paths[key] = dest
     _upload_stems(store, out, prefix, report, paths)
+    _upload_score(store, out, prefix, report, paths)
     return paths
 
 

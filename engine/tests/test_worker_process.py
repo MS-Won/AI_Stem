@@ -369,3 +369,55 @@ def test_process_one_uploads_low_quality_previews(tmp_path, monkeypatch):
     paths, _ = store.completed["j-1"]
     assert paths["mr_preview_mp3"].endswith("/mr_preview.mp3")
     assert paths["vocals_preview_mp3"].endswith("/vocals_preview.mp3")
+
+
+# --- 피아노 악보(Ladida Score 1차, 12-23): 엔진이 out/score/에 만든 파일을 올린다 ---
+
+SCORE_FILES = ["score_piano.pdf", "score_piano.musicxml", "score_piano.mid", "score_piano.mp3",
+               "score_piano-1.png", "score_piano-2.png"]
+
+
+def score_engine():
+    base = stem_engine()
+
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+        rep = base(inp, out, should_stop)
+        (out / "score").mkdir()
+        for n in SCORE_FILES:
+            (out / "score" / n).write_bytes(b"x")
+        return {**rep, "score": {"tempo": 89, "key": "F major", "notes": 800, "pages": 2}}
+
+    return run
+
+
+def test_score_files_uploaded_with_keys(tmp_path):
+    store = FakeStore([make_job()])
+    process_one(store, score_engine(), tmp_path)
+    paths, report = store.completed["j-1"]
+    assert paths["score_pdf"] == f"{USER}/j-1/score_piano.pdf"
+    assert paths["score_page_1"] == f"{USER}/j-1/score_piano-1.png"
+    assert paths["score_page_2"] == f"{USER}/j-1/score_piano-2.png"
+    assert {"score_musicxml", "score_midi", "score_mp3"} <= set(paths)
+    assert store.uploads[paths["score_pdf"]][1] == "application/pdf"
+    assert store.uploads[paths["score_page_1"]][1] == "image/png"
+    assert report["score"]["pages"] == 2
+
+
+def test_score_skipped_when_storage_full(tmp_path):
+    store = FakeStore([make_job()])
+    store.usage = int(0.71 * 1024**3)
+    process_one(store, score_engine(), tmp_path)
+    paths, report = store.completed["j-1"]
+    assert not any(k.startswith("score_") for k in paths)
+    assert report["score_skipped"] == "storage" and "score" not in report
+
+
+def test_score_upload_error_keeps_job_done(tmp_path):
+    store = FakeStore([make_job()])
+    store.fail_upload_for = {"score_piano.mid"}
+    process_one(store, score_engine(), tmp_path)
+    assert store.count("fail") == 0
+    paths, report = store.completed["j-1"]
+    assert not any(k.startswith("score_") for k in paths)
+    assert report["score_skipped"] == "upload_error"
+    assert "drums_mp3" in paths
