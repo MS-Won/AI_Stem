@@ -15,7 +15,7 @@
 - [x] [대표] compare.html 청취(12-20): 카레 B≈D 좋음, C 최고, 우리 분리기는 음이 빠짐, 카레 4/4
 - [x] [대표 결정 12-23] C(BS-Roformer-SW)는 운영에 안 씀(측정 전용)
 - [x] D(분리 피아노+그 밖 함께 채보·합치기)를 Score 기본 경로로 — 12-23 Score 1차에 들어감(2721939)
-- [ ] **[대표] 워커 다시 켜기**(Score 1차 반영: 워커 창 닫고 `engine/run_worker.bat` 다시 실행) → 기획실이 테스트 곡으로 결과 화면 악보까지 확인
+- [x] 워커 다시 켜기(12-23 대표 요청으로 기획실이 재시작) → 실제 Sound 시험(Seasons of Love)에서 악보 PDF·그림·MusicXML·MIDI·MP3 생성 확인(3분 39초, F장조 89 BPM), 시험 파일 정리
 - [ ] Score 1차 실제 확인 뒤 auditor 점검·대표 보고서
 - [ ] Beat This!를 악보 정리에 연결(마디선·박자표), 손 나누기 개선, Seasons 14마디 박자표 깨짐, B♯ 표기
 - [ ] pno2 재학습(대표 승인 12-23): 팝 반주 피아노 렌더(POP909+Salamander) 준비 → 학습(PNO_RECIPE=2, pno1에서 시작) → `pno_score_eval.py`로 pno1과 비교 → 좋아지면 대표 청취 → 운영 교체(`models/stem_piano.pt`)
