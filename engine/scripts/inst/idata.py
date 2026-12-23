@@ -47,6 +47,12 @@ CHOIR_P = 0.2
 GTR2 = os.environ.get("GTR_RECIPE") == "2"
 LEADGTR_P = 0.35   # 기타 목표 중 '일렉 리드·솔로'(디스토션, 앞에 크게) 비율
 PNONE_P = 0.12     # '피아노가 주인이고 기타 없음' 예 비율(조용해야 한다)
+# pno2(12-23 대표 승인): pno1은 실제 팝·합창곡 반주 피아노(카레·겟세마네)를 '그 밖'에 남긴다 → 팝 반주 피아노 정답
+# (POP909 MIT + Salamander CC BY 3.0, prep_poppiano.py)을 목표의 40%로, 기타 혼동 비중은 0.45 → 0.35. 환경변수 PNO_RECIPE=2로 켬.
+PNO2 = os.environ.get("PNO_RECIPE") == "2"
+PP = F.ENGINE / "out" / "data" / "poppiano_npy"
+if PNO2:
+    GTR_CONF_P = 0.35
 
 
 def is_target(task, s):
@@ -105,6 +111,9 @@ class Pools:
         mo = [m for m in mo if m["split"] == split]
         self.quartet = [SN / "musopen" / m["file"] for m in mo if m["kind"] == "strings"]
         self.piano = [SN / "musopen" / m["file"] for m in mo if m["kind"] == "piano"]
+        self.pop = []  # 팝 반주 피아노 렌더(pno2)
+        if PNO2 and (PP / "index.json").exists():
+            self.pop = [PP / f for f in json.loads((PP / "index.json").read_text(encoding="utf-8"))["train" if split == "train" else "val"]]
         p2 = SN / "piano2" / "index.json"
         if p2.exists() and split == "train":
             self.piano += [SN / "piano2" / f for f in json.loads(p2.read_text(encoding="utf-8"))]
@@ -190,7 +199,9 @@ class Pools:
         """-> (목표, 같은 곡의 나머지 또는 None)"""
         r = rng.random()
         if self.task == "piano":
-            if r < 0.55 and self.piano:
+            if PNO2 and self.pop and 0.3 <= r < 0.7:  # pno2: 실연 30% / 팝 반주 렌더 40% / Slakh 30%
+                return _nonsilent(lambda: seg(_ld(self.pop[rng.integers(len(self.pop))]), n, rng)), None
+            if r < (0.3 if PNO2 and self.pop else 0.55) and self.piano:
                 return _nonsilent(lambda: seg(_ld(self.piano[rng.integers(len(self.piano))]), n, rng)), None
         elif self.task == "guitar":
             if GTR2 and rng.random() < LEADGTR_P:

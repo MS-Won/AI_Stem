@@ -13,12 +13,12 @@
 
 ## Ladida Score 피아노 연구 (2026-12-19~, 기록 `docs/company/research/2026-12-19-piano-transcription.md`)
 - [x] [대표] compare.html 청취(12-20): 카레 B≈D 좋음, C 최고, 우리 분리기는 음이 빠짐, 카레 4/4
-- [ ] [대표 결정] C(BS-Roformer-SW) 운영 사용 여부 — 권고: 안 씀(허락 사슬 없음), D + pno2 재학습
+- [x] [대표 결정 12-23] C(BS-Roformer-SW)는 운영에 안 씀(측정 전용)
 - [x] D(분리 피아노+그 밖 함께 채보·합치기)를 Score 기본 경로로 — 12-23 Score 1차에 들어감(2721939)
 - [ ] **[대표] 워커 다시 켜기**(Score 1차 반영: 워커 창 닫고 `engine/run_worker.bat` 다시 실행) → 기획실이 테스트 곡으로 결과 화면 악보까지 확인
 - [ ] Score 1차 실제 확인 뒤 auditor 점검·대표 보고서
 - [ ] Beat This!를 악보 정리에 연결(마디선·박자표), 손 나누기 개선, Seasons 14마디 박자표 깨짐, B♯ 표기
-- [ ] [대표 승인 필요] 피아노 분리기 재학습(pno2: 실제 녹음·합창과 겹친 피아노) — GPU를 오래 씀(워커와 같은 PC)
+- [ ] pno2 재학습(대표 승인 12-23): 팝 반주 피아노 렌더(POP909+Salamander) 준비 → 학습(PNO_RECIPE=2, pno1에서 시작) → `pno_score_eval.py`로 pno1과 비교 → 좋아지면 대표 청취 → 운영 교체(`models/stem_piano.pt`)
 - [ ] 베이스 판정, 보컬 음정 단순화(나중)
 - [x] 메인 카테고리 정리: Sound / Score(Beta, /score) / Wedding 제목으로 카드 묶음(12-23, ee94f91). 첫 문장은 검색용이라 유지
 - [ ] Score 2차 후보: 결과 화면 '악보 만들기' 버튼(별도 요청 표 = 마이그레이션, 대표 승인), Score 전용 올리기, 베이스 악보
