@@ -49,7 +49,12 @@ LEADGTR_P = 0.35   # 기타 목표 중 '일렉 리드·솔로'(디스토션, 앞
 PNONE_P = 0.12     # '피아노가 주인이고 기타 없음' 예 비율(조용해야 한다)
 # pno2(12-23 대표 승인): pno1은 실제 팝·합창곡 반주 피아노(카레·겟세마네)를 '그 밖'에 남긴다 → 팝 반주 피아노 정답
 # (POP909 MIT + Salamander CC BY 3.0, prep_poppiano.py)을 목표의 40%로, 기타 혼동 비중은 0.45 → 0.35. 환경변수 PNO_RECIPE=2로 켬.
-PNO2 = os.environ.get("PNO_RECIPE") == "2"
+PNO2 = os.environ.get("PNO_RECIPE") in ("2", "3")
+# pno3(12-24): pno2도 모노·가운데 피아노(카레: 좌우 상관 1.0)를 보컬처럼 버린다(C 피아노 단독 입력에서 남긴 양 -17dB,
+# 크기를 바꿔도 같음). 겟세마네 피아노도 모노로 바꾸면 -4~-11dB. 학습 피아노가 거의 늘 넓은 스테레오라 '넓으면 피아노'라는
+# 지름길을 배운 것 → 피아노 목표만 모노(가운데·한쪽)나 아주 좁게 만들어 섞는다(반주·보컬은 그대로). PNO_RECIPE=3(2를 포함).
+PNO3 = os.environ.get("PNO_RECIPE") == "3"
+NARROW_P = 0.45
 PP = F.ENGINE / "out" / "data" / "poppiano_npy"
 if PNO2:
     GTR_CONF_P = 0.35
@@ -309,6 +314,21 @@ def _piano_none(pools: Pools, n: int, rng):
     return (M * g).astype(np.float32), np.zeros_like(M, dtype=np.float32)
 
 
+def narrow(x, rng):
+    """피아노 목표를 모노·좁은 스테레오로(pno3). 절반은 완전 모노 가운데, 1/4은 모노를 한쪽으로, 1/4은 폭 5~40%."""
+    m = x.mean(0)
+    r = rng.random()
+    if r < 0.5:
+        y = np.stack([m, m])
+    elif r < 0.75:
+        th = rng.uniform(0.25, 0.75) * np.pi / 2
+        y = np.stack([m * np.cos(th), m * np.sin(th)]) * np.sqrt(2)
+    else:
+        w = rng.uniform(0.6, 0.95)
+        y = (1 - w) * x + w * m[None]
+    return y.astype(np.float32)
+
+
 def make(pools: Pools, n: int, rng):
     """-> mix, target (2, n) float32."""
     if pools.task == "strings":
@@ -330,6 +350,9 @@ def make(pools: Pools, n: int, rng):
         if rng.random() < 0.5:
             T = reverb(T, rng)
         T = T / rms(T)
+        if PNO3 and pools.task == "piano" and rng.random() < NARROW_P:
+            T = narrow(T, rng)
+            T = T / rms(T)
     if rms(O) > 1e-6:
         O = shelf_eq(O, rng)
         if rng.random() < 0.3:
