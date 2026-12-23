@@ -16,7 +16,6 @@ const STORAGE_LIMIT_MB = 1024;
 
 type Service = "lab" | "wedding";
 type Tab = Service | "feedback";
-type View = "users" | "jobs";
 
 type Overview = {
   lab_visitors_today: number; wedding_visitors_today: number; lab_jobs_today: number; wedding_jobs_today: number;
@@ -35,7 +34,7 @@ const kst = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** 대표용 통합 관리 화면(Lab·Wedding). admins 표에 있는 사람만, 아니면 404. */
-export default function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string; v?: string }> }) {
+export default function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
   return (
     <>
       <SiteHeader lang="ko">
@@ -50,11 +49,10 @@ export default function AdminPage({ searchParams }: { searchParams: Promise<{ s?
   );
 }
 
-async function Body({ searchParams }: { searchParams: Promise<{ s?: string; v?: string }> }) {
+async function Body({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
   await connection();
   const sp = await searchParams;
   const tab: Tab = sp.s === "wedding" || sp.s === "feedback" ? sp.s : "lab";
-  const view: View = sp.v === "jobs" ? "jobs" : "users";
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) notFound();
@@ -91,23 +89,18 @@ async function Body({ searchParams }: { searchParams: Promise<{ s?: string; v?: 
         <FeedbackView />
       ) : (
         <>
-          <nav className="flex gap-2">
-            <Toggle href={`/admin?s=${tab}`} on={view === "users"} small>
-              사용자통계
-            </Toggle>
-            <Toggle href={`/admin?s=${tab}&v=jobs`} on={view === "jobs"} small>
-              작업통계
-            </Toggle>
-          </nav>
-          {view === "users" ? <UsersView service={tab} /> : <JobsView service={tab} />}
+          {/* 사용자통계·작업통계를 한 화면으로(대표 12-23): 그래프·유입 경로 → 작업 목록 */}
+          <UsersView service={tab} />
+          <h2 className="m-0 mt-2 text-lg font-bold">작업 목록</h2>
+          <JobsView service={tab} />
         </>
       )}
     </>
   );
 }
 
-function Toggle({ href, on, small, red, children }: { href: string; on: boolean; small?: boolean; red?: boolean; children: React.ReactNode }) {
-  const size = small ? "min-h-9 px-4 text-sm" : "min-h-11 px-5 text-base font-semibold";
+function Toggle({ href, on, red, children }: { href: string; on: boolean; red?: boolean; children: React.ReactNode }) {
+  const size = "min-h-11 px-5 text-base font-semibold";
   const tone = on ? "border-text bg-text text-bg" : red ? "border-red-500 text-red-500" : "border-line text-text-sub";
   return (
     <Link href={href} className={`inline-flex items-center rounded-full border no-underline ${size} ${tone}`}>
