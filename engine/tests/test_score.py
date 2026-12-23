@@ -85,6 +85,41 @@ def test_build_score_writes_two_staff_piano_musicxml(tmp_path):
     assert info["key"]
 
 
+
+def _names(score):
+    return {p.name for p in score.recurse().getElementsByClass(["Note", "Chord"]) for p in getattr(p, "pitches", [])}
+
+
+def test_minor_key_spells_leading_tone_as_sharp():
+    """c#단조의 이끔음은 B♯(제자리 C가 아님). 딸림화음 G♯-B♯-D♯가 악보에 그대로 읽혀야 한다."""
+    grid = grid_at(90)
+    notes = []
+    t = 0.0
+    for _ in range(8):
+        for ps in ((49, 61, 64, 68), (56, 60, 63, 68)):  # i: C#-E-G#, V: G#-B#-D#
+            notes += [n(t, x, 0.6) for x in ps]
+            t += 60 / 90 * 2
+    notes += [n(t + i * 0.33, x, 0.3) for i, x in enumerate((73, 75, 76, 78, 80, 81, 84, 85))]  # 화성단음계 선율
+    score, info = build_score(notes, grid, 0, 90.0)
+    assert info["key"] == "c# minor"
+    names = _names(score)
+    assert "B#" in names and "C" not in names
+
+
+def test_flat_key_spells_with_flats():
+    grid = grid_at(90)
+    notes = []
+    t = 0.0
+    for _ in range(8):
+        for ps in ((41, 53, 57, 60), (48, 52, 55, 58), (41, 53, 57, 60), (46, 53, 58, 62)):  # F, C7, F, Bb
+            notes += [n(t, x, 0.6) for x in ps]
+            t += 60 / 90 * 2
+    score, info = build_score(notes, grid, 0, 90.0)
+    assert info["key"] == "F major"
+    names = _names(score)
+    assert "B-" in names and "A#" not in names
+
+
 # --- MuseScore로 그리기 ---
 
 def test_render_musescore_runs_cli_and_caps_pages(tmp_path):

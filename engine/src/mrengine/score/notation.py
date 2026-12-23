@@ -64,11 +64,44 @@ def quantize(notes: list, grid: np.ndarray, idx0: int) -> list[tuple[float, floa
     return out
 
 
-def _respell(p, k):
-    acc = p.accidental
-    if acc is not None and ((acc.name == "sharp" and k.sharps < 0) or (acc.name == "flat" and k.sharps > 0)):
-        return p.getEnharmonic()
-    return p
+def spelling(k) -> dict[int, str]:
+    """조성에 맞는 음 이름표 {음높이 종류(0~11): 이름}. 조의 음계 음 + 단조의 올린 6·7음(c#단조의 이끔음 = B♯)은
+    그 이름으로, 나머지는 조표 방향(♯조는 ♯, ♭조는 ♭)으로 적는다."""
+    import music21 as m21
+
+    sc = (m21.scale.MinorScale if k.mode == "minor" else m21.scale.MajorScale)(k.tonic)
+    ps = sc.getPitches()[:7]
+    if k.mode == "minor":
+        ps += [ps[5].transpose("A1"), ps[6].transpose("A1")]
+    names: dict[int, str] = {}
+    for x in ps:
+        names.setdefault(int(round(x.ps)) % 12, x.name)
+    for pc in range(12):
+        if pc not in names:
+            q = m21.pitch.Pitch(midi=60 + pc)
+            acc = q.accidental.name if q.accidental is not None else None
+            if (k.sharps > 0 and acc == "flat") or (k.sharps < 0 and acc == "sharp"):
+                q = q.getEnharmonic()
+            names[pc] = q.name
+    return names
+
+
+def _speller(k):
+    """미디 음 번호 → 조에 맞게 적은 music21 Pitch(새 객체)."""
+    import music21 as m21
+
+    names, cache = spelling(k), {}
+
+    def spell(midi: int):
+        if midi not in cache:
+            p = m21.pitch.Pitch(midi=midi)
+            want = names[midi % 12]
+            if p.name != want:
+                p = next((q for q in p.getAllCommonEnharmonics(alterLimit=2) if q.name == want), p)
+            cache[midi] = p.nameWithOctave
+        return m21.pitch.Pitch(cache[midi])
+
+    return spell
 
 
 def _part(events, name, k, tempo, clef, end):
@@ -82,8 +115,9 @@ def _part(events, name, k, tempo, clef, end):
     pt.insert(0, m21.meter.TimeSignature("4/4"))
     pt.insert(0, m21.tempo.MetronomeMark(number=round(tempo)))
     last = 0.0
+    spell = _speller(k)
     for on, du, ps in events:
-        pitches = [_respell(m21.pitch.Pitch(midi=x), k) for x in ps]
+        pitches = [spell(x) for x in ps]
         el = m21.note.Note(pitches[0]) if len(pitches) == 1 else m21.chord.Chord(pitches)
         el.quarterLength = du
         pt.insert(on, el)
