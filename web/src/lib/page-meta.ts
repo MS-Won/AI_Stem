@@ -5,12 +5,13 @@ import { guideBase, guideText, type Guide } from "@/lib/guide-list";
 import { LANDINGS, type LandingKey } from "@/lib/landing-pages";
 import { SITE_NAME } from "@/lib/site";
 
-export type PageKey = "home" | "voiceCut" | "stem" | "balance" | LandingKey | "guides" | "terms" | "privacy" | "copyright";
+export type PageKey = "home" | "voiceCut" | "stem" | "score" | "balance" | LandingKey | "guides" | "terms" | "privacy" | "copyright";
 
 const PATH: Record<PageKey, string> = {
   home: "/",
   voiceCut: "/voice-cut",
   stem: "/stem",
+  score: "/score",
   balance: "/balance",
   mrKey: "/mr-key",
   drumMr: "/drum-mr",
@@ -42,6 +43,8 @@ export function pageMetadata(page: PageKey, lang: Lang): Metadata {
         ? [`${m.voiceCutTitle} | ${SITE_NAME}`, m.voiceCutDesc]
         : page === "stem"
           ? [`${m.stemTitle} | ${SITE_NAME}`, m.stemDesc]
+          : page === "score"
+          ? [`${m.scoreTitle} | ${SITE_NAME}`, m.scoreDesc]
           : page === "balance"
             ? [`${m.balanceTitle} | ${SITE_NAME}`, m.balanceDesc]
             : page === "guides"

@@ -1,7 +1,31 @@
 import Link from "next/link";
 
 /** 기능 아이콘 I1 "가는 선"(로고 L1과 짝, 12-06). 32 격자, 선 2, 둥근 끝. 카드 바탕(--surface)으로 선을 끊는다. */
-function Icon({ variant }: { variant: "cut" | "stem" | "balance" }) {
+type Variant = "cut" | "stem" | "balance" | "score" | "wedding";
+
+function Icon({ variant }: { variant: Variant }) {
+  if (variant === "score") {
+    // 피아노 악보: 오선 위 음표 두 개
+    return (
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M3,9 H29 M3,14 H29 M3,19 H29 M3,24 H29" stroke="var(--wave-plain-2)" strokeWidth="1.6" strokeLinecap="round" />
+        <ellipse cx="11" cy="21.5" rx="3.2" ry="2.4" transform="rotate(-20 11 21.5)" fill="var(--text)" />
+        <path d="M14,21 V7" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" />
+        <ellipse cx="22" cy="16.5" rx="3.2" ry="2.4" transform="rotate(-20 22 16.5)" fill="var(--accent)" />
+        <path d="M25,16 V4" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (variant === "wedding") {
+    // 축가: 겹친 두 반지
+    return (
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="12" cy="18" r="7.5" stroke="var(--text)" strokeWidth="2.2" />
+        <circle cx="20" cy="18" r="7.5" stroke="var(--accent)" strokeWidth="2.2" />
+        <path d="M17.5,6.5 L20,9 L22.5,6.5" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
   if (variant === "cut") {
     // MR 만들기: 마이크 + 빨간 사선
     return (
@@ -59,7 +83,7 @@ export function FeatureBox({
   href: string;
   badge: string;
   available: boolean;
-  variant: "cut" | "stem" | "balance";
+  variant: Variant;
   title: string;
   subtitle: string;
   description: string;

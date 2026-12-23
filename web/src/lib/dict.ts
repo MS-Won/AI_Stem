@@ -13,6 +13,9 @@ const ko = {
     stemTitle: "악기 분리 (Stem) · 보컬·드럼·베이스·피아노",
     stemDesc:
       "보컬·드럼·베이스·피아노·그 밖의 악기로 나누는 AI 음원 분리(Stem). 합창 구간까지 복구한 반주를 나눠 트랙별로 듣고 MP3로 받을 수 있습니다. 로그인 없이 무료 Beta.",
+    scoreTitle: "피아노 악보 만들기 (AI 채보 · Ladida Score)",
+    scoreDesc:
+      "곡을 올리면 AI가 피아노를 분리해 악보(PDF·MusicXML·MIDI)로 옮겨 드립니다. 악보대로 연주한 소리로 원곡과 비교하고, 무료 MuseScore에서 고쳐 쓰세요. 로그인 없이 무료 Beta.",
     balanceTitle: "볼륨 밸런싱 — 준비 중",
     balanceDesc: "여러 오디오 파일의 음량을 하나로 맞추는 볼륨 밸런싱. 지금은 준비 중.",
     guidesTitle: "MR·보컬제거 가이드",
@@ -38,6 +41,17 @@ const ko = {
     stemDesc:
       "보컬·드럼·베이스·피아노·그 밖의 악기로 나누고, 손상된 부분은 같은 복원 엔진으로 다듬어 편집과 믹싱의 폭을 넓힙니다. 라이브 곡은 박수·환호를 지운 뒤 나눌 수 있어요.",
     stemButton: "악기 분리 보기",
+    // 12-23 메인 카테고리(대표 12-19): Ladida Sound / Ladida Score / Ladida Wedding
+    soundLabel: "Ladida Sound",
+    soundDesc: "보컬 제거 · 악기 분리 · 볼륨 맞추기",
+    scoreLabel: "Ladida Score",
+    scoreTitle: "피아노 악보",
+    scoreDesc: "분리한 피아노를 AI가 악보로 옮겨 드려요. 악보 PDF·MusicXML·MIDI와 악보대로 연주한 소리까지. 지금은 Beta로 피아노부터 시작해요.",
+    scoreButton: "피아노 악보 알아보기",
+    weddingLabel: "Ladida Wedding",
+    weddingTitle: "축가 MR",
+    weddingDesc: "원곡을 올리면 보컬을 제거하고, 내 음역대에 맞춰 키를 조절해 식장에서 바로 재생할 수 있는 축가 MR을 만들어 드려요.",
+    weddingButton: "축가 MR 만들기",
     balanceTitle: "볼륨 밸런싱",
     balanceDesc: "다수의 오디오 파일을 분석해 음량 차이를 자동으로 보정하고, 전체 파일을 일관된 볼륨으로 정돈합니다.",
     moreTitle: "더 알아보기",
@@ -56,6 +70,13 @@ const ko = {
     p1: "보컬, 드럼, 베이스, 피아노, 그 밖 악기로 나눠 들어 보고 받을 수 있어요. 기타·현악·신스 등은 '그 밖 악기'에 함께 들어 있어요.",
     p2: "곡을 한 번 올리면 5트랙과 MR이 함께 만들어져요. 합창 구간을 복구한 MR을 나누기 때문에 트랙도 꽉 차 있어요. 피아노가 있는 곡은 피아노 악보(AI 초안, Beta)도 함께 만들어 드려요.",
     go: "곡 올리러 가기",
+  },
+  score: {
+    h1: "피아노 악보 (Ladida Score)",
+    p1: "곡을 올리면 AI가 피아노를 분리하고, 그 피아노를 악보로 옮겨 드려요. 악보 PDF와 편집용 MusicXML, MIDI를 받을 수 있어요.",
+    p2: "악보대로 연주한 소리를 원곡과 비교해 들어 보세요. AI가 만든 초안이라 틀린 음이나 박자가 있을 수 있어요. MusicXML을 무료 프로그램 MuseScore에서 열면 고쳐 쓸 수 있어요.",
+    p3: "지금은 피아노만 돼요. 피아노가 거의 없는 곡은 악보를 만들지 않아요. 개인 연습용으로만 써 주세요.",
+    go: "곡 올리고 악보 받기",
   },
   balance: {
     h1: "볼륨 밸런싱",
@@ -296,6 +317,9 @@ const en: Dict = {
     stemTitle: "Stem Separation · Vocals, Drums, Bass, Piano",
     stemDesc:
       "AI stem separation into vocals, drums, bass, piano and other instruments. The restored accompaniment is split so you can listen to each track and download MP3s. Free Beta, no sign-up.",
+    scoreTitle: "Piano Sheet Music from Audio (AI transcription · Ladida Score)",
+    scoreDesc:
+      "Upload a song and AI separates the piano and writes it out as sheet music (PDF, MusicXML, MIDI). Compare the playback with the original, then fix it in the free MuseScore app. Free Beta, no sign-up.",
     balanceTitle: "Volume Balancing — Coming Soon",
     balanceDesc: "Match the loudness of many audio files at once. Coming soon.",
     guidesTitle: "Guides: Vocal Removal and Backing Tracks",
@@ -321,6 +345,16 @@ const en: Dict = {
     stemDesc:
       "Split into vocals, drums, bass, piano and other instruments, with damaged parts polished by the same restoration engine — more room for editing and mixing. Live songs can have applause and cheering removed before splitting.",
     stemButton: "See stem separation",
+    soundLabel: "Ladida Sound",
+    soundDesc: "Vocal removal · Stem separation · Volume balancing",
+    scoreLabel: "Ladida Score",
+    scoreTitle: "Piano Score",
+    scoreDesc: "AI writes the separated piano out as sheet music — PDF, MusicXML and MIDI, plus a playback to compare. Beta, starting with piano.",
+    scoreButton: "See piano scores",
+    weddingLabel: "Ladida Wedding",
+    weddingTitle: "Wedding Song MR",
+    weddingDesc: "Upload the original, and we remove the vocals and shift the key to your range — a backing track ready to play at the ceremony.",
+    weddingButton: "Make a wedding MR",
     balanceTitle: "Volume Balancing",
     balanceDesc: "Analyzes many audio files, corrects loudness differences automatically, and evens them out to a consistent volume.",
     moreTitle: "Learn more",
@@ -339,6 +373,13 @@ const en: Dict = {
     p1: "Split a song into vocals, drums, bass, piano and other instruments to listen and download. Guitar, strings, synths and the like stay together in 'other'.",
     p2: "Upload a song once and you get the 5 stems and the backing track together. The stems are split from the restored track, so they stay full through the choir. Songs with piano also get a piano score (AI draft, Beta).",
     go: "Upload a song",
+  },
+  score: {
+    h1: "Piano Score (Ladida Score)",
+    p1: "Upload a song and AI separates the piano, then writes it out as sheet music. Download the PDF, editable MusicXML and MIDI.",
+    p2: "Listen to the score played back and compare it with the original. It's an AI draft, so some notes or rhythms may be off — open the MusicXML in the free MuseScore app to fix it.",
+    p3: "Piano only for now. Songs with almost no piano won't get a score. For personal practice only.",
+    go: "Upload a song for a score",
   },
   balance: {
     h1: "Volume Balancing",

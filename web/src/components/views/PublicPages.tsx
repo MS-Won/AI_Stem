@@ -57,7 +57,10 @@ export function HomeView({ lang }: { lang: Lang }) {
           </a>
         </div>
 
-        <div className="w-full max-w-5xl flex flex-col sm:flex-row gap-5">
+        {/* 메인 카테고리(대표 12-19): Ladida Sound / Ladida Score / Ladida Wedding */}
+        <section className="w-full max-w-5xl flex flex-col gap-4">
+          <CategoryHead label={h.soundLabel} desc={h.soundDesc} />
+          <div className="w-full flex flex-col sm:flex-row gap-5">
           <FeatureBox
             href="/app"
             badge={h.available}
@@ -88,6 +91,37 @@ export function HomeView({ lang }: { lang: Lang }) {
             description={h.balanceDesc}
             button={h.soon}
           />
+          </div>
+        </section>
+        <div className="w-full max-w-5xl grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-5">
+          <section className="flex flex-col gap-4">
+            <CategoryHead label={h.scoreLabel} />
+            <FeatureBox
+              href={p("/score")}
+              badge="Beta"
+              available
+              variant="score"
+              title={h.scoreTitle}
+              subtitle="AI Piano Transcription"
+              description={h.scoreDesc}
+              button={h.scoreButton}
+            />
+          </section>
+          {lang === "ko" && (
+            <section className="flex flex-col gap-4">
+              <CategoryHead label={h.weddingLabel} />
+              <FeatureBox
+                href="/wedding"
+                badge={h.available}
+                available
+                variant="wedding"
+                title={h.weddingTitle}
+                subtitle="Wedding Song MR"
+                description={h.weddingDesc}
+                button={h.weddingButton}
+              />
+            </section>
+          )}
         </div>
 
         <nav aria-label={h.moreTitle} className="w-full max-w-5xl flex flex-col gap-3">
@@ -116,6 +150,15 @@ export function HomeView({ lang }: { lang: Lang }) {
       </main>
       <ModelCredits lang={lang} />
     </>
+  );
+}
+
+function CategoryHead({ label, desc }: { label: string; desc?: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-2">
+      <h2 className="m-0 font-mono text-sm font-bold tracking-[0.12em] text-text">{label}</h2>
+      {desc && <span className="text-xs text-ink-dim">{desc}</span>}
+    </div>
   );
 }
 
@@ -188,6 +231,33 @@ export function StemView({ lang }: { lang: Lang }) {
             <br />
             {v.p2}
           </p>
+          <Link
+            href="/app?tool=stem"
+            className="self-start inline-flex min-h-11 items-center rounded-full bg-accent px-6 font-bold text-on-accent no-underline"
+          >
+            {v.go}
+          </Link>
+        </div>
+      </main>
+      <ModelCredits lang={lang} />
+    </>
+  );
+}
+
+/** Ladida Score 소개(12-23). 1차는 Sound(악기 분리) 작업이 피아노 악보를 함께 만든다 → 시작은 악기 분리 올리기. */
+export function ScoreView({ lang }: { lang: Lang }) {
+  const v = dict(lang).score;
+  return (
+    <>
+      <TopBar lang={lang} />
+      <main lang={lang} className="flex-1 flex flex-col items-center px-6 pt-10 pb-16 gap-10">
+        <div className="w-full max-w-xl flex flex-col gap-6">
+          <BackLink lang={lang} />
+          <span className="font-mono text-xs tracking-[0.14em] text-accent">LADIDA SCORE · BETA</span>
+          <h1 className="-mt-3 text-2xl font-semibold">{v.h1}</h1>
+          <p className="text-sm text-ink-dim leading-relaxed">{v.p1}</p>
+          <p className="text-sm text-ink-dim leading-relaxed">{v.p2}</p>
+          <p className="text-sm text-ink-dim leading-relaxed">{v.p3}</p>
           <Link
             href="/app?tool=stem"
             className="self-start inline-flex min-h-11 items-center rounded-full bg-accent px-6 font-bold text-on-accent no-underline"
