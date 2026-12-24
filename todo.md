@@ -18,7 +18,10 @@
 - [x] 워커 다시 켜기(12-23 대표 요청으로 기획실이 재시작) → 실제 Sound 시험(Seasons of Love)에서 악보 PDF·그림·MusicXML·MIDI·MP3 생성 확인(3분 39초, F장조 89 BPM), 시험 파일 정리
 - [ ] Score 1차 실제 확인 뒤 auditor 점검·대표 보고서
 - [ ] Beat This!를 악보 정리에 연결(마디선·박자표), 손 나누기 개선, Seasons 14마디 박자표 깨짐, B♯ 표기
-- [ ] pno2 재학습(대표 승인 12-23): 팝 반주 피아노 렌더(POP909+Salamander) 준비 → 학습(PNO_RECIPE=2, pno1에서 시작) → `pno_score_eval.py`로 pno1과 비교 → 좋아지면 대표 청취 → 운영 교체(`models/stem_piano.pt`)
+- [x] pno2 재학습(대표 승인 12-23) → 12-24 운영 파일 교체(`models/stem_piano.pt` = pno2, pno1 백업 `stem_piano_pno1.pt`). pno3(모노 피아노)은 합창 누출 15dB 늘어 접음. 연구 기록 결과 5·6
+- [ ] **[대표] 워커 재시작** — 새 피아노 분리기(pno2)는 워커가 다시 켜질 때 적용(기획실 재시작은 권한 설정에서 막힘 12-24). 워커 창 닫고 `engineun_worker.bat`
+- [ ] [대표, 급하지 않음] 피아노 분리기 청취 `engine/out/research/score_piano/listen/index.html`(곡마다 pno1·pno2·pno3 분리 피아노·악보 비교) — pno2가 pno1보다 나쁘면 되돌림
+- [ ] (연구 후보, 급하지 않음) pno4: 모노 피아노 + 가운데 모노 합창·보컬을 '피아노 아님' 예로 함께, 저음 없는 피아노 음색 — 카레처럼 모노 피아노를 합창 누출 없이
 - [ ] 베이스 판정, 보컬 음정 단순화(나중)
 - [x] 메인 카테고리 정리: Sound / Score(Beta, /score) / Wedding 제목으로 카드 묶음(12-23, ee94f91). 첫 문장은 검색용이라 유지
 - [ ] Score 2차 후보: 결과 화면 '악보 만들기' 버튼(별도 요청 표 = 마이그레이션, 대표 승인), Score 전용 올리기, 베이스 악보

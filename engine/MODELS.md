@@ -24,9 +24,9 @@ SDR은 목록이 보고하는 값이며 곡 품질 판정이 아니다(Task 9 �
 
 ## 피아노·현악 트랙 모델 (2026-12-11, Stem v2)
 - 구조: Kim Mel-Band RoFormer(MIT, `vocals_mel_band_roformer.yaml`)를 연구소가 미세조정. 가중치는 우리 것.
-  - `models/stem_piano.pt` ← `research_ft/pno1/keep_24000.pt`(fp16, sha256 앞 0473b4f862eb695c). 청취 r1 합격(12-10, 6s와 비슷).
+  - `models/stem_piano.pt` ← `research_ft/pno2/keep_12000.pt`(fp16, sha256 앞 7b4d23a3d5886ed6). 12-24 교체: pno1에서 팝 반주 피아노 렌더(POP909 MIT + Salamander Grand Piano V3 CC BY 3.0, `scripts/inst/prep_poppiano.py`)로 이어 학습, 악보 기준·누출 검사 모두 pno1 이상(`docs/company/research/2026-12-19-piano-transcription.md` 결과 5·6). 이전 pno1(`keep_24000`, 0473b4f862eb695c, 청취 r1 합격 12-10)은 `models/stem_piano_pno1.pt`로 백업 — 되돌릴 때 이 파일을 `stem_piano.pt`로 복사하고 워커 재시작.
   - `models/stem_strings.pt` ← `research_ft/str5/step_14000.pt`(fp16, sha256 앞 90ee9018ce12fb41). 청취 r1(12-08), str6은 접음.
-- 학습 데이터: 상업 사용 가능한 것만(Slakh2100·GuitarSet·Guitar-TECHS·EGFxSet CC BY 4.0, Musopen 퍼블릭 도메인, VocalSet CC BY 4.0, EnsembleSet). 출처·라이선스 원문 확인은 `docs/company/legal/2026-12-09-piano-guitar-license.md`. 평가 전용(비상업) PHENICX는 학습에 안 씀.
+- 학습 데이터: 상업 사용 가능한 것만(Slakh2100·GuitarSet·Guitar-TECHS·EGFxSet CC BY 4.0, Musopen 퍼블릭 도메인, VocalSet CC BY 4.0, EnsembleSet, 피아노 pno2부터 POP909 MIT·Salamander Grand Piano V3 CC BY 3.0(Alexander Holm)). 출처·라이선스 원문 확인은 `docs/company/legal/2026-12-09-piano-guitar-license.md`. 평가 전용(비상업) PHENICX는 학습에 안 씀.
 - 내보내기 `scripts/inst/export_stem_weights.py`. 파일이 없으면 워커는 Stem 4트랙으로 동작.
 - 기타 트랙은 넣지 않음(12-10 대표 판정: 일렉 솔로 못 뽑음).
 

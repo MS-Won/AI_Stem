@@ -2,7 +2,8 @@
 
     cd engine && .venv/Scripts/python scripts/inst/export_stem_weights.py
 
-피아노 = pno1 keep_24000(청취 r1 합격 12-10), 현악 = str5 step_14000(r1 12-08, str6은 접음).
+피아노 = pno2 keep_12000(12-24 교체: 악보 기준·누출 검사 모두 pno1 이상, 연구 기록 결과 5·6. 이전 pno1 keep_24000은
+models/stem_piano_pno1.pt로 백업), 현악 = str5 step_14000(r1 12-08, str6은 접음).
 출력 engine/models/stem_piano.pt, stem_strings.pt (커밋 안 함). 라이선스는 engine/MODELS.md.
 """
 import hashlib
@@ -11,7 +12,7 @@ from pathlib import Path
 import torch
 
 ENGINE = Path(__file__).resolve().parents[2]
-SRC = {"stem_piano.pt": "models/research_ft/pno1/keep_24000.pt", "stem_strings.pt": "models/research_ft/str5/step_14000.pt"}
+SRC = {"stem_piano.pt": "models/research_ft/pno2/keep_12000.pt", "stem_strings.pt": "models/research_ft/str5/step_14000.pt"}
 for dst, src in SRC.items():
     ck = torch.load(ENGINE / src, map_location="cpu", weights_only=False)
     sd = ck["model"] if "model" in ck else ck
