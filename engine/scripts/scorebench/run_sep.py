@@ -1,7 +1,7 @@
 """시험지 mix.wav들을 실제 경로(enqueue_test.py --stem)로 분리하고 피아노 트랙을 문항 폴더에 받는다.
 사용자당 동시 작업 3개 제한(too_many_active)이 있어 끝나는 대로 다음 문항을 넣는다.
 
-사용: .venv/Scripts/python scripts/scorebench/run_sep.py <시험지 폴더>
+사용: .venv/Scripts/python scripts/scorebench/run_sep.py <시험지 폴더> [받을 트랙=piano|drums]
 jobs.txt(문항 번호, job id)를 이어서 쓰므로 중간에 멈춰도 다시 실행하면 이어진다.
 """
 from __future__ import annotations
@@ -33,6 +33,7 @@ def delete_job_files(c, jid: str) -> None:
 
 def main() -> int:
     exam = Path(sys.argv[1])
+    track = sys.argv[2] if len(sys.argv) > 2 else "piano"
     load_dotenv(ENGINE / ".env")
     c = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
     jobs_file = exam / "jobs.txt"
@@ -53,19 +54,19 @@ def main() -> int:
             r = by_id.get(jid)
             if r is None:
                 continue
-            dst = exam / i / "sep_piano.mp3"
+            dst = exam / i / f"sep_{track}.mp3"
             if r["status"] == "done" and not dst.exists():
                 paths = r["output_paths"] or {}
-                if "piano_mp3" in paths:
-                    dst.write_bytes(c.storage.from_("results").download(paths["piano_mp3"]))
+                if f"{track}_mp3" in paths:
+                    dst.write_bytes(c.storage.from_("results").download(paths[f"{track}_mp3"]))
                     # 다른 트랙도 받아 둔다(다른 악기 음 가려내기: 같은 음이 다른 트랙에 더 크게 있나 비교)
                     for key in ("vocals_mp3", "strings_mp3", "other_mp3", "bass_mp3"):
                         if key in paths:
                             (exam / i / f"sep_{key[:-4]}.mp3").write_bytes(c.storage.from_("results").download(paths[key]))
-                    print(i, "피아노 받음", flush=True)
+                    print(i, track, "받음", flush=True)
                 else:
-                    (exam / i / "sep_failed.txt").write_text("piano_mp3 없음", encoding="utf-8")
-                    print(i, "피아노 트랙 없음", flush=True)
+                    (exam / i / "sep_failed.txt").write_text(f"{track}_mp3 없음", encoding="utf-8")
+                    print(i, track, "트랙 없음", flush=True)
                 delete_job_files(c, jid)
             elif r["status"] in ("queued", "processing"):
                 active += 1
@@ -86,7 +87,7 @@ def main() -> int:
             pending.pop(0)
             active += 1
             print(i, "넣음", jobs[i], flush=True)
-        done = all((exam / i / "sep_piano.mp3").exists() or (exam / i / "sep_failed.txt").exists() for i in items)
+        done = all((exam / i / f"sep_{track}.mp3").exists() or (exam / i / "sep_failed.txt").exists() for i in items)
         if done:
             print("모두 끝", flush=True)
             return 0

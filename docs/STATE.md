@@ -3,7 +3,7 @@
 지난 기록: `docs/company/archive/STATE-2026-12-14.md`, 끝난 할 일: `docs/company/archive/todo-done-2026-12-14.md`
 
 ## 지금 상태 (12-15)
-- **12-26 Score 독립 진입·코드 표시 구현(로컬 커밋, 배포 대기)**: 작업 종류 `score` 신설(`/score` → `/app?tool=score`, 제목 '피아노 악보 만들기'), 악보 종류 고르기(피아노만), 악보 작업은 드럼·베이스 트랙을 만들지 않음, Sound 작업은 악보를 안 만들고 Score 링크만, 피아노 악보 위 코드 기호. 배포 순서: 대표 승인 → DB 마이그레이션 `20261226120000_job_score.sql` → 워커 재시작 → push.
+- **12-26 Score 독립 진입·코드 표시 배포 완료**(대표 승인 → 마이그레이션 → 워커 재시작 → push, 실제 악보 작업 확인). 드럼 악보 연구 시작(`docs/company/research/2026-12-26-drum-transcription.md`, 2일 안 1차 보고): 작업 종류 `score` 신설(`/score` → `/app?tool=score`, 제목 '피아노 악보 만들기'), 악보 종류 고르기(피아노만), 악보 작업은 드럼·베이스 트랙을 만들지 않음, Sound 작업은 악보를 안 만들고 Score 링크만, 피아노 악보 위 코드 기호.
 - **/wedding 배포**(홈·올리기·조정·완성본·받기). 로컬 실제 흐름 확인: 올리기 → 보컬 제거 → 키 −2·페이드 → 완성본 4파일 받기 링크까지 정상. sitemap에 /wedding(한국어만). 워커 재시작(페이드 인 반영).
 - 코드 `web/src/app/(ko)/wedding/`, 로직 `web/src/lib/wedding.ts`, 시안→코드 `python web/scripts/wedding-from-mockup.py`(홈 HTML·CSS 다시 만듦).
 - 12-16 새벽 추가: 빠르기 ±10%(−10/−5/0/+5/+10, 음정 유지, 플레이어 바로 반영, 엔진 rubberband tempo), 조정 화면 키 미리 듣기(Lab의 request_key_change 재사용, 1분쯤), Pro 요청 양식(요청·예식 날짜를 적으면 곡 정보·설정이 채워진 메일이 열림. DB 저장은 마이그레이션 필요해 보류). 로컬 실제 흐름 확인: 키 −2·−5% → 완성본 4파일(_km2_tm5).
