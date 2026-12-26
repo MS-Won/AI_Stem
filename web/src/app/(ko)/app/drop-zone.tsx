@@ -7,7 +7,7 @@ import { startJob } from "@/lib/start-job";
 import { saveFirstTouch } from "@/lib/first-touch-client";
 import { checkAudioFile } from "@/lib/audio-file";
 import { formatSize, pickDroppedFile } from "@/lib/job-view";
-import { dict, type AppTool } from "@/lib/dict";
+import { dict, type AppTool, type Dict } from "@/lib/dict";
 import { loadNames, rememberNames, saveNames } from "@/lib/job-names";
 import type { Lang } from "@/lib/i18n";
 
@@ -69,7 +69,7 @@ export function DropZone({
           p_input_path: inputPath,
           p_original_name: originalName,
           p_tool: tool,
-          p_crowd: crowd,
+          p_crowd: tool === "score" ? false : crowd,
         });
         if (!r.error) saveNames(rememberNames(loadNames(), [{ id: jobId, original_name: originalName }]));
         return r;
@@ -85,6 +85,7 @@ export function DropZone({
 
   return (
     <div className="flex flex-col gap-3">
+      {tool === "score" && <ScorePicker t={t.drop} />}
       <label
         htmlFor="file"
         onDragOver={(e) => {
@@ -146,6 +147,7 @@ export function DropZone({
           </div>
         </div>
       )}
+      {tool !== "score" && (
       <label className="flex cursor-pointer items-start gap-3 rounded-[20px] border border-line bg-surface p-4 sm:p-5">
         <input
           type="checkbox"
@@ -159,11 +161,35 @@ export function DropZone({
           <span className="text-sm text-text-sub">{t.drop.crowdHint}</span>
         </span>
       </label>
+      )}
       {message && (
         <p role="alert" className="text-accent">
           {message}
         </p>
       )}
     </div>
+  );
+}
+
+/** 악보 종류 고르기(대표 12-26). 지금은 피아노만 되고 나머지는 준비 중이라 값은 저장하지 않는다. */
+function ScorePicker({ t }: { t: Dict["drop"] }) {
+  return (
+    <fieldset className="m-0 flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4 sm:p-5">
+      <legend className="sr-only">{t.scorePick}</legend>
+      <span aria-hidden="true" className="font-semibold">{t.scorePick}</span>
+      <div className="flex flex-wrap gap-2">
+        <label className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-accent px-4 font-semibold">
+          <input type="checkbox" checked readOnly className="h-4 w-4 accent-[var(--accent)]" />
+          {t.scorePiano}
+        </label>
+        {t.scoreOthers.map((name) => (
+          <label key={name} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-ink-dimmer">
+            <input type="checkbox" disabled className="h-4 w-4" />
+            {name}
+            <span className="font-mono text-[11px]">{t.scoreSoon}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appViewOf, countJobs, filterJobs, jobFilterOf, listHref, statusFilterOf, uploadViewJobs } from "@/lib/job-list";
+import { appViewOf, countJobs, filterJobs, jobFilterOf, listHref, statusFilterOf, uploadHref, uploadViewJobs } from "@/lib/job-list";
 
 const now = new Date("2026-12-13T12:00:00Z");
 const future = "2026-12-14T00:00:00Z";
@@ -40,6 +40,9 @@ describe("작업 목록 화면(12-13 대표 UI 점검)", () => {
     expect(statusFilterOf("zzz")).toBe("all");
     expect(listHref("all", "mr")).toBe("/app?view=jobs");
     expect(listHref("failed", "stem")).toBe("/app?view=jobs&status=failed&tool=stem");
+    expect(listHref("all", "score")).toBe("/app?view=jobs&tool=score");
+    expect(uploadHref("score")).toBe("/app?tool=score");
+    expect(uploadHref("mr")).toBe("/app");
   });
 
   it("업로드 화면의 '내 작업'은 작업 중인 것 전부 + 최근 것까지 최대 3개", () => {

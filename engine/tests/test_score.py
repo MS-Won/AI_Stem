@@ -230,3 +230,21 @@ def test_make_piano_score_skips_without_piano_stem(tmp_path):
     out = tmp_path / "out"
     out.mkdir()
     assert make_piano_score(out, lambda a: [], fake_render) == {"score_skipped": "no_piano_stem"}
+
+
+def test_build_score_puts_chord_symbols_above_right_hand(tmp_path):
+    grid = grid_at(90)
+    notes, t = [], 0.0
+    for _ in range(4):
+        for ps in ((48, 60, 64, 67), (45, 57, 60, 64), (41, 53, 57, 60), (43, 55, 59, 62)):  # C Am F G
+            notes += [n(t, x, 60 / 90 * 4 - 0.05) for x in ps]
+            t += 60 / 90 * 4
+    score, info = build_score(notes, grid, 0, 90.0)
+    xml = tmp_path / "s.musicxml"
+    score.write("musicxml", fp=str(xml))
+    text = xml.read_text(encoding="utf-8")
+    assert text.count("<harmony") >= 4
+    assert info["chords"] >= 4
+    import music21 as m21
+    figs = [cs.figure for cs in score.recurse().getElementsByClass(m21.harmony.ChordSymbol)][:4]
+    assert figs == ["C", "Am", "F", "G"]

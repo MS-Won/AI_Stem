@@ -56,6 +56,14 @@ describe("작업 화면 도구(tool=stem)", () => {
   it("로그인 후 돌아올 주소에 도구가 남는다", () => {
     expect(appLoginHref("mr")).toBe("/login?next=/app");
     expect(appLoginHref("stem")).toBe("/login?next=%2Fapp%3Ftool%3Dstem");
+    expect(appLoginHref("score")).toBe("/login?next=%2Fapp%3Ftool%3Dscore");
+  });
+
+  it("들어온 메뉴가 곧 제목: tool=score는 피아노 악보 만들기(대표 12-26)", () => {
+    expect(appToolOf("score")).toBe("score");
+    expect(appHeading("ko", "score").h1).toBe("피아노 악보 만들기");
+    expect(appHeading("en", "score").h1).toBe("Piano Sheet Music");
+    expect(appHeading("ko", "score").sub).toContain("코드");
   });
 });
 
@@ -65,6 +73,8 @@ describe("작업 종류 표시", () => {
     expect(jobToolLabel({ tool: "mr", crowd: true }, DICTS.ko.jobs)).toBe("MR 분리 · 관객 소리 지움");
     expect(jobToolLabel({ tool: "stem", crowd: true }, DICTS.en.jobs)).toBe("Stem split · Crowd removed");
     expect(jobToolLabel({ tool: "stem" }, DICTS.ko.jobs)).toBe("악기 분리");
+    expect(jobToolLabel({ tool: "score" }, DICTS.ko.jobs)).toBe("피아노 악보");
+    expect(jobToolLabel({ tool: "score" }, DICTS.en.jobs)).toBe("Piano score");
   });
 
   it("업로드 화면에 관객 소리 지우기 선택과 주의 문구가 있다", () => {

@@ -3,6 +3,7 @@
 - 박: 복구 MR(드럼 포함)에서 librosa로 찾는다. 135 BPM보다 빠르게 읽히면 반으로(느린 곡을 두 배로 읽는 실수, 카레 161→81).
 - 박자: 4/4 고정(대표 12-20: 카레 4/4. 박 찾기 모델의 '한 마디 2박'은 틀렸다).
 - 16분음표 격자, 가운데 도(60) 기준 오른손/왼손, 왼손이 정박에 가장 많이 걸리는 박을 1박으로.
+- 오른손 단 위에 코드 기호(chords.py, 12-26).
 """
 from __future__ import annotations
 
@@ -204,6 +205,7 @@ def build_score(notes: list, grid: np.ndarray, idx0: int, tempo: float):
     sc = m21.stream.Score()
     upper = _part(rh, "Piano", k, tempo, m21.clef.TrebleClef(), end)
     lower = _part(lh, "Piano", k, tempo, m21.clef.BassClef(), end)
+    n_chords = _add_chords(upper, rh + lh, k)
     sc.insert(0, upper)
     sc.insert(0, lower)
     # 두 단을 중괄호로 묶은 피아노 한 대(MusicXML <part> 하나, <staves>2)
@@ -211,4 +213,21 @@ def build_score(notes: list, grid: np.ndarray, idx0: int, tempo: float):
     sc.insert(0, m21.metadata.Metadata())
     sc.metadata.title = TITLE
     sc.metadata.composer = COMPOSER
-    return sc, {"tempo": int(round(tempo)), "key": str(k)}
+    return sc, {"tempo": int(round(tempo)), "key": str(k), "chords": n_chords}
+
+
+def _add_chords(upper, events, k) -> int:
+    """오른손 단 위에 코드 기호(12-26). 마디는 0에서 4박씩이다(build_score가 첫 음을 마디 안으로 민다)."""
+    import music21 as m21
+
+    from mrengine.score.chords import estimate_chords
+
+    measures = list(upper.getElementsByClass(m21.stream.Measure))
+    n = 0
+    for on, root, kind in estimate_chords(events, k):
+        i = int(on // 4)
+        if i >= len(measures):
+            break
+        measures[i].insert(on - 4 * i, m21.harmony.ChordSymbol(root=root, kind=kind))
+        n += 1
+    return n

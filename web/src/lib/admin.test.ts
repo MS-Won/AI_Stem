@@ -11,6 +11,7 @@ describe("admin helpers", () => {
     expect(jobKind({ tool: "mr", settings: null, pro_requests: 0, is_test: false })).toBe("MR 분리");
     expect(jobKind({ tool: "stem", settings: null, pro_requests: 0, is_test: true })).toBe("악기 분리 (test)");
     expect(jobKind({ tool: "wedding", settings: null, pro_requests: 0, is_test: false })).toBe("Basic");
+    expect(jobKind({ tool: "score", settings: null, pro_requests: 0, is_test: false })).toBe("악보");
     expect(jobKind({ tool: "wedding", settings: null, pro_requests: 1, is_test: true })).toBe("Pro (test)");
   });
   it("marks deleted status", () => {

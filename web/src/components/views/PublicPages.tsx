@@ -259,7 +259,7 @@ export function ScoreView({ lang }: { lang: Lang }) {
           <p className="text-sm text-ink-dim leading-relaxed">{v.p2}</p>
           <p className="text-sm text-ink-dim leading-relaxed">{v.p3}</p>
           <Link
-            href="/app?tool=stem"
+            href="/app?tool=score"
             className="self-start inline-flex min-h-11 items-center rounded-full bg-accent px-6 font-bold text-on-accent no-underline"
           >
             {v.go}

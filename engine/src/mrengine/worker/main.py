@@ -202,30 +202,39 @@ def lazy_score_maker(tmp_root: Path, loader=None) -> Callable[[Path], dict]:
     return make
 
 
+SCORE_TRACKS = ("piano", "other")  # 악보 작업이 쓰는 트랙(그 밖은 D 방식용, 올리지 않음)
+
+
 def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None, score=None) -> EngineFn:
     """작업 종류별 엔진. 보컬 제거(mr)는 MR·보컬만, 악기 분리(stem)일 때만 Stem 트랙을 만든다(대표 12-13: 낭비).
     crowd는 관객 제거기를 돌려주는 함수(처음 쓸 때 로드). 작업이 '관객 소리 지우기'를 골랐을 때만 쓴다(12-14).
-    score는 Sound 결과 폴더로 피아노 악보를 만드는 함수(12-23). 악기 분리(stem)일 때만, 실패해도 작업은 완료."""
+    score는 결과 폴더로 피아노 악보를 만드는 함수. 악보 작업(score)일 때만, 실패해도 작업은 완료(12-26: 메뉴마다
+    그 메뉴의 결과만). 악보 작업도 드럼·베이스 분리는 내부에서 돌리지만(피아노 추출 입력·D 방식) 피아노·그 밖만
+    쓰고, 그 밖은 악보를 만든 뒤 지운다."""
     from mrengine import pipeline
 
     load_crowd = crowd
 
     def run(inp: Path, out: Path, should_stop, tool: str = "mr", crowd: bool = False) -> dict:
-        crowd_on = crowd
-        stem = tool == "stem"
+        is_score = tool == "score"
+        split = tool in ("stem", "score")
+        crowd_on = crowd and not is_score
         remover = load_crowd() if (crowd_on and load_crowd is not None) else None
         report = pipeline.run_pipeline(inp, out, separators, cfg, should_stop=should_stop,
-                                       stem_splitter=splitter if stem else None,
-                                       instruments=instruments if stem else None, crowd=remover)
+                                       stem_splitter=splitter if split else None,
+                                       instruments=instruments if split else None, crowd=remover,
+                                       stem_tracks=SCORE_TRACKS if is_score else None)
         if crowd_on and remover is None:
             report["crowd_skipped"] = "model_unavailable"
-        if stem and score is not None and not should_stop():
+        if is_score and score is not None and not should_stop():
             try:
                 report.update(score(out))
-            except Exception:  # 악보는 덤: 실패하면 반쯤 만든 파일을 지우고 작업은 완료
+            except Exception:  # 악보가 실패해도 MR·피아노 트랙은 완료: 반쯤 만든 파일을 지운다
                 log.warning("피아노 악보 만들기 실패(작업은 완료)", exc_info=True)
                 shutil.rmtree(Path(out) / "score", ignore_errors=True)
                 report["score_skipped"] = "error"
+        if is_score:
+            (Path(out) / "other.mp3").unlink(missing_ok=True)  # 악보용 내부 트랙: 올리지 않는다
         return report
 
     return run

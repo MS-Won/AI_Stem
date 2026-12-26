@@ -1,6 +1,6 @@
 import { planOf, type WeddingSettings } from "@/lib/wedding";
 
-const TOOL: Record<string, string> = { mr: "MR 분리", stem: "악기 분리" };
+const TOOL: Record<string, string> = { mr: "MR 분리", stem: "악기 분리", score: "악보" };
 const PLAN: Record<string, string> = { basic: "Basic", advanced: "Advanced", pro: "Pro" };
 const STATUS: Record<string, string> = { queued: "대기", processing: "처리 중", done: "완료", failed: "실패", canceled: "취소" };
 

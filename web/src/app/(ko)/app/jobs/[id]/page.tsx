@@ -61,6 +61,7 @@ type JobRow = {
   id: string;
   status: JobStatus;
   original_name: string;
+  tool: string;
   output_paths: Record<string, string> | null;
   report: Report | null;
   error: string | null;
@@ -109,7 +110,7 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
 
   const { data: job } = await supabase
     .from("jobs")
-    .select("id, status, original_name, output_paths, report, error, expires_at, files_deleted_at")
+    .select("id, status, original_name, tool, output_paths, report, error, expires_at, files_deleted_at")
     .eq("id", id)
     .maybeSingle<JobRow>();
   if (!job) notFound();
@@ -170,9 +171,11 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
     .select("semitones, status, output_path, created_at")
     .eq("job_id", job.id);
   const keyInitial = Object.fromEntries((keyRows ?? []).map((r) => [r.semitones as number, r as KeyRow]));
-  // 피아노 악보(Ladida Score 1차, 12-23): Sound 작업만. 주소를 못 만들면 그 쪽만 빠진다
+  // 피아노 악보: 악보 작업(12-26)과 12-23~26의 Sound 작업. 주소를 못 만들면 그 쪽만 빠진다
   const scoreReport = report as unknown as ScoreReport;
-  const sState = scoreState(paths, scoreReport);
+  const isScore = job.tool === "score";
+  const rawState = scoreState(paths, scoreReport);
+  const sState = isScore && rawState === "none" ? "failed" : rawState; // 악보 작업인데 악보가 없으면 알린다
   let scoreView: ScoreView | null = null;
   if (sState === "ready") {
     const [mp3Url, ...pageUrls] = await Promise.all([
@@ -198,6 +201,8 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
         <span className="font-mono text-xs tracking-[0.14em] text-accent">{fill(t.doneBadge, { h: hoursLeft })}</span>
         <h1 className="m-0 text-3xl font-extrabold tracking-tight break-words sm:text-[40px]">{title}</h1>
       </div>
+
+      {isScore && <ScoreSection state={sState} view={scoreView} lang={lang} />}
 
       {restoredUrl && baselineUrl ? (
         <ABPlayer
@@ -247,7 +252,15 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
         )}
       </section>
 
-      <ScoreSection state={sState} view={scoreView} lang={lang} />
+      {!isScore && <ScoreSection state={sState} view={scoreView} lang={lang} />}
+      {job.tool === "stem" && sState === "none" && (
+        <p className="m-0 text-sm text-text-sub">
+          {t.toScore}{" "}
+          <Link href="/app?tool=score" className="font-semibold text-accent">
+            {t.toScoreLink}
+          </Link>
+        </p>
+      )}
 
       <KeyChange jobId={job.id} originalName={job.original_name} ttl={ttl} initial={keyInitial} lang={lang} />
 

@@ -84,9 +84,11 @@ STEM_LIMIT = 10.0 ** (-1.0 / 20.0)
 
 
 def _write_stems(out_dir: Path, restored: np.ndarray, vocals_scaled: np.ndarray,
-                 splitter: StemSplitter, write_mp3_files: bool, instruments: dict | None = None) -> dict:
+                 splitter: StemSplitter, write_mp3_files: bool, instruments: dict | None = None,
+                 tracks_to_write: tuple[str, ...] | None = None) -> dict:
     """확정된 복구 MR을 세 트랙으로 나눠 쓴다. 트랙 하나만 따로 낮추지 않고 보컬 포함 4트랙에 같은 추가 배율을
-    걸어 합 관계(4트랙 합 = 원곡 × 같은 배율)를 지킨다. 실패하면 트랙 파일을 지우고 건너뜀을 기록한다."""
+    걸어 합 관계(4트랙 합 = 원곡 × 같은 배율)를 지킨다. 실패하면 트랙 파일을 지우고 건너뜀을 기록한다.
+    tracks_to_write가 있으면 그 트랙만 MP3로 쓴다(악보 작업: 피아노·그 밖만, 12-26)."""
     paths = [out_dir / f"{k}.mp3" for k in (*STEM_NAMES, *EXTRA_STEMS)]
     info: dict = {}
     try:
@@ -101,7 +103,8 @@ def _write_stems(out_dir: Path, restored: np.ndarray, vocals_scaled: np.ndarray,
         vocals = (vocals_scaled * e).astype(np.float32)
         if write_mp3_files:
             for k, x in tracks.items():
-                write_mp3(out_dir / f"{k}.mp3", (x * e).astype(np.float32))
+                if tracks_to_write is None or k in tracks_to_write:
+                    write_mp3(out_dir / f"{k}.mp3", (x * e).astype(np.float32))
         # 트랙이 있으면 믹서 보컬도 4트랙과 같은 배율 체계를 따른다(보컬만 따로 낮추지 않음).
         write_wav(out_dir / "vocals.wav", vocals)
         if write_mp3_files:
@@ -125,6 +128,7 @@ def run_pipeline(
     stem_splitter: StemSplitter | None = None,
     instruments: dict | None = None,
     crowd: "CrowdRemover | None" = None,
+    stem_tracks: tuple[str, ...] | None = None,
 ) -> dict:
     config = config or PipelineConfig()
     timings: dict[str, float] = {}
@@ -210,7 +214,8 @@ def run_pipeline(
     # Stem은 MR을 다 쓴 뒤의 덤이다. 여기서 무엇이 실패해도 MR·보컬은 이미 정상 저장돼 있다.
     stem_info: dict = {}
     if stem_splitter is not None:
-        stem_info = _write_stems(out_dir, restored, vocals_scaled, stem_splitter, config.write_mp3, instruments)
+        stem_info = _write_stems(out_dir, restored, vocals_scaled, stem_splitter, config.write_mp3, instruments,
+                                 stem_tracks)
         lap("stems")
 
     report = {

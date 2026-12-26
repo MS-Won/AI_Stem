@@ -12,14 +12,14 @@ export type JobCard = {
   original_name: string;
   started_at: string | null;
   error: string | null;
-  tool: "mr" | "stem";
+  tool: string;
   crowd?: boolean | null;
   files_deleted_at: string | null;
   expires_at: string;
   queuePosition: number | null;
 };
 
-/** 어느 메뉴에서 만든 작업인지(MR 분리 / 악기 분리). */
+/** 어느 메뉴에서 만든 작업인지(MR 분리 / 악기 분리 / 피아노 악보). */
 function ToolBadge({ job, t }: { job: Pick<JobCard, "tool" | "crowd">; t: Dict["jobs"] }) {
   return (
     <span className="flex-none rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-text-sub">

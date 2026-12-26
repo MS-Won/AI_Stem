@@ -40,16 +40,16 @@ export function countJobs(jobs: J[], now: Date): Record<StatusFilter, number> {
   return c;
 }
 
-/** 목록 주소. 도구(악기 분리)는 업로드 화면으로 돌아갈 때를 위해 남긴다. */
+/** 목록 주소. 도구(악기 분리·악보)는 업로드 화면으로 돌아갈 때를 위해 남긴다. */
 export function listHref(f: StatusFilter, tool: AppTool): string {
   const q = new URLSearchParams({ view: "jobs" });
   if (f !== "all") q.set("status", f);
-  if (tool === "stem") q.set("tool", "stem");
+  if (tool !== "mr") q.set("tool", tool);
   return `/app?${q.toString()}`;
 }
 
 export function uploadHref(tool: AppTool): string {
-  return tool === "stem" ? "/app?tool=stem" : "/app";
+  return tool === "mr" ? "/app" : `/app?tool=${tool}`;
 }
 
 /** 업로드 화면의 '내 작업': 작업 중인 것은 모두, 나머지는 최근 것으로 채워 3개까지. 순서는 그대로. */

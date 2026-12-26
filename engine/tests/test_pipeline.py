@@ -319,3 +319,13 @@ def test_pipeline_instrument_failure_falls_back_to_four_tracks(tmp_path, song, m
     assert not (out / "piano.mp3").exists() and not (out / "strings.mp3").exists()
     assert rep["instruments_error"] == "RuntimeError"
     assert "stems_skipped" not in rep
+
+
+def test_pipeline_writes_only_requested_stem_tracks(tmp_path, song, mp3_capture):
+    """악보 작업(12-26): 고른 트랙만 MP3로 쓴다. 드럼·베이스는 분리만 하고 쓰지 않는다."""
+    path, seps = song()
+    out = tmp_path / "o"
+    rep = run_pipeline(path, out, seps, stem_splitter=_Splitter(), stem_tracks=("other",))
+    assert (out / "other.mp3").exists()
+    assert not (out / "drums.mp3").exists() and not (out / "bass.mp3").exists()
+    assert (out / "vocals.mp3").exists() and "stems_skipped" not in rep

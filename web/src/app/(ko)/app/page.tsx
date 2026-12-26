@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -17,7 +18,11 @@ import { appHeading, appLoginHref, appToolOf, dict, type AppTool } from "@/lib/d
 import { requestLang } from "@/lib/lang-server";
 import { privateMetadata } from "@/lib/page-meta";
 
-export const metadata = privateMetadata("MR·Stem 만들기 작업 화면");
+/** 탭 제목도 들어온 메뉴를 따른다(대표 12-26: 메뉴 = 제목). 검색 제외는 그대로. */
+export async function generateMetadata({ searchParams }: Pick<PageProps<"/app">, "searchParams">): Promise<Metadata> {
+  const [lang, sp] = await Promise.all([requestLang(), searchParams]);
+  return privateMetadata(appHeading(lang, appToolOf(sp.tool)).h1);
+}
 
 export default function AppPage({ searchParams }: PageProps<"/app">) {
   return (

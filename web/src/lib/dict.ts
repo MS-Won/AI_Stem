@@ -73,7 +73,7 @@ const ko = {
   },
   score: {
     h1: "피아노 악보 (Ladida Score)",
-    p1: "곡을 올리면 AI가 피아노를 분리하고, 그 피아노를 악보로 옮겨 드려요. 악보 PDF와 편집용 MusicXML, MIDI를 받을 수 있어요.",
+    p1: "곡을 올리면 AI가 피아노를 분리하고, 그 피아노를 악보로 옮겨 드려요. 악보 위에 코드 기호도 함께 적어요. 악보 PDF와 편집용 MusicXML, MIDI를 받을 수 있어요.",
     p2: "악보대로 연주한 소리를 원곡과 비교해 들어 보세요. AI가 만든 초안이라 틀린 음이나 박자가 있을 수 있어요. MusicXML을 무료 프로그램 MuseScore에서 열면 고쳐 쓸 수 있어요.",
     p3: "지금은 피아노만 돼요. 피아노가 거의 없는 곡은 악보를 만들지 않아요. 개인 연습용으로만 써 주세요.",
     go: "곡 올리고 악보 받기",
@@ -112,6 +112,8 @@ const ko = {
     h1: "보컬 제거",
     stemH1: "악기 분리(Stem)",
     stemSub: "곡을 올리면 보컬·드럼·베이스·피아노·그 밖 악기 5트랙으로 나눠 드려요. MR도 함께 만들어져요.",
+    scoreH1: "피아노 악보 만들기",
+    scoreSub: "곡을 올리면 피아노 부분을 악보(AI 초안)로 그리고 코드 기호도 함께 적어 드려요. PDF·MusicXML·MIDI로 받을 수 있어요.",
     notice:
       "라이브 실황 음원은 일부 구간이 잠깐 끊겨 들릴 수 있어요. 스튜디오 음원에서 가장 좋은 결과가 나옵니다. 본인이 사용 권한을 가진 음원만 올려 주세요. 올린 파일과 결과는 24시간 뒤 삭제됩니다.",
     anonNotice: " 로그인하지 않으면 이 브라우저에서만 내 작업이 보입니다. 한 번에 3곡까지 대기열에 올릴 수 있어요.",
@@ -139,6 +141,10 @@ const ko = {
     start: "보컬 제거 시작",
     other: "다른 곡 고르기",
     crowd: "관객 소리 지우기 (라이브 곡)",
+    scorePick: "어떤 악보가 필요하세요?",
+    scorePiano: "피아노",
+    scoreSoon: "준비 중",
+    scoreOthers: ["베이스", "드럼", "보컬 멜로디"],
     crowdHint: "공연 녹음의 박수·환호를 줄입니다. 시간이 조금 더 걸려요. 노래와 겹친 떼창은 남을 수 있고, 스튜디오 합창곡에서는 합창이 일부 줄 수 있어요.",
   },
   errors: {
@@ -169,6 +175,7 @@ const ko = {
     expired: "24시간이 지나 파일 삭제됨",
     toolMr: "MR 분리",
     toolStem: "악기 분리",
+    toolScore: "피아노 악보",
     crowdTag: "관객 소리 지움",
     filters: { all: "전체", active: "작업 중", done: "완료", failed: "실패·취소" },
     colName: "파일 이름",
@@ -225,6 +232,8 @@ const ko = {
     scoreMorePages: "나머지 {n}쪽 보기",
     scoreNote: "AI가 만든 초안이라 틀린 음이나 박자가 있을 수 있어요. MusicXML 파일을 무료 프로그램 MuseScore에서 열면 고쳐 쓸 수 있어요. 개인 연습용으로만 써 주세요.",
     scoreNoPiano: "피아노가 거의 없는 곡이라 악보를 만들지 않았어요.",
+    toScore: "이 곡의 피아노 악보가 필요하세요?",
+    toScoreLink: "Ladida Score로 악보 만들기 →",
     scoreFailed: "이번 곡은 피아노 악보를 만들지 못했어요.",
     dlScorePdf: "악보 PDF",
     dlScoreXml: "MusicXML (편집용)",
@@ -376,7 +385,7 @@ const en: Dict = {
   },
   score: {
     h1: "Piano Score (Ladida Score)",
-    p1: "Upload a song and AI separates the piano, then writes it out as sheet music. Download the PDF, editable MusicXML and MIDI.",
+    p1: "Upload a song and AI separates the piano, then writes it out as sheet music with chord symbols. Download the PDF, editable MusicXML and MIDI.",
     p2: "Listen to the score played back and compare it with the original. It's an AI draft, so some notes or rhythms may be off — open the MusicXML in the free MuseScore app to fix it.",
     p3: "Piano only for now. Songs with almost no piano won't get a score. For personal practice only.",
     go: "Upload a song for a score",
@@ -415,6 +424,8 @@ const en: Dict = {
     h1: "Vocal Remover",
     stemH1: "Stem Separation",
     stemSub: "Upload a song and we split it into 5 tracks: vocals, drums, bass, piano and other instruments. An instrumental is made too.",
+    scoreH1: "Piano Sheet Music",
+    scoreSub: "Upload a song and we write out the piano part as sheet music (AI draft), with chord symbols. Download as PDF, MusicXML or MIDI.",
     notice:
       "Live recordings may sound briefly cut in places; studio recordings give the best results. Only upload audio you have the right to use. Uploads and results are deleted after 24 hours.",
     anonNotice: " Without logging in, your jobs are visible only in this browser. You can queue up to 3 songs at a time.",
@@ -442,6 +453,10 @@ const en: Dict = {
     start: "Start",
     other: "Choose another",
     crowd: "Remove crowd noise (live recordings)",
+    scorePick: "Which score do you need?",
+    scorePiano: "Piano",
+    scoreSoon: "Coming soon",
+    scoreOthers: ["Bass", "Drums", "Vocal melody"],
     crowdHint: "Reduces applause and cheering in concert recordings. Takes a little longer. Crowd singing over the song may remain, and in studio choir songs some of the choir may be reduced.",
   },
   errors: {
@@ -472,6 +487,7 @@ const en: Dict = {
     expired: "Files deleted after 24 hours",
     toolMr: "Vocal removal",
     toolStem: "Stem split",
+    toolScore: "Piano score",
     crowdTag: "Crowd removed",
     filters: { all: "All", active: "In progress", done: "Done", failed: "Failed/canceled" },
     colName: "File name",
@@ -528,6 +544,8 @@ const en: Dict = {
     scoreMorePages: "Show {n} more pages",
     scoreNote: "This is an AI draft, so some notes or rhythms may be wrong. Open the MusicXML file in the free MuseScore app to fix it. For personal practice only.",
     scoreNoPiano: "This song has almost no piano, so no score was made.",
+    toScore: "Need the piano sheet music for this song?",
+    toScoreLink: "Make a score with Ladida Score →",
     scoreFailed: "We couldn't make a piano score for this song.",
     dlScorePdf: "Score PDF",
     dlScoreXml: "MusicXML (editable)",
@@ -617,26 +635,28 @@ export function fill(template: string, values: Record<string, string | number>):
   return template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? `{${k}}`));
 }
 
-/** 작업 화면(/app)에 어느 기능으로 들어왔는지. 업로드 흐름은 같고 제목만 다르다(한 번 올리면 MR과 4트랙이 함께 나온다). */
-export type AppTool = "mr" | "stem";
+/** 작업 화면(/app)에 어느 기능으로 들어왔는지. 들어온 메뉴가 곧 제목이고 작업 종류다(대표 12-26: 악보 = score). */
+export type AppTool = "mr" | "stem" | "score";
 
 export function appToolOf(param: string | string[] | undefined): AppTool {
   const v = Array.isArray(param) ? param[0] : param;
-  return v === "stem" ? "stem" : "mr";
+  return v === "stem" || v === "score" ? v : "mr";
 }
 
 /** 작업 목록의 작업 종류 표시. 관객 소리 지우기를 고른 작업은 표시를 붙인다(12-14). */
 export function jobToolLabel(job: { tool: string; crowd?: boolean | null }, t: Dict["jobs"]): string {
-  const base = job.tool === "stem" ? t.toolStem : t.toolMr;
+  const base = job.tool === "stem" ? t.toolStem : job.tool === "score" ? t.toolScore : t.toolMr;
   return job.crowd ? `${base} · ${t.crowdTag}` : base;
 }
 
 export function appHeading(lang: Lang, tool: AppTool): { h1: string; sub: string | null } {
   const t = dict(lang).app;
-  return tool === "stem" ? { h1: t.stemH1, sub: t.stemSub } : { h1: t.h1, sub: null };
+  if (tool === "stem") return { h1: t.stemH1, sub: t.stemSub };
+  if (tool === "score") return { h1: t.scoreH1, sub: t.scoreSub };
+  return { h1: t.h1, sub: null };
 }
 
 /** 로그인 뒤 같은 기능 화면으로 돌아오도록 next에 도구를 남긴다. */
 export function appLoginHref(tool: AppTool): string {
-  return tool === "stem" ? `/login?next=${encodeURIComponent("/app?tool=stem")}` : "/login?next=/app";
+  return tool === "mr" ? "/login?next=/app" : `/login?next=${encodeURIComponent(`/app?tool=${tool}`)}`;
 }
