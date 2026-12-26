@@ -16,3 +16,9 @@ SaaSHub가 심사를 다시 하려면 아래 4가지가 필요하다(12-14·12-1
 - Platforms — Web (desktop and mobile browsers).
 
 AlternativeTo(12-27): 아직 게재 전(페이지 404), 할 일 없음.
+
+## 12-27 입력 완료 (대표 로그인 뒤 기획실이 입력, 무료 심사)
+- 로고 업로드, 카테고리 5개 추가(Audio Editing·Audio & Music·Music Production·AI Tools·Karaoke, SaaSHub가 AI 자동 추가), 경쟁 제품은 이미 3개(Moises·LALAL.AI·VocalRemover.org).
+- 가격: Free 예 / 체험판 아니오 / 유료 아니오. 플랫폼 Web. 기능 3개(Vocal Remover·Stem Separation·Key Change).
+- 짧은 소개 '4 stems' → '5 stems'로 고침, 긴 설명 새로 씀. 스크린샷 1장 추가(SaaSHub 자동 캡처 1장 포함 2장).
+- 'Verify'(인증 배지)·Priority($75)는 누르지 않음. 메일 안내대로 정보가 채워지면 무료 심사 대기열로 돌아감.
