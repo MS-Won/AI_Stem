@@ -19,6 +19,15 @@ UP = ("HH", "CY", "SD", "TT")
 DOWN = ("BD",)
 
 
+def drop_tt_on_sd(hits: dict[str, list[float]], w: float = 0.03) -> dict[str, list[float]]:
+    """실제 어쿠스틱 스네어를 '스네어+탐'으로 같이 내는 일이 많다(12-27 선물: 탐 102개 중 84개가 스네어와 동시,
+    시험지 정답은 12%). 스네어와 30ms 안에 겹친 탐은 뺀다. 시험지 탐 F1은 0.868→0.851로 거의 그대로."""
+    sd = np.sort(np.asarray(hits.get("SD", []), float))
+    if not len(sd):
+        return hits
+    return {**hits, "TT": [t for t in hits.get("TT", []) if np.min(np.abs(sd - t)) > w]}
+
+
 def quantize_hits(hits: dict[str, list[float]], grid: np.ndarray, idx0: int) -> dict[float, set[str]]:
     idx = np.arange(len(grid), dtype=float)
     q: dict[float, set[str]] = {}
@@ -30,22 +39,24 @@ def quantize_hits(hits: dict[str, list[float]], grid: np.ndarray, idx0: int) -> 
     return q
 
 
-def bar_phase(q: dict[float, set[str]]) -> int:
-    """마디 첫 박 고르기: 베이스드럼은 1·3박, 스네어는 2·4박에 많이 오도록 0~3박 밀기 중 가장 잘 맞는 것."""
-    best = (-1e9, 0)
-    for sh in range(4):
+def bar_phase(q: dict[float, set[str]]) -> float:
+    """마디 첫 박 고르기: 베이스드럼은 1·3박, 스네어는 2·4박에 많이 오도록 0~3.5박(반 박 단위) 밀기 중 가장 잘 맞는 것.
+    반 박 밀기는 박 찾기가 8분음표 하나 어긋난 곡(12-27 널 위한 멜로디: 매 박 킥이 모두 '&'에 그려짐)을 바로잡는다."""
+    best = (-1e9, 0.0)
+    for sh in (x * 0.5 for x in range(8)):
         sc = 0.0
         for on, cs in q.items():
-            if abs(on - round(on)) > 1e-6:
+            p = on + sh
+            if abs(p - round(p)) > 1e-6:
                 continue
-            b = int(round(on) + sh) % 4
+            b = int(round(p)) % 4
             sc += ("BD" in cs) * (1.0 if b in (0, 2) else -0.5) + ("SD" in cs) * (1.0 if b in (1, 3) else -1.0)
-        if sc > best[0]:
+        if sc > best[0] + 1e-9:
             best = (sc, sh)
     return best[1]
 
 
-def shift(q: dict[float, set[str]], sh: int) -> dict[float, set[str]]:
+def shift(q: dict[float, set[str]], sh: float) -> dict[float, set[str]]:
     return {on + sh: cs for on, cs in q.items()}
 
 
@@ -92,7 +103,7 @@ def _element(du: float, cs: list[str], stem: str):
 
 def build_drum_score(hits: dict[str, list[float]], grid: np.ndarray, idx0: int, tempo: float, title: str = "Drums (AI draft)"):
     from music21 import clef, instrument, meter, metadata, stream, tempo as m21tempo
-    q = quantize_hits(hits, grid, idx0)
+    q = quantize_hits(drop_tt_on_sd(hits), grid, idx0)
     if not q:
         raise ValueError("드럼 타격이 없습니다")
     q = shift(q, bar_phase(q))

@@ -48,13 +48,28 @@ def save(f: Path, x: np.ndarray) -> None:
     t.replace(f)
 
 
-def render(pm: pretty_midi.PrettyMIDI, kit: int, n: int) -> np.ndarray:
+GAP = 4.0  # 곡 사이 빈 시간(심벌 꼬리가 다음 곡에 새지 않게)
+CHUNK_SEC = 1500  # FluidSynth 한 번에 소리 낼 길이(약 25분)
+
+
+def kits_for(rid: str, per: int) -> list[int]:
+    """곡마다 세트 고르기는 곡 번호로만 정한다(나눠 돌려도 같은 세트)."""
+    return random.Random(int(rid) * 1000003 + 7).sample(KITS, per)
+
+
+def render_many(kit: int, jobs: list[tuple[pretty_midi.PrettyMIDI, int, Path]]) -> None:
+    """같은 세트의 여러 곡을 MIDI 하나로 이어 붙여 FluidSynth를 한 번만 부른다(사운드폰트 읽기에 매번 약 5초).
+    곡마다 시작 시각을 알고 있으니 그 자리에서 잘라 저장한다."""
     out = pretty_midi.PrettyMIDI(initial_tempo=120)
     inst = pretty_midi.Instrument(program=kit, is_drum=True)
-    for i in pm.instruments:
-        for x in i.notes:
-            inst.notes.append(pretty_midi.Note(velocity=x.velocity, pitch=ROLAND_TO_GM.get(x.pitch, x.pitch),
-                                               start=x.start, end=x.start + 0.1))
+    offs, t = [], 0.5
+    for pm, n, _ in jobs:
+        offs.append(t)
+        for i in pm.instruments:
+            for x in i.notes:
+                inst.notes.append(pretty_midi.Note(velocity=x.velocity, pitch=ROLAND_TO_GM.get(x.pitch, x.pitch),
+                                                   start=t + x.start, end=t + x.start + 0.1))
+        t += n / SR + GAP
     out.instruments.append(inst)
     with tempfile.TemporaryDirectory() as td:
         m, w = Path(td) / "a.mid", Path(td) / "a.wav"
@@ -63,14 +78,16 @@ def render(pm: pretty_midi.PrettyMIDI, kit: int, n: int) -> np.ndarray:
                        check=True, capture_output=True)
         y, sr = sf.read(w, dtype="float32", always_2d=True)
     y = y.mean(axis=1)
-    return y[:n] if len(y) >= n else np.pad(y, (0, n - len(y)))
+    for (_, n, dst), o in zip(jobs, offs):
+        s0 = int(round(o * SR))
+        seg = y[s0:s0 + n]
+        save(dst, i16(np.pad(seg, (0, n - len(seg)))))
 
 
 def main() -> int:
     exam = Path(sys.argv[1])
     per = int(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else 2
     shard = tuple(map(int, sys.argv[sys.argv.index("--shard") + 1].split("/"))) if "--shard" in sys.argv else None
-    rng = random.Random(7)
     for sub in ("audio", "labels", "acc"):
         (OUT / sub).mkdir(parents=True, exist_ok=True)
     z = zipfile.ZipFile(GROOVE)
@@ -78,6 +95,7 @@ def main() -> int:
     root = info.rsplit("/", 1)[0]
     rows = list(csv.DictReader(io.StringIO(z.read(info).decode("utf-8"))))
     idx = []
+    todo: dict[int, list] = {}
     for k, r in enumerate(rows):
         if r["split"] == "test" or not r["audio_filename"] or float(r["duration"]) < 4:
             continue
@@ -97,15 +115,33 @@ def main() -> int:
             save(lab, np.array(hits, np.float32).reshape(-1, 3))
         n = len(np.load(td11, mmap_mode="r"))
         files.append(td11.name)
-        for kit in rng.sample(KITS, per):
+        # 이미 있는 세트 소리는 그대로 쓰고(예전 실행분 포함), 모자라면 곡 번호로 정한 세트를 더 만든다
+        have = sorted(f.name for f in (OUT / "audio").glob(f"{rid}_k*.npy") if ".tmp" not in f.name)
+        for f in (OUT / "audio").glob(f"{rid}_k*.tmp.npy"):
+            f.unlink()
+        files += have
+        for kit in kits_for(rid, per):
+            if len(files) - 1 >= per:
+                break
             f = OUT / "audio" / f"{rid}_k{kit}.npy"
-            if not f.exists():
-                save(f, i16(render(pm, kit, n)))
-            files.append(f.name)
+            if f.name not in have:
+                todo.setdefault(kit, []).append((pm, n, f))
+                files.append(f.name)
         idx.append({"id": rid, "split": "val" if r["split"] == "validation" else "train", "sec": n / SR,
                     "style": r["style"], "beat_type": r["beat_type"], "files": files})
-        if len(idx) % 50 == 0:
-            print(len(idx), "곡", flush=True)
+        if len(idx) % 100 == 0:
+            print(len(idx), "곡 준비", flush=True)
+    for kit, jobs in sorted(todo.items()):
+        chunk, sec = [], 0.0
+        for j in jobs:
+            chunk.append(j)
+            sec += j[1] / SR + GAP
+            if sec >= CHUNK_SEC:
+                render_many(kit, chunk)
+                chunk, sec = [], 0.0
+        if chunk:
+            render_many(kit, chunk)
+        print("세트", kit, len(jobs), "곡 소리 냄", flush=True)
     if shard:
         print("shard", shard, "끝", len(idx), "곡", flush=True)
         return 0

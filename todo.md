@@ -124,4 +124,5 @@ un_worker.bat`
 - [x] (구현 12-26: 드럼·베이스는 내부 분리만, MP3·업로드 안 함, 그 밖은 악보 뒤 삭제. Sound 작업은 이제 악보를 안 만듦) **악보제작은 전체 stem 분리를 하지 않는다**(대표 확정). 필요한 악기(지금은 피아노)만 분리하도록 엔진 경로 분리(worker/main.py make_engine: 지금은 tool=="stem"일 때만 stem_splitter+instruments 전부 돌리고 그 결과로 score() 호출 — score 전용 경로를 새로 만들어 필요한 트랙만 분리. 처리 시간·GPU 비용 절감).
 - [x] (구현 12-26: 피아노 선택됨, 베이스·드럼·보컬 멜로디 준비 중) 악보 종류 선택 UI: 악보제작 들어가기 전에 어떤 악보가 필요한지 체크받기(지금은 피아노만 가능 — 명시 필요).
 - [x] (구현 12-26: `engine/src/mrengine/score/chords.py`, 반 마디 템플릿 매칭, 실제 3곡 확인 `engine/out/research/score_piano/chords/`) **코드(chord) 표시**: 기타 타브는 하지 않기로 함(대표 결정, 난이도·불확실성 커서 보류). 대신 화성 분석만 해서 피아노 악보 위에 코드 기호(C, Am7 등)를 얹는 것으로 범위 축소. 채보된 노트(Transkun 결과, music21로 조성 처리 중)에서 코드 추정(예: 크로마/템플릿 매칭, music21 harmony 분석) → MuseScore 렌더링에 코드 기호 추가. 설계 필요.
-- [ ] (연구 시작 12-26, 2일 안에 1차 보고 — `docs/company/research/2026-12-26-drum-transcription.md`) 드럼 악보 생성 가능성: 이미 drums.mp3 스템이 있어 onset 기반 드럼 채보(킥·스네어·하이햇)는 비교적 현실적(참고: ADT류 모델). 심벌 종류·고스트노트 등 세부는 기대치 낮출 것.
+- [ ] **대표 청취 판정 대기(12-27 1차 보고)**: `engine/out/research/score_drums/real/index.html`(데스크톱) — 곡마다 분리 드럼 vs 악보대로 연주. 시험지 F1 0.899(분리 뒤, 학습 없는 방식 0.630). 판정에 따라 Score에 '드럼 악보' 넣을지 결정
+- [ ] (연구 12-26~27, 1차 보고 끝 — `docs/company/research/2026-12-26-drum-transcription.md`) 드럼 악보 생성 가능성: 이미 drums.mp3 스템이 있어 onset 기반 드럼 채보(킥·스네어·하이햇)는 비교적 현실적(참고: ADT류 모델). 심벌 종류·고스트노트 등 세부는 기대치 낮출 것.
