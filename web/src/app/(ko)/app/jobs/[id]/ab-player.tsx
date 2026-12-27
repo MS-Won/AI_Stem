@@ -255,152 +255,161 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
         />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={playing ? t.pause : t.play}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-text text-bg"
-          >
-            {playing ? (
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-                <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
-              </svg>
-            ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-                <path d="M7 4.5v15l13-7.5z" />
-              </svg>
-            )}
-          </button>
-          <span className="font-mono text-sm text-text-sub">
-            {mmss(time)} / {mmss(durationS)}
-          </span>
-        </div>
-        {!stems && (
-        <div role="group" aria-label={t.pick} className="flex rounded-full border border-line bg-bg p-1">
-          <button
-            type="button"
-            aria-pressed={!isRestored}
-            onClick={() => setMode("baseline")}
-            className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${!isRestored ? "bg-text text-bg" : "text-text"}`}
-          >
-            {t.baseline}
-          </button>
-          <button
-            type="button"
-            aria-pressed={isRestored}
-            onClick={() => setMode("restored")}
-            className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${isRestored ? "bg-accent text-on-accent" : "text-text"}`}
-          >
-            {t.restored}
-          </button>
-        </div>
-        )}
-      </div>
-
-      <button
-        ref={wave}
-        type="button"
-        aria-label={t.seek}
-        onClick={(e) => {
-          if (e.detail === 0) return; // 키보드(Enter/Space) 클릭은 위치가 없어 처음으로 튀므로 무시
-          const rect = e.currentTarget.getBoundingClientRect();
-          seek(Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1));
-        }}
-        className="relative flex h-[140px] w-full cursor-pointer items-center gap-[2px] overflow-hidden sm:h-[180px]"
-      >
-        {zones.map((z, i) => (
-          <span
-            key={`z${i}`}
-            aria-hidden="true"
-            className="absolute top-0 bottom-0 rounded bg-accent/10"
-            style={{ left: `${z.leftPct}%`, width: `${z.widthPct}%` }}
-          />
-        ))}
-        {marks.map((m, i) => (
-          <span
-            key={`m${i}`}
-            aria-hidden="true"
-            className="absolute -bottom-3.5 h-2.5 w-2.5 -ml-[5px] rotate-45 bg-text"
-            style={{ left: `${m.leftPct}%` }}
-          />
-        ))}
-        <span aria-hidden="true" className="absolute -top-1.5 -bottom-1.5 w-0.5 bg-text" style={{ left: `${played * 100}%` }} />
-        {heights.map((p, i) => {
-          const f = (i + 0.5) / heights.length;
-          const choir = inZone(f);
-          const color = choir ? (isRestored || stems ? "bg-accent" : "bg-wave-plain") : f < played ? "bg-text" : "bg-wave-plain-2";
-          return (
-            <span
-              key={i}
-              aria-hidden="true"
-              className={`relative min-w-px flex-1 rounded-sm ${color}`}
-              style={{ height: `${Math.max(4, Math.round(p * 100))}%` }}
+      {/* 믹서(왼쪽) : 파형(오른쪽) 1.15 : 4 — 대표 2026-12-27, 콤팩트 가로 목록 선택 + 왼쪽 폭 15% 확장 */}
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-[1.15]">
+          <span className="font-mono text-[11px] tracking-wide text-text-sub">{t.mixer}</span>
+          <div className="flex items-center gap-2">
+            <span className="w-11 shrink-0 text-[13px] font-semibold">{t.master}</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(master * 100)}
+              aria-label={t.master}
+              onChange={(e) => setMaster(Number(e.target.value) / 100)}
+              className="h-9 min-w-0 flex-1 accent-accent"
             />
-          );
-        })}
-      </button>
+            <span className="w-7 shrink-0 text-right font-mono text-[11px] text-text-sub">{Math.round(master * 100)}</span>
+          </div>
 
-      <div className="flex items-center gap-2 sm:gap-3">
-        <span className="w-16 shrink-0 text-[15px] font-semibold sm:w-24">{t.master}</span>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={Math.round(master * 100)}
-          aria-label={t.master}
-          onChange={(e) => setMaster(Number(e.target.value) / 100)}
-          className="h-11 min-w-0 flex-1 accent-accent"
-        />
-        <span className="w-10 shrink-0 text-right font-mono text-xs text-text-sub">{Math.round(master * 100)}</span>
-      </div>
-
-      {vocalsUrl && (
-        <div role="group" aria-label={t.mixer} className="flex flex-col gap-3 border-t border-line pt-5">
-          <span className="text-sm font-semibold text-text-sub">{t.mixer}</span>
-          {(stems ? STEM_TRACKS : abTracks).map((k: Track) => {
-            const name = t[k];
-            const c = ch[k];
-            const set = (p: Partial<Channel>) => setCh((prev) => ({ ...prev, [k]: { ...prev[k], ...p } }));
-            return (
-              <div key={k} className="flex items-center gap-2 sm:gap-3">
-                <span className="w-16 shrink-0 text-[15px] font-semibold sm:w-24">{name}</span>
-                <button
-                  type="button"
-                  aria-pressed={c.solo}
-                  aria-label={`${name} ${t.solo}`}
-                  title={t.solo}
-                  onClick={() => set({ solo: !c.solo })}
-                  className={`min-h-11 min-w-11 shrink-0 rounded-lg border font-mono text-sm font-bold ${c.solo ? "border-accent bg-accent text-on-accent" : "border-line text-text"}`}
-                >
-                  S
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={c.mute}
-                  aria-label={`${name} ${t.mute}`}
-                  title={t.mute}
-                  onClick={() => set({ mute: !c.mute })}
-                  className={`min-h-11 min-w-11 shrink-0 rounded-lg border font-mono text-sm font-bold ${c.mute ? "border-text bg-text text-bg" : "border-line text-text"}`}
-                >
-                  M
-                </button>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={Math.round(c.volume * 100)}
-                  aria-label={fill(t.volume, { name })}
-                  onChange={(e) => set({ volume: Number(e.target.value) / 100 })}
-                  className="h-11 min-w-0 flex-1 accent-accent"
-                />
-                <span className="w-10 shrink-0 text-right font-mono text-xs text-text-sub">{Math.round(c.volume * 100)}</span>
-              </div>
-            );
-          })}
+          {vocalsUrl && (
+            <div role="group" aria-label={t.mixer} className="flex flex-col gap-2.5 border-t border-line pt-3">
+              {(stems ? STEM_TRACKS : abTracks).map((k: Track) => {
+                const name = t[k];
+                const c = ch[k];
+                const set = (p: Partial<Channel>) => setCh((prev) => ({ ...prev, [k]: { ...prev[k], ...p } }));
+                return (
+                  <div key={k} className="flex items-center gap-1.5">
+                    <span className="w-11 shrink-0 text-[12px] font-semibold">{name}</span>
+                    <div className="flex shrink-0 gap-0.5">
+                      <button
+                        type="button"
+                        aria-pressed={c.solo}
+                        aria-label={`${name} ${t.solo}`}
+                        title={t.solo}
+                        onClick={() => set({ solo: !c.solo })}
+                        className={`min-h-8 min-w-8 rounded-md border font-mono text-xs font-bold ${c.solo ? "border-accent bg-accent text-on-accent" : "border-line text-text"}`}
+                      >
+                        S
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={c.mute}
+                        aria-label={`${name} ${t.mute}`}
+                        title={t.mute}
+                        onClick={() => set({ mute: !c.mute })}
+                        className={`min-h-8 min-w-8 rounded-md border font-mono text-xs font-bold ${c.mute ? "border-text bg-text text-bg" : "border-line text-text"}`}
+                      >
+                        M
+                      </button>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round(c.volume * 100)}
+                      aria-label={fill(t.volume, { name })}
+                      onChange={(e) => set({ volume: Number(e.target.value) / 100 })}
+                      className="h-9 min-w-0 flex-1 accent-accent"
+                    />
+                    <span className="w-7 shrink-0 text-right font-mono text-[11px] text-text-sub">{Math.round(c.volume * 100)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+
+        <div className="flex min-w-0 flex-col gap-4 sm:flex-[4]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={playing ? t.pause : t.play}
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-text text-bg"
+              >
+                {playing ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                    <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+                  </svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                    <path d="M7 4.5v15l13-7.5z" />
+                  </svg>
+                )}
+              </button>
+              <span className="font-mono text-sm text-text-sub">
+                {mmss(time)} / {mmss(durationS)}
+              </span>
+            </div>
+            {!stems && (
+            <div role="group" aria-label={t.pick} className="flex rounded-full border border-line bg-bg p-1">
+              <button
+                type="button"
+                aria-pressed={!isRestored}
+                onClick={() => setMode("baseline")}
+                className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${!isRestored ? "bg-text text-bg" : "text-text"}`}
+              >
+                {t.baseline}
+              </button>
+              <button
+                type="button"
+                aria-pressed={isRestored}
+                onClick={() => setMode("restored")}
+                className={`min-h-11 rounded-full px-5 text-[15px] font-semibold ${isRestored ? "bg-accent text-on-accent" : "text-text"}`}
+              >
+                {t.restored}
+              </button>
+            </div>
+            )}
+          </div>
+
+          <button
+            ref={wave}
+            type="button"
+            aria-label={t.seek}
+            onClick={(e) => {
+              if (e.detail === 0) return; // 키보드(Enter/Space) 클릭은 위치가 없어 처음으로 튀므로 무시
+              const rect = e.currentTarget.getBoundingClientRect();
+              seek(Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1));
+            }}
+            className="relative flex h-[140px] w-full cursor-pointer items-center gap-[2px] overflow-hidden sm:h-[180px]"
+          >
+            {zones.map((z, i) => (
+              <span
+                key={`z${i}`}
+                aria-hidden="true"
+                className="absolute top-0 bottom-0 rounded bg-accent/10"
+                style={{ left: `${z.leftPct}%`, width: `${z.widthPct}%` }}
+              />
+            ))}
+            {marks.map((m, i) => (
+              <span
+                key={`m${i}`}
+                aria-hidden="true"
+                className="absolute -bottom-3.5 h-2.5 w-2.5 -ml-[5px] rotate-45 bg-text"
+                style={{ left: `${m.leftPct}%` }}
+              />
+            ))}
+            <span aria-hidden="true" className="absolute -top-1.5 -bottom-1.5 w-0.5 bg-text" style={{ left: `${played * 100}%` }} />
+            {heights.map((p, i) => {
+              const f = (i + 0.5) / heights.length;
+              const choir = inZone(f);
+              const color = choir ? (isRestored || stems ? "bg-accent" : "bg-wave-plain") : f < played ? "bg-text" : "bg-wave-plain-2";
+              return (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className={`relative min-w-px flex-1 rounded-sm ${color}`}
+                  style={{ height: `${Math.max(4, Math.round(p * 100))}%` }}
+                />
+              );
+            })}
+          </button>
+        </div>
+      </div>
 
       {loadError && (
         <p role="alert" className="m-0 text-sm text-accent">

@@ -98,7 +98,7 @@ export function HomeView({ lang }: { lang: Lang }) {
           <section className="flex flex-col gap-4">
             <CategoryHead label={h.scoreLabel} />
             <FeatureBox
-              href={p("/score")}
+              href="/app?tool=score"
               badge="Beta"
               available
               variant="score"

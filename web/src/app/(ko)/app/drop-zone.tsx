@@ -157,7 +157,7 @@ export function DropZone({
               disabled={disabled}
               className="min-h-12 rounded-full bg-accent px-7 font-bold text-on-accent disabled:opacity-60"
             >
-              {busy ? t.drop.uploading : t.drop.start}
+              {busy ? t.drop.uploading : startLabel(tool, t.drop)}
             </button>
           </div>
         </div>
@@ -171,16 +171,50 @@ export function DropZone({
   );
 }
 
-/** 악보 종류 고르기(대표 12-26). 피아노·드럼(12-27)은 함께 만들고(곡에 없으면 건너뜀) 나머지는 준비 중이라 값은 저장하지 않는다. */
+/** 보컬 제거/악기 분리/악보 생성, 들어온 메뉴에 맞는 시작 버튼 문구(대표 12-27: 셋 다 '보컬 제거 시작'으로 뜨던 문제). */
+function startLabel(tool: AppTool, t: Dict["drop"]): string {
+  return tool === "stem" ? t.startStem : tool === "score" ? t.startScore : t.startMr;
+}
+
+type ScoreKind = "piano" | "drums";
+
+/** 악보 종류 고르기(대표 12-26, 12-27 선택 해제 가능하게 수정). 피아노·드럼은 곡에 없으면 건너뛰고, 나머지는 준비 중.
+ * 최소 하나는 선택돼 있어야 해서 마지막 하나는 끌 수 없다. (아직 선택 결과를 작업에 반영하지 않는다 — 지금 엔진은
+ * 항상 둘 다 만듦. 실제로 고른 것만 만들게 하는 건 별도 과제, todo.md 참고.) */
 function ScorePicker({ t }: { t: Dict["drop"] }) {
+  const [on, setOn] = useState<Record<ScoreKind, boolean>>({ piano: true, drums: true });
+
+  function toggle(kind: ScoreKind) {
+    setOn((prev) => {
+      const next = !prev[kind];
+      if (!next && Object.values(prev).filter(Boolean).length <= 1) return prev; // 마지막 하나는 끄지 못한다
+      return { ...prev, [kind]: next };
+    });
+  }
+
+  const items: [ScoreKind, string][] = [
+    ["piano", t.scorePiano],
+    ["drums", t.scoreDrums],
+  ];
+
   return (
     <fieldset className="m-0 flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4 sm:p-5">
       <legend className="sr-only">{t.scorePick}</legend>
       <span aria-hidden="true" className="font-semibold">{t.scorePick}</span>
       <div className="flex flex-wrap gap-2">
-        {[t.scorePiano, t.scoreDrums].map((name) => (
-          <label key={name} className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-accent px-4 font-semibold">
-            <input type="checkbox" checked readOnly className="h-4 w-4 accent-[var(--accent)]" />
+        {items.map(([kind, name]) => (
+          <label
+            key={kind}
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-4 font-semibold ${
+              on[kind] ? "border-accent" : "border-line text-ink-dimmer"
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={on[kind]}
+              onChange={() => toggle(kind)}
+              className="h-4 w-4 accent-[var(--accent)]"
+            />
             {name}
           </label>
         ))}

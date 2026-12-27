@@ -59,10 +59,10 @@ describe("작업 화면 도구(tool=stem)", () => {
     expect(appLoginHref("score")).toBe("/login?next=%2Fapp%3Ftool%3Dscore");
   });
 
-  it("들어온 메뉴가 곧 제목: tool=score는 피아노·드럼 악보 만들기(대표 12-26, 드럼 12-27)", () => {
+  it("들어온 메뉴가 곧 제목: tool=score는 악보 생성(대표 12-26, 12-27 제목을 메뉴와 맞춤)", () => {
     expect(appToolOf("score")).toBe("score");
-    expect(appHeading("ko", "score").h1).toBe("피아노·드럼 악보 만들기");
-    expect(appHeading("en", "score").h1).toBe("Piano & Drum Sheet Music");
+    expect(appHeading("ko", "score").h1).toBe("악보 생성");
+    expect(appHeading("en", "score").h1).toBe("Sheet Music");
     expect(appHeading("ko", "score").sub).toContain("코드");
     expect(appHeading("ko", "score").sub).toContain("드럼");
   });
