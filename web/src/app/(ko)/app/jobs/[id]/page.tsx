@@ -8,7 +8,6 @@ import { ModelCredits } from "@/components/ModelCredits";
 import {
   choirZones,
   stemTracks,
-  processingMinutes,
   residualMarks,
   resultDownloads,
   resultState,
@@ -28,7 +27,7 @@ import { KAKAOPAY_URL } from "@/lib/donate";
 
 export default function ResultPage({ params }: PageProps<"/app/jobs/[id]">) {
   return (
-    <Suspense fallback={<p className="p-8 text-text-sub">…</p>}>
+    <Suspense fallback={<p className="p-8 text-text-sub">불러오는 중입니다, 잠시만 기다려 주세요…</p>}>
       <ResultShell params={params} />
     </Suspense>
   );
@@ -227,16 +226,6 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
         <p className="text-text-sub">{t.playerFailed}</p>
       )}
 
-      <p className="text-sm leading-relaxed text-text-sub">
-        {t.explain}
-      </p>
-
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label={t.choirZones} value={fill(t.places, { n: zones.length })} />
-        <Stat label={t.residual} value={fill(t.places, { n: marks.length })} />
-        <Stat label={t.procTime} value={fill(t.minutes, { n: processingMinutes(report) })} />
-      </section>
-
       <section className="flex flex-col gap-4">
         <h2 className="m-0 text-[22px] font-bold">{t.download}</h2>
         <div className="flex flex-wrap gap-3">
@@ -289,13 +278,4 @@ function downloadClass(key: string, primary: boolean): string {
   if (primary) return `${base} bg-accent font-bold text-on-accent`;
   if (key !== "mr_restored_wav" && key !== "mr_restored_flac" && key !== "mr_restored_mp3") return `${base} border border-line text-text-sub`;
   return `${base} border border-text font-semibold text-text`;
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1.5 border-t border-text pt-5">
-      <span className="text-sm text-ink-dimmer">{label}</span>
-      <span className="text-[32px] font-extrabold">{value}</span>
-    </div>
-  );
 }

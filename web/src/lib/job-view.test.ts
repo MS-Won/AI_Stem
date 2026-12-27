@@ -6,7 +6,6 @@ import {
   formatSize,
   hasStems,
   stemTracks,
-  addMark,
   choirZones,
   driftFix,
   signedUrlTtl,
@@ -41,20 +40,26 @@ describe("isWorkerAsleep", () => {
 });
 
 describe("estimateProgress", () => {
-  it("대기", () => expect(estimateProgress("queued", null, now)).toEqual({ fraction: 0, step: 0, remainingMin: 10 }));
-  it("시작 1분 뒤는 보컬 분리", () => {
+  it("대기", () =>
+    expect(estimateProgress("queued", null, now)).toEqual({ fraction: 0, step: 0, remainingMin: 10, elapsedMin: 0 }));
+  it("시작 1분 뒤는 보컬 분리, 경과 1분(남은 시간은 더 안 보여줌)", () => {
     const p = estimateProgress("processing", ago(1), now, 600);
     expect(p.step).toBe(1);
-    expect(p.remainingMin).toBe(9);
+    expect(p.elapsedMin).toBe(1);
   });
-  it("5.5분 뒤는 합창 구간 복구", () => expect(estimateProgress("processing", ago(5.5), now, 600).step).toBe(2));
+  it("5.5분 뒤는 합창 구간 복구, 경과 6분(반올림)", () => {
+    const p = estimateProgress("processing", ago(5.5), now, 600);
+    expect(p.step).toBe(2);
+    expect(p.elapsedMin).toBe(6);
+  });
   it("9분 뒤는 남은 보컬 점검", () => expect(estimateProgress("processing", ago(9), now, 600).step).toBe(3));
-  it("예상보다 오래 걸리면 95%에서 멈추고 1분 남음", () => {
+  it("예상보다 오래 걸리면 95%에서 멈추지만 경과 시간은 실제 그대로 보여준다", () => {
     const p = estimateProgress("processing", ago(20), now, 600);
     expect(p.fraction).toBe(0.95);
-    expect(p.remainingMin).toBe(1);
+    expect(p.elapsedMin).toBe(20);
   });
-  it("완료", () => expect(estimateProgress("done", ago(20), now)).toEqual({ fraction: 1, step: 4, remainingMin: 0 }));
+  it("완료", () =>
+    expect(estimateProgress("done", ago(20), now)).toEqual({ fraction: 1, step: 4, remainingMin: 0, elapsedMin: 0 }));
 });
 
 describe("resultDownloads", () => {
@@ -151,17 +156,6 @@ describe("플레이어 보조 함수", () => {
   it("서명 URL은 파일이 지워질 때까지 유효", () => {
     expect(signedUrlTtl(new Date(now.getTime() + 20 * 3600_000).toISOString(), now)).toBe(72000);
     expect(signedUrlTtl(ago(5), now)).toBe(60);
-  });
-});
-
-describe("addMark", () => {
-  it("0.1초 단위로 반올림해 정렬하고 중복은 하나로", () => {
-    expect(addMark([30], 12.34)).toEqual([12.3, 30]);
-    expect(addMark([12.3], 12.31)).toEqual([12.3]);
-  });
-  it("최대 20개", () => {
-    const many = Array.from({ length: 20 }, (_, i) => i);
-    expect(addMark(many, 99)).toHaveLength(20);
   });
 });
 

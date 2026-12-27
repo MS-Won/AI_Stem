@@ -35,7 +35,9 @@ export function isWorkerAsleep(lastSeenIso: string | null, now: Date): boolean {
 
 /** 0 대기, 1 보컬 분리, 2 합창 구간 복구, 3 남은 보컬 점검, 4 완료 */
 export type Step = 0 | 1 | 2 | 3 | 4;
-export type Progress = { fraction: number; step: Step; remainingMin: number };
+/** remainingMin은 queued일 때만 쓰는 '보통 이 정도' 추정치. processing은 elapsedMin(실제 경과)을 보여 준다 —
+ * 남은 시간은 곡 길이를 모르면 추측이라 '9분 남음'처럼 틀린 숫자로 신뢰를 깎는다(대표 2026-12-27). */
+export type Progress = { fraction: number; step: Step; remainingMin: number; elapsedMin: number };
 
 export function estimateProgress(
   status: JobStatus,
@@ -43,15 +45,17 @@ export function estimateProgress(
   now: Date,
   expectedS: number = DEFAULT_PROCESS_S,
 ): Progress {
-  if (status === "done") return { fraction: 1, step: 4, remainingMin: 0 };
-  if (status === "failed" || status === "canceled") return { fraction: 0, step: 0, remainingMin: 0 };
-  if (status === "queued" || !startedAtIso) return { fraction: 0, step: 0, remainingMin: Math.ceil(expectedS / 60) };
+  if (status === "done") return { fraction: 1, step: 4, remainingMin: 0, elapsedMin: 0 };
+  if (status === "failed" || status === "canceled") return { fraction: 0, step: 0, remainingMin: 0, elapsedMin: 0 };
+  if (status === "queued" || !startedAtIso)
+    return { fraction: 0, step: 0, remainingMin: Math.ceil(expectedS / 60), elapsedMin: 0 };
   const elapsed = (now.getTime() - new Date(startedAtIso).getTime()) / 1000;
   const fraction = Math.min(Math.max(elapsed / expectedS, 0), 0.95);
   // 실측 비중: 분리 약 55%, 복구·음량 약 3%, 잔여 보컬 점검 약 42%
   const step: Step = fraction < 0.5 ? 1 : fraction < 0.6 ? 2 : 3;
   const remainingMin = Math.max(1, Math.ceil((expectedS - elapsed) / 60));
-  return { fraction, step, remainingMin };
+  const elapsedMin = Math.max(0, Math.round(elapsed / 60));
+  return { fraction, step, remainingMin, elapsedMin };
 }
 
 export type Download = { key: string; label: string; primary: boolean };
@@ -174,13 +178,6 @@ export function driftFix(
 /** 서명 URL 유효 시간(초): 파일이 지워질 때까지. 페이지를 오래 열어 두어도 받기가 된다. */
 export function signedUrlTtl(expiresAtIso: string, now: Date): number {
   return Math.max(60, Math.floor((new Date(expiresAtIso).getTime() - now.getTime()) / 1000));
-}
-
-/** 피드백의 문제 구간 표시: 0.1초 단위, 정렬, 중복 제거, 최대 20개. */
-export function addMark(marks: number[], t: number): number[] {
-  const r = Math.round(t * 10) / 10;
-  if (marks.includes(r) || marks.length >= 20) return marks;
-  return [...marks, r].sort((a, b) => a - b);
 }
 
 /** 믹서 한 줄(트랙)의 상태. volume은 0~1. */

@@ -26,7 +26,7 @@ export async function generateMetadata({ searchParams }: Pick<PageProps<"/app">,
 
 export default function AppPage({ searchParams }: PageProps<"/app">) {
   return (
-    <Suspense fallback={<p className="p-8 text-text-sub">…</p>}>
+    <Suspense fallback={<p className="p-8 text-text-sub">불러오는 중입니다, 잠시만 기다려 주세요…</p>}>
       <Dashboard searchParams={searchParams} />
     </Suspense>
   );
@@ -116,8 +116,8 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/app">, "searchParams
               <h1 className="m-0 text-4xl font-extrabold tracking-tight sm:text-[44px]">{heading.h1}</h1>
               {heading.sub && <p className="m-0 text-base leading-relaxed text-text-sub">{heading.sub}</p>}
             </div>
-            <DropZone userId={auth.user.id} credits={credits} unlimited={beta} lang={lang} tool={tool} />
             <UploadTips lang={lang} />
+            <DropZone userId={auth.user.id} credits={credits} unlimited={beta} lang={lang} tool={tool} />
             <div className="flex items-start gap-3 rounded-[14px] border border-line px-5 py-4 text-sm leading-relaxed text-text-sub">
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--text)" strokeWidth="2" className="mt-0.5 flex-none">
                 <circle cx="12" cy="12" r="9" />

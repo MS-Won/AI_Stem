@@ -61,9 +61,7 @@ function StepIcon({ state }: { state: "done" | "now" | "todo" }) {
 function ActiveCard({ job, now, workerAsleep, t }: { job: JobCard; now: Date; workerAsleep: boolean; t: Dict["jobs"] }) {
   const p = estimateProgress(job.status, job.started_at, now);
   const meta =
-    job.status === "queued"
-      ? fill(t.queued, { n: job.queuePosition ?? 1, m: p.remainingMin * (job.queuePosition ?? 1) })
-      : fill(t.remaining, { m: p.remainingMin });
+    job.status === "queued" ? fill(t.queued, { n: job.queuePosition ?? 1 }) : fill(t.elapsed, { m: p.elapsedMin });
   return (
     <div className="flex flex-col gap-6 rounded-[20px] border border-line bg-surface p-5 sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -74,7 +72,17 @@ function ActiveCard({ job, now, workerAsleep, t }: { job: JobCard; now: Date; wo
         <span className="font-mono text-[13px] text-ink-dimmer">{meta}</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-line">
-        <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(p.fraction * 100)}%` }} />
+        <div
+          className="relative h-full overflow-hidden rounded-full bg-accent transition-[width] duration-700 ease-out"
+          style={{ width: `${Math.round(p.fraction * 100)}%` }}
+        >
+          {job.status === "processing" && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 animate-[progress-shimmer_1.6s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/45 to-transparent"
+            />
+          )}
+        </div>
       </div>
       <ol className="m-0 grid list-none grid-cols-2 gap-3 p-0 text-[15px] sm:grid-cols-5">
         {t.steps.map((label, i) => {

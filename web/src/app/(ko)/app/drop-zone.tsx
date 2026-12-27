@@ -120,6 +120,21 @@ export function DropZone({
           className="sr-only"
         />
       </label>
+      {tool !== "score" && (
+      <label className="flex cursor-pointer items-start gap-3 rounded-[20px] border border-line bg-surface p-4 sm:p-5">
+        <input
+          type="checkbox"
+          checked={crowd}
+          disabled={busy}
+          onChange={(e) => setCrowd(e.target.checked)}
+          className="mt-1 h-5 w-5 flex-none accent-[var(--accent)]"
+        />
+        <span className="flex flex-col gap-1">
+          <span className="font-semibold">{t.drop.crowd}</span>
+          <span className="text-sm text-text-sub">{t.drop.crowdHint}</span>
+        </span>
+      </label>
+      )}
       {picked && (
         <div className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex min-w-0 flex-col gap-1">
@@ -146,21 +161,6 @@ export function DropZone({
             </button>
           </div>
         </div>
-      )}
-      {tool !== "score" && (
-      <label className="flex cursor-pointer items-start gap-3 rounded-[20px] border border-line bg-surface p-4 sm:p-5">
-        <input
-          type="checkbox"
-          checked={crowd}
-          disabled={busy}
-          onChange={(e) => setCrowd(e.target.checked)}
-          className="mt-1 h-5 w-5 flex-none accent-[var(--accent)]"
-        />
-        <span className="flex flex-col gap-1">
-          <span className="font-semibold">{t.drop.crowd}</span>
-          <span className="text-sm text-text-sub">{t.drop.crowdHint}</span>
-        </span>
-      </label>
       )}
       {message && (
         <p role="alert" className="text-accent">

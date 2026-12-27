@@ -72,3 +72,9 @@ body {
 .guide blockquote > :last-child { margin-bottom: 0; }
 .guide blockquote ul { margin: 0.3rem 0 0; }
 .guide .table-wrap td:first-child { min-width: 6.5rem; }
+
+/* 작업 진행 바: 처리 중임을 눈으로 보여 주는 움직임(대표 2026-12-27 — 정적이라 진행 여부가 헷갈림) */
+@keyframes progress-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}

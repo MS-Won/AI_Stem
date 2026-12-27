@@ -79,6 +79,16 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
   const [loadError, setLoadError] = useState(false);
   const wave = useRef<HTMLButtonElement>(null);
 
+  // 다른 화면으로 이동해도 재생이 계속되는 문제(대표 2026-12-27): 떠날 때 전부 멈춘다.
+  // trackEls.current는 마운트 중에만 채워지고 언마운트 전까지 그대로라, 정리 시점에 읽어도 안전하다.
+  useEffect(() => {
+    return () => {
+      for (const r of [restored, baseline, vocals]) r.current?.pause();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      for (const el of Object.values(trackEls.current)) el?.pause();
+    };
+  }, []);
+
   // 파형: 복구본 mp3를 낮은 샘플레이트로 한 번 디코딩한다
   useEffect(() => {
     let cancelled = false;
@@ -408,7 +418,7 @@ export function ABPlayer({ jobId, restoredUrl, baselineUrl, vocalsUrl, stemUrls,
           {t.residualLegend}
         </span>
       </div>
-      <FeedbackBox jobId={jobId} currentTime={time} lang={lang} />
+      <FeedbackBox jobId={jobId} lang={lang} />
     </section>
   );
 }
