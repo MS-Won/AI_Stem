@@ -6,7 +6,9 @@
 - **12-26 Score 독립 진입·코드 표시 배포 완료**(대표 승인 → 마이그레이션 → 워커 재시작 → push, 실제 악보 작업 확인). **12-27 드럼 악보 1차 보고**: 우리 CRNN(CC BY 데이터로 직접 학습) 시험지 F1 0.899(분리 뒤), 실제 곡 5곡 악보·청취 화면 → 대표 청취 판정 대기(`docs/company/research/2026-12-26-drum-transcription.md`). 12-26 내용: 작업 종류 `score` 신설(`/score` → `/app?tool=score`, 제목 '피아노 악보 만들기'), 악보 종류 고르기(피아노만), 악보 작업은 드럼·베이스 트랙을 만들지 않음, Sound 작업은 악보를 안 만들고 Score 링크만, 피아노 악보 위 코드 기호.
 - **/wedding 배포**(홈·올리기·조정·완성본·받기). 로컬 실제 흐름 확인: 올리기 → 보컬 제거 → 키 −2·페이드 → 완성본 4파일 받기 링크까지 정상. sitemap에 /wedding(한국어만). 워커 재시작(페이드 인 반영).
 - 코드 `web/src/app/(ko)/wedding/`, 로직 `web/src/lib/wedding.ts`, 시안→코드 `python web/scripts/wedding-from-mockup.py`(홈 HTML·CSS 다시 만듦).
-- **12-27 드럼 악보 대표 판정 "괜찮다"**: 늦게 들어오는 악기는 곡 처음부터 빈 마디를 여러 마디 쉼표로 표기(피아노 운영 코드·드럼 연구 코드 공통 `song_frame`), 악보 연주 길이 = 곡 길이. 다음: Score에 드럼 악보 넣을지 대표 결정
+- **12-27 드럼 악보 대표 판정 "괜찮다"**: 늦게 들어오는 악기는 곡 처음부터 빈 마디를 여러 마디 쉼표로 표기(피아노 운영 코드·드럼 연구 코드 공통 `song_frame`), 악보 연주 길이 = 곡 길이. 
+- **12-27 드럼 악보 운영 배포**(대표 "추가하자"): 악보 작업이 피아노와 드럼 악보를 함께 만든다(드럼 트랙은 내부 분리 뒤 채보하고 지움, 결과 키 `score_drums_*`, DB 변경 없음). 모델 `engine/models/score_drums_adt1.pt`(MODELS.md), 코드 `mrengine/score/drums.py`·`drum_notation.py`. 실제 작업 확인(널 위한 멜로디: 피아노 6쪽 + 드럼 2쪽, 앞 쉼표 11마디). 작업 화면 제목 '피아노·드럼 악보 만들기', 결과 화면 드럼 칸, /score 문구·크레딧.
+- **12-27 악보 유입 글 2편**(대표 요청): `/guides/piano-sheet-music-from-audio`, `/guides/drum-sheet-music-from-song`(한/영, 도식, 글 끝 '지금 악보 만들기'), /score에서 링크. IndexNow 53개 알림, 구글 색인 요청 4개 완료.
 - **12-27 구글 노출 급감 진단**: 노출 하루 50~110 → 12-22부터 0. 색인 빠짐·크롤링·직접 조치 문제 없음, 12-18 Google core update 완료 직후 순위 하락으로 판단. IndexNow 추가(네이버·Bing 즉시 알림). 회복은 외부 링크·브랜드 검색 쪽 → `docs/company/marketing/search/2026-12-27.md`
 - 12-16 새벽 추가: 빠르기 ±10%(−10/−5/0/+5/+10, 음정 유지, 플레이어 바로 반영, 엔진 rubberband tempo), 조정 화면 키 미리 듣기(Lab의 request_key_change 재사용, 1분쯤), Pro 요청 양식(요청·예식 날짜를 적으면 곡 정보·설정이 채워진 메일이 열림. DB 저장은 마이그레이션 필요해 보류). 로컬 실제 흐름 확인: 키 −2·−5% → 완성본 4파일(_km2_tm5).
 - 12-16: /wedding/admin(관리자만) — /wedding 일별 방문자·페이지뷰·완성본 수, Pro 요청 목록(처리 표시). Pro 요청은 DB(pro_requests, 답장 이메일 필수). 방문 경로 /wedding/make/<작업> → /wedding/make/id로 묶음. 테스트 요청 1건(id 1) 남김.
