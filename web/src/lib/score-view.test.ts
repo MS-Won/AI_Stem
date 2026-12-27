@@ -16,8 +16,8 @@ describe("scoreState", () => {
   it("악보 PDF가 있으면 ready", () => {
     expect(scoreState(paths, { score: { tempo: 89, key: "F major", notes: 800, pages: 2 } })).toBe("ready");
   });
-  it("피아노가 거의 없는 곡이면 noPiano", () => {
-    expect(scoreState({}, { score_skipped: "no_piano" })).toBe("noPiano");
+  it("피아노가 거의 없는 곡이면 absent", () => {
+    expect(scoreState({}, { score_skipped: "no_piano" })).toBe("absent");
   });
   it("그 밖의 건너뜀은 failed", () => {
     for (const r of ["error", "storage", "upload_error", "renderer_missing"]) {
@@ -59,5 +59,27 @@ describe("keyLabel", () => {
     expect(keyLabel("c# minor", "ko")).toBe("C♯단조");
     expect(keyLabel("B- major", "en")).toBe("B♭ major");
     expect(keyLabel("", "ko")).toBe("");
+  });
+});
+
+describe("드럼 악보(12-27)", () => {
+  const drums = {
+    score_drums_pdf: `${P}/score_drums.pdf`,
+    score_drums_musicxml: `${P}/score_drums.musicxml`,
+    score_drums_midi: `${P}/score_drums.mid`,
+    score_drums_page_1: `${P}/score_drums-1.png`,
+  };
+  it("드럼 키로 상태·쪽·받기를 따로 본다", () => {
+    expect(scoreState({ ...paths, ...drums }, {}, "drums")).toBe("ready");
+    expect(scoreState(paths, {}, "drums")).toBe("none");
+    expect(scoreState({}, { score_drums_skipped: "no_drums" }, "drums")).toBe("absent");
+    expect(scoreState({}, { score_drums_skipped: "error" }, "drums")).toBe("failed");
+    expect(scorePages({ ...paths, ...drums }, "drums")).toEqual([`${P}/score_drums-1.png`]);
+    expect(scorePages({ ...paths, ...drums })).toHaveLength(2); // 피아노 쪽과 섞이지 않는다
+    expect(scoreDownloads(drums, "ko", "drums").map((d) => d.key)).toEqual(["score_drums_pdf", "score_drums_musicxml", "score_drums_midi"]);
+  });
+  it("파일 이름은 (드럼 악보)", () => {
+    expect(scoreFileName("선물.mp3", "score_drums_pdf", "ko")).toBe("선물 (드럼 악보).pdf");
+    expect(scoreFileName("a.mp3", "score_drums_midi", "en")).toBe("a (drum score).mid");
   });
 });

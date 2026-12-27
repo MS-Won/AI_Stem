@@ -421,3 +421,41 @@ def test_score_upload_error_keeps_job_done(tmp_path):
     assert not any(k.startswith("score_") for k in paths)
     assert report["score_skipped"] == "upload_error"
     assert "drums_mp3" in paths
+
+
+# --- 드럼 악보(12-27): score_drums_* 키, 피아노와 따로 실패 ---
+
+DRUM_FILES = ["score_drums.pdf", "score_drums.musicxml", "score_drums.mid", "score_drums.mp3", "score_drums-1.png"]
+
+
+def score_engine_with_drums():
+    base = score_engine()
+
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+        rep = base(inp, out, should_stop)
+        for n in DRUM_FILES:
+            (out / "score" / n).write_bytes(b"x")
+        return {**rep, "score_drums": {"tempo": 89, "hits": 900, "pages": 1}}
+
+    return run
+
+
+def test_drum_score_files_uploaded_with_keys(tmp_path):
+    store = FakeStore([make_job()])
+    process_one(store, score_engine_with_drums(), tmp_path)
+    paths, report = store.completed["j-1"]
+    assert paths["score_drums_pdf"] == f"{USER}/j-1/score_drums.pdf"
+    assert paths["score_drums_page_1"] == f"{USER}/j-1/score_drums-1.png"
+    assert {"score_drums_musicxml", "score_drums_midi", "score_drums_mp3"} <= set(paths)
+    assert "score_page_2" in paths and "score_drums_page_2" not in paths  # 피아노 쪽 쪽수와 섞이지 않는다
+    assert report["score_drums"]["pages"] == 1
+
+
+def test_drum_score_upload_error_keeps_piano_score(tmp_path):
+    store = FakeStore([make_job()])
+    store.fail_upload_for = {"score_drums.mid"}
+    process_one(store, score_engine_with_drums(), tmp_path)
+    paths, report = store.completed["j-1"]
+    assert not any(k.startswith("score_drums_") for k in paths)
+    assert report["score_drums_skipped"] == "upload_error" and "score_drums" not in report
+    assert paths["score_pdf"] and report["score"]["pages"] == 2

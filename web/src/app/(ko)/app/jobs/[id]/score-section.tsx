@@ -1,6 +1,6 @@
 import { dict, fill } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
-import { keyLabel, type ScoreInfo, type ScoreState } from "@/lib/score-view";
+import { keyLabel, type ScoreInfo, type ScoreKind, type ScoreState } from "@/lib/score-view";
 
 export type ScoreView = {
   info: ScoreInfo | undefined;
@@ -9,21 +9,24 @@ export type ScoreView = {
   downloads: { key: string; label: string; primary: boolean; url: string | null }[];
 };
 
-/** Ladida Score 1차(12-23): Sound 작업 결과의 피아노 악보(AI 초안). 첫 쪽은 바로, 나머지는 펼쳐서 본다. */
-export function ScoreSection({ state, view, lang }: { state: ScoreState; view: ScoreView | null; lang: Lang }) {
+/** Ladida Score: 피아노 악보(12-23)·드럼 악보(12-27), AI 초안. 첫 쪽은 바로, 나머지는 펼쳐서 본다. */
+export function ScoreSection({ state, view, lang, kind = "piano" }: { state: ScoreState; view: ScoreView | null; lang: Lang; kind?: ScoreKind }) {
   const t = dict(lang).result;
   if (state === "none") return null;
+  const drums = kind === "drums";
+  const title = drums ? t.scoreDrumTitle : t.scoreTitle;
+  const pageAlt = drums ? t.scoreDrumPageAlt : t.scorePageAlt;
   const head = (
     <div className="flex flex-col gap-1.5">
       <span className="font-mono text-xs tracking-[0.14em] text-accent">{t.scoreBadge}</span>
-      <h2 className="m-0 text-[22px] font-bold">{t.scoreTitle}</h2>
+      <h2 className="m-0 text-[22px] font-bold">{title}</h2>
     </div>
   );
   if (state !== "ready" || !view || !view.pageUrls.length) {
     return (
       <section className="flex flex-col gap-3 border-t border-line pt-6">
         {head}
-        <p className="m-0 text-sm text-text-sub">{state === "noPiano" ? t.scoreNoPiano : t.scoreFailed}</p>
+        <p className="m-0 text-sm text-text-sub">{state === "absent" ? (drums ? t.scoreNoDrums : t.scoreNoPiano) : drums ? t.scoreDrumFailed : t.scoreFailed}</p>
       </section>
     );
   }
@@ -32,10 +35,12 @@ export function ScoreSection({ state, view, lang }: { state: ScoreState; view: S
   return (
     <section className="flex flex-col gap-4 border-t border-line pt-6">
       {head}
-      <p className="m-0 text-sm text-text-sub">{t.scoreIntro}</p>
+      <p className="m-0 text-sm text-text-sub">{drums ? t.scoreDrumIntro : t.scoreIntro}</p>
       {info && (
         <p className="m-0 text-sm font-semibold text-text">
-          {fill(t.scoreMeta, { tempo: info.tempo, key: keyLabel(info.key, lang), pages: info.pages })}
+          {drums || !info.key
+            ? fill(t.scoreDrumMeta, { tempo: info.tempo, pages: info.pages })
+            : fill(t.scoreMeta, { tempo: info.tempo, key: keyLabel(info.key, lang), pages: info.pages })}
         </p>
       )}
       {view.mp3Url && (
@@ -44,13 +49,13 @@ export function ScoreSection({ state, view, lang }: { state: ScoreState; view: S
           <audio controls preload="none" src={view.mp3Url} className="w-full" />
         </div>
       )}
-      <ScorePage url={first} alt={fill(t.scorePageAlt, { n: 1 })} />
+      <ScorePage url={first} alt={fill(pageAlt, { n: 1 })} />
       {rest.length > 0 && (
         <details className="flex flex-col gap-3">
           <summary className="cursor-pointer text-sm font-semibold text-text">{fill(t.scoreMorePages, { n: rest.length })}</summary>
           <div className="mt-3 flex flex-col gap-3">
             {rest.map((u, i) => (
-              <ScorePage key={u} url={u} alt={fill(t.scorePageAlt, { n: i + 2 })} />
+              <ScorePage key={u} url={u} alt={fill(pageAlt, { n: i + 2 })} />
             ))}
           </div>
         </details>

@@ -25,6 +25,7 @@ SDR은 목록이 보고하는 값이며 곡 품질 판정이 아니다(Task 9 �
 ## 피아노·현악 트랙 모델 (2026-12-11, Stem v2)
 - 구조: Kim Mel-Band RoFormer(MIT, `vocals_mel_band_roformer.yaml`)를 연구소가 미세조정. 가중치는 우리 것.
   - `models/stem_piano.pt` ← `research_ft/pno2/keep_12000.pt`(fp16, sha256 앞 7b4d23a3d5886ed6). 12-24 교체: pno1에서 팝 반주 피아노 렌더(POP909 MIT + Salamander Grand Piano V3 CC BY 3.0, `scripts/inst/prep_poppiano.py`)로 이어 학습, 악보 기준·누출 검사 모두 pno1 이상(`docs/company/research/2026-12-19-piano-transcription.md` 결과 5·6). 이전 pno1(`keep_24000`, 0473b4f862eb695c, 청취 r1 합격 12-10)은 `models/stem_piano_pno1.pt`로 백업 — 되돌릴 때 이 파일을 `stem_piano.pt`로 복사하고 워커 재시작.
+  - `models/score_drums_adt1.pt` ← `out/research/score_drums/adt1/best.pt`(step 14000, sha256 앞 f1ea946b96abd813, 2.3MB). 12-27 Ladida Score 드럼 악보(`mrengine.score.drums`). 우리 CRNN을 Groove MIDI(CC BY 4.0)·Slakh2100 반주(CC BY 4.0)·MuseScore MS Basic 드럼 소리(MIT)로 학습, 분류별 문턱은 체크포인트 `thr`. 시험지 F1 0.899(분리 뒤). 없으면 악보 작업에서 드럼 악보만 실패로 건너뛴다. 다시 만드는 법: `scripts/drumbench/prep_adt.py` → `train_adt.py` (`docs/company/research/2026-12-26-drum-transcription.md`).
   - `models/stem_strings.pt` ← `research_ft/str5/step_14000.pt`(fp16, sha256 앞 90ee9018ce12fb41). 청취 r1(12-08), str6은 접음.
 - 학습 데이터: 상업 사용 가능한 것만(Slakh2100·GuitarSet·Guitar-TECHS·EGFxSet CC BY 4.0, Musopen 퍼블릭 도메인, VocalSet CC BY 4.0, EnsembleSet, 피아노 pno2부터 POP909 MIT·Salamander Grand Piano V3 CC BY 3.0(Alexander Holm)). 출처·라이선스 원문 확인은 `docs/company/legal/2026-12-09-piano-guitar-license.md`. 평가 전용(비상업) PHENICX는 학습에 안 씀.
 - 내보내기 `scripts/inst/export_stem_weights.py`. 파일이 없으면 워커는 Stem 4트랙으로 동작.

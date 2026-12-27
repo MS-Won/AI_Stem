@@ -171,17 +171,19 @@ export function DropZone({
   );
 }
 
-/** 악보 종류 고르기(대표 12-26). 지금은 피아노만 되고 나머지는 준비 중이라 값은 저장하지 않는다. */
+/** 악보 종류 고르기(대표 12-26). 피아노·드럼(12-27)은 함께 만들고(곡에 없으면 건너뜀) 나머지는 준비 중이라 값은 저장하지 않는다. */
 function ScorePicker({ t }: { t: Dict["drop"] }) {
   return (
     <fieldset className="m-0 flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4 sm:p-5">
       <legend className="sr-only">{t.scorePick}</legend>
       <span aria-hidden="true" className="font-semibold">{t.scorePick}</span>
       <div className="flex flex-wrap gap-2">
-        <label className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-accent px-4 font-semibold">
-          <input type="checkbox" checked readOnly className="h-4 w-4 accent-[var(--accent)]" />
-          {t.scorePiano}
-        </label>
+        {[t.scorePiano, t.scoreDrums].map((name) => (
+          <label key={name} className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-accent px-4 font-semibold">
+            <input type="checkbox" checked readOnly className="h-4 w-4 accent-[var(--accent)]" />
+            {name}
+          </label>
+        ))}
         {t.scoreOthers.map((name) => (
           <label key={name} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-ink-dimmer">
             <input type="checkbox" disabled className="h-4 w-4" />

@@ -19,7 +19,7 @@ import {
 import { ABPlayer } from "./ab-player";
 import { KeyChange } from "./key-change";
 import { ScoreSection, type ScoreView } from "./score-section";
-import { scoreDownloads, scoreFileName, scorePages, scoreState, type ScoreReport } from "@/lib/score-view";
+import { scoreDownloads, scoreFileName, scorePages, scoreState, type ScoreKind, type ScoreReport } from "@/lib/score-view";
 import type { KeyRow } from "@/lib/key-change";
 import { dict, fill, type Dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
@@ -176,21 +176,26 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
   const isScore = job.tool === "score";
   const rawState = scoreState(paths, scoreReport);
   const sState = isScore && rawState === "none" ? "failed" : rawState; // 악보 작업인데 악보가 없으면 알린다
-  let scoreView: ScoreView | null = null;
-  if (sState === "ready") {
+  const dState = scoreState(paths, scoreReport, "drums"); // 드럼 악보(12-27): 그 전 작업엔 없으니 none이면 숨긴다
+  const buildView = async (kind: ScoreKind): Promise<ScoreView> => {
+    const mp3Key = kind === "drums" ? "score_drums_mp3" : "score_mp3";
     const [mp3Url, ...pageUrls] = await Promise.all([
-      paths.score_mp3 ? sign(paths.score_mp3) : null,
-      ...scorePages(paths).map((p) => sign(p)),
+      paths[mp3Key] ? sign(paths[mp3Key]) : null,
+      ...scorePages(paths, kind).map((p) => sign(p)),
     ]);
-    scoreView = {
-      info: scoreReport.score,
+    return {
+      info: kind === "drums" ? scoreReport.score_drums : scoreReport.score,
       mp3Url,
       pageUrls: pageUrls.filter((u): u is string => !!u),
       downloads: await Promise.all(
-        scoreDownloads(paths, lang).map(async (d) => ({ ...d, url: await sign(paths[d.key], scoreFileName(job.original_name, d.key, lang)) })),
+        scoreDownloads(paths, lang, kind).map(async (d) => ({ ...d, url: await sign(paths[d.key], scoreFileName(job.original_name, d.key, lang)) })),
       ),
     };
-  }
+  };
+  const [scoreView, drumView] = await Promise.all([
+    sState === "ready" ? buildView("piano") : null,
+    dState === "ready" ? buildView("drums") : null,
+  ]);
   const hoursLeft = Math.max(1, Math.ceil((new Date(job.expires_at).getTime() - now.getTime()) / 3_600_000));
   const zones = choirZones(report);
   const marks = residualMarks(report);
@@ -203,6 +208,7 @@ async function Result({ params, lang }: Pick<PageProps<"/app/jobs/[id]">, "param
       </div>
 
       {isScore && <ScoreSection state={sState} view={scoreView} lang={lang} />}
+      {isScore && <ScoreSection state={dState} view={drumView} lang={lang} kind="drums" />}
 
       {restoredUrl && baselineUrl ? (
         <ABPlayer

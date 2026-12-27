@@ -263,7 +263,7 @@ def test_engine_skips_score_when_canceled(tmp_path, monkeypatch):
 
 
 def test_score_job_writes_only_score_tracks_and_drops_other(tmp_path, monkeypatch):
-    """악보 작업: 드럼·베이스 MP3는 쓰지 않고(피아노·그 밖만), 그 밖은 악보를 만든 뒤 지운다(대표 12-26)."""
+    """악보 작업: 베이스 MP3는 쓰지 않고(피아노·그 밖·드럼만, 드럼은 12-27 드럼 악보용), 그 밖·드럼은 악보를 만든 뒤 지운다(대표 12-26)."""
     from mrengine import pipeline
     from mrengine.worker.main import make_engine
 
@@ -282,7 +282,7 @@ def test_score_job_writes_only_score_tracks_and_drops_other(tmp_path, monkeypatc
     run = make_engine(["sep"], "cfg", splitter="SP", instruments="IN", crowd=lambda: "CR",
                       score=lambda o: seen.append((o / "other.mp3").exists()) or {"score": {"pages": 1}})
     rep = run(tmp_path / "i.mp3", out, lambda: False, tool="score", crowd=True)
-    assert got["stem_tracks"] == ("piano", "other")
+    assert got["stem_tracks"] == ("piano", "other", "drums")
     assert got["crowd"] is None  # 악보 작업은 관객 소리 지우기를 쓰지 않는다
     assert seen == [True]  # 악보를 만들 때는 그 밖이 있어야 한다(D 방식)
     assert not (out / "other.mp3").exists() and (out / "piano.mp3").exists()
@@ -297,3 +297,46 @@ def test_stem_job_writes_all_tracks(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: got.update(k) or {"ok": True})
     make_engine(["sep"], "cfg", splitter="SP", instruments="IN")(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool="stem")
     assert got["stem_tracks"] is None
+
+
+def test_score_job_splits_drums_for_drum_score_but_does_not_upload_them(tmp_path, monkeypatch):
+    """드럼 악보(12-27): 악보 작업은 드럼 트랙도 만들어 채보하고, 악보를 만든 뒤 지운다(그 밖과 같이 올리지 않음)."""
+    from mrengine import pipeline
+    from mrengine.worker.main import make_engine
+
+    seen = {}
+
+    def fake_pipeline(inp, out, *a, **k):
+        seen.update(k)
+        out.mkdir(parents=True, exist_ok=True)
+        for n in ("piano.mp3", "other.mp3", "drums.mp3"):
+            (out / n).write_bytes(b"x")
+        return {"ok": True}
+
+    monkeypatch.setattr(pipeline, "run_pipeline", fake_pipeline)
+    run = make_engine(["sep"], "cfg", score=lambda out: {})
+    run(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool="score")
+    assert "drums" in seen["stem_tracks"] and "piano" in seen["stem_tracks"]
+    assert (tmp_path / "o" / "piano.mp3").exists()
+    assert not (tmp_path / "o" / "other.mp3").exists() and not (tmp_path / "o" / "drums.mp3").exists()
+
+
+def test_score_maker_keeps_drum_score_when_piano_fails(tmp_path, monkeypatch):
+    import mrengine.score as S
+    from mrengine.score import render
+    from mrengine.worker.main import lazy_score_maker
+
+    monkeypatch.setattr(render, "musescore_path", lambda: tmp_path / "mscore.exe")
+
+    def bad_piano(out, tr, rd):
+        (out / "score").mkdir(parents=True, exist_ok=True)
+        (out / "score" / "score_piano.pdf").write_bytes(b"x")
+        raise RuntimeError("gpu oom")
+
+    monkeypatch.setattr(S, "make_piano_score", bad_piano)
+    monkeypatch.setattr(S, "make_drum_score", lambda out, tr, rd: {"score_drums": {"pages": 1}})
+    out = tmp_path / "o"
+    out.mkdir()
+    rep = lazy_score_maker(tmp_path, loader=lambda: "tk", drum_loader=lambda: "adt")(out)
+    assert rep == {"score_skipped": "error", "score_drums": {"pages": 1}}
+    assert not (out / "score" / "score_piano.pdf").exists()  # 반쯤 만든 피아노 악보만 지운다

@@ -179,30 +179,57 @@ def build_engine(tmp_root: Path) -> EngineFn:
     return make_engine(separators, cfg, splitter, instruments, crowd, score)
 
 
-def lazy_score_maker(tmp_root: Path, loader=None) -> Callable[[Path], dict]:
-    """피아노 악보 만들기(Ladida Score 1차, 12-23). 채보 모델(Transkun)은 첫 Sound 작업 때 불러와 계속 쓴다.
-    MuseScore가 없으면 건너뛴다(작업은 그대로 완료)."""
-    box: list = []
+def lazy_score_maker(tmp_root: Path, loader=None, drum_loader=None) -> Callable[[Path], dict]:
+    """피아노·드럼 악보 만들기(Ladida Score 1차 12-23, 드럼 12-27). 채보 모델은 첫 악보 작업 때 불러와 계속 쓴다.
+    MuseScore가 없으면 건너뛴다(작업은 그대로 완료). 한쪽이 실패해도 다른 쪽 악보는 남긴다."""
+    box: dict = {}
+
+    def guarded(key: str, name: str, out: Path, fn) -> dict:
+        try:
+            return fn()
+        except Exception:  # 반쯤 만든 그 악보 파일만 지운다
+            log.warning("%s 만들기 실패(작업은 완료)", name, exc_info=True)
+            for f in (Path(out) / "score").glob(f"{name}*"):
+                f.unlink(missing_ok=True)
+            return {f"{key}_skipped": "error"}
 
     def make(out: Path) -> dict:
-        from mrengine.score import make_piano_score
+        import mrengine.score as S
         from mrengine.score.render import musescore_path, render_musescore
 
         mscore = musescore_path()
         if mscore is None:
             return {"score_skipped": "renderer_missing"}
-        if not box:
-            if loader is None:
-                from mrengine.score.transcribe import load_transkun
-                box.append(load_transkun("cuda"))
-            else:
-                box.append(loader())
-        return make_piano_score(out, box[0], lambda xml, dest, name: render_musescore(xml, dest, name, mscore))
+
+        def rend(xml, dest, name):
+            return render_musescore(xml, dest, name, mscore)
+
+        def piano_model():
+            if "piano" not in box:
+                if loader is None:
+                    from mrengine.score.transcribe import load_transkun
+                    box["piano"] = load_transkun("cuda")
+                else:
+                    box["piano"] = loader()
+            return box["piano"]
+
+        def drum_model():
+            if "drums" not in box:
+                if drum_loader is None:
+                    from mrengine.score.drums import load_drum_transcriber
+                    box["drums"] = load_drum_transcriber()
+                else:
+                    box["drums"] = drum_loader()
+            return box["drums"]
+
+        rep = guarded("score", S.NAME, out, lambda: S.make_piano_score(out, piano_model(), rend))
+        rep.update(guarded("score_drums", S.DRUM_NAME, out, lambda: S.make_drum_score(out, drum_model(), rend)))
+        return rep
 
     return make
 
 
-SCORE_TRACKS = ("piano", "other")  # 악보 작업이 쓰는 트랙(그 밖은 D 방식용, 올리지 않음)
+SCORE_TRACKS = ("piano", "other", "drums")  # 악보 작업이 쓰는 트랙(그 밖은 D 방식용, 드럼은 드럼 악보용: 둘 다 올리지 않음)
 
 
 def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None, score=None) -> EngineFn:
@@ -234,7 +261,8 @@ def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None, sc
                 shutil.rmtree(Path(out) / "score", ignore_errors=True)
                 report["score_skipped"] = "error"
         if is_score:
-            (Path(out) / "other.mp3").unlink(missing_ok=True)  # 악보용 내부 트랙: 올리지 않는다
+            for name in ("other.mp3", "drums.mp3"):  # 악보용 내부 트랙: 올리지 않는다
+                (Path(out) / name).unlink(missing_ok=True)
         return report
 
     return run

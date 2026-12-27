@@ -1,38 +1,44 @@
 import { dict } from "@/lib/dict";
 import type { Lang } from "@/lib/i18n";
 
-/** Ladida Score 1차(12-23): Sound 작업이 끝날 때 워커가 만든 피아노 악보. 엔진 mrengine/score, 워커 process._upload_score. */
-export type ScoreInfo = { tempo: number; key: string; notes: number; pages: number };
-export type ScoreReport = { score?: ScoreInfo; score_skipped?: string };
-export type ScoreState = "ready" | "noPiano" | "failed" | "none";
+/** Ladida Score: 워커가 만든 피아노 악보(12-23)·드럼 악보(12-27). 엔진 mrengine/score, 워커 process._upload_score.
+ *  키: 피아노 score_pdf·score_page_1 …(12-23 그대로), 드럼 score_drums_pdf·score_drums_page_1 … */
+export type ScoreKind = "piano" | "drums";
+export type ScoreInfo = { tempo: number; key?: string; notes?: number; hits?: number; pages: number };
+export type ScoreReport = { score?: ScoreInfo; score_skipped?: string; score_drums?: ScoreInfo; score_drums_skipped?: string };
+export type ScoreState = "ready" | "absent" | "failed" | "none";
 
-export function scoreState(paths: Record<string, string>, report: ScoreReport): ScoreState {
-  if (paths.score_pdf) return "ready";
-  const skipped = report.score_skipped;
-  if (!skipped || skipped === "no_piano_stem") return "none";
-  return skipped === "no_piano" ? "noPiano" : "failed";
+const KEY: Record<ScoreKind, string> = { piano: "score_", drums: "score_drums_" };
+
+export function scoreState(paths: Record<string, string>, report: ScoreReport, kind: ScoreKind = "piano"): ScoreState {
+  if (paths[`${KEY[kind]}pdf`]) return "ready";
+  const skipped = kind === "piano" ? report.score_skipped : report.score_drums_skipped;
+  if (!skipped || skipped.endsWith("_stem")) return "none";
+  return skipped === "no_piano" || skipped === "no_drums" ? "absent" : "failed";
 }
 
-export function scorePages(paths: Record<string, string>): string[] {
+export function scorePages(paths: Record<string, string>, kind: ScoreKind = "piano"): string[] {
   const pages: string[] = [];
-  for (let i = 1; paths[`score_page_${i}`]; i++) pages.push(paths[`score_page_${i}`]);
+  for (let i = 1; paths[`${KEY[kind]}page_${i}`]; i++) pages.push(paths[`${KEY[kind]}page_${i}`]);
   return pages;
 }
 
 const DOWNLOADS = [
-  ["score_pdf", "dlScorePdf", "pdf"],
-  ["score_musicxml", "dlScoreXml", "musicxml"],
-  ["score_midi", "dlScoreMidi", "mid"],
+  ["pdf", "dlScorePdf", "pdf"],
+  ["musicxml", "dlScoreXml", "musicxml"],
+  ["midi", "dlScoreMidi", "mid"],
 ] as const;
 
-export function scoreDownloads(paths: Record<string, string>, lang: Lang) {
+export function scoreDownloads(paths: Record<string, string>, lang: Lang, kind: ScoreKind = "piano") {
   const t = dict(lang).result;
-  return DOWNLOADS.filter(([key]) => paths[key]).map(([key, label], i) => ({ key, label: t[label], primary: i === 0 }));
+  return DOWNLOADS.filter(([k]) => paths[KEY[kind] + k]).map(([k, label], i) => ({ key: KEY[kind] + k, label: t[label], primary: i === 0 }));
 }
 
 export function scoreFileName(original: string, key: string, lang: Lang): string {
-  const ext = DOWNLOADS.find(([k]) => k === key)?.[2] ?? "pdf";
-  return `${original.replace(/\.[^.]+$/, "")} (${dict(lang).result.fileScore}).${ext}`;
+  const t = dict(lang).result;
+  const drums = key.startsWith(KEY.drums);
+  const ext = DOWNLOADS.find(([k]) => key === (drums ? KEY.drums : KEY.piano) + k)?.[2] ?? "pdf";
+  return `${original.replace(/\.[^.]+$/, "")} (${drums ? t.fileDrumScore : t.fileScore}).${ext}`;
 }
 
 /** music21 조성 이름("F major", "c# minor", "B- major") → "F장조" / "C♯ minor" */

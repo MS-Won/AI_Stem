@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from mrengine.audio_io import SR, write_mp3, write_wav
-from mrengine.score import Note, make_piano_score
+from mrengine.score import Note, make_drum_score, make_piano_score
 from mrengine.score.merge import gate_db, merge_notes
 from mrengine.score.notation import build_score, halve_fast_beats, quantize, split_hands
 from mrengine.score.render import render_musescore
@@ -290,3 +290,34 @@ def test_make_piano_score_passes_song_length(tmp_path):
     late = [n(15.0 + 0.75 * i, 55 + (i % 8), 0.5) for i in range(14)] * 4  # 15초(20박, 5마디)부터
     report = make_piano_score(out, lambda audio: late, fake_render)
     assert report["score"]["rest_bars_start"] >= 4
+
+
+# --- 드럼 악보 (Ladida Score, 12-27 대표 "추가하자") ---
+
+def drum_hits(n_beats=40, beat=0.75):
+    return {"BD": [beat * i for i in range(0, n_beats, 2)], "SD": [beat * i for i in range(1, n_beats, 2)],
+            "HH": [beat * i / 2 for i in range(2 * n_beats)], "TT": [], "CY": [0.0]}
+
+
+def test_make_drum_score_writes_files_and_reports(tmp_path):
+    out = sound_out(tmp_path, seconds=30.0)
+    write_mp3(out / "drums.mp3", np.zeros((1, SR * 30), np.float32))
+    seen = []
+    report = make_drum_score(out, lambda audio, sr: seen.append(sr) or drum_hits(), fake_render)
+    assert seen == [SR]
+    assert report["score_drums"]["hits"] > 0 and report["score_drums"]["pages"] == 1
+    names = {p.name for p in (out / "score").iterdir()}
+    assert {"score_drums.mid", "score_drums.musicxml", "score_drums.pdf", "score_drums-1.png"} <= names
+    assert "<midi-unpitched>" in (out / "score" / "score_drums.musicxml").read_text(encoding="utf-8")
+
+
+def test_make_drum_score_skips_when_few_hits(tmp_path):
+    out = sound_out(tmp_path)
+    write_mp3(out / "drums.mp3", np.zeros((1, SR * 12), np.float32))
+    few = {"BD": [1.0, 2.0], "SD": [], "TT": [], "HH": [], "CY": []}
+    assert make_drum_score(out, lambda a, sr: few, fake_render) == {"score_drums_skipped": "no_drums"}
+
+
+def test_make_drum_score_skips_without_drum_stem(tmp_path):
+    out = sound_out(tmp_path)
+    assert make_drum_score(out, lambda a, sr: drum_hits(), fake_render) == {"score_drums_skipped": "no_drum_stem"}

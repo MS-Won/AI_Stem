@@ -13,6 +13,7 @@ describe("Ladida Score 소개 페이지 /score (12-23)", () => {
     const ko = pageMetadata("score", "ko");
     const en = pageMetadata("score", "en");
     expect(String((ko.title as { absolute: string }).absolute)).toContain("피아노 악보");
+    expect(String((ko.title as { absolute: string }).absolute)).toContain("드럼 악보");
     expect(String((en.title as { absolute: string }).absolute)).toContain("Piano");
     expect(ko.alternates?.canonical).toBe("/score");
     expect(en.alternates?.canonical).toBe("/en/score");
