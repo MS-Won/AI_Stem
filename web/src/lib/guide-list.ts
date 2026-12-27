@@ -11,10 +11,42 @@ export type Guide = {
   date: string;
   ko: GuideText;
   en: GuideText;
+  /** 글 끝 안내 버튼. 기본은 보컬 제거, "score"는 악보 만들기(12-27). */
+  cta?: "score";
 };
 
 /** 새 글이 위로 오게 쌓는다. */
 export const GUIDES: readonly Guide[] = [
+  {
+    slug: "piano-sheet-music-from-audio",
+    date: "2026-12-27",
+    cta: "score",
+    ko: {
+      title: "노래 음원으로 피아노 악보 만드는 법 — MP3를 악보로 바꾸는 AI 채보",
+      description:
+        "음원(MP3)을 피아노 악보로 바꾸려면 피아노만 먼저 떼어 낸 뒤 채보하는 것이 가장 정확합니다. AI 채보가 잘 되는 곡과 어려운 곡, 받은 악보를 MuseScore에서 고치는 법, 저작권 주의점까지 정리했습니다.",
+    },
+    en: {
+      title: "How to Turn a Song (MP3) into Piano Sheet Music with AI",
+      description:
+        "Separate the piano first, then transcribe it. Which recordings work well, how to check and fix the AI draft in MuseScore, and what you can do with a transcription of a copyrighted song.",
+    },
+  },
+  {
+    slug: "drum-sheet-music-from-song",
+    date: "2026-12-27",
+    cta: "score",
+    ko: {
+      title: "드럼 악보 따는 법 — 노래에서 드럼만 듣고 악보 만들기 (AI 드럼 채보)",
+      description:
+        "노래에서 드럼 악보를 따려면 드럼만 분리해 듣는 것이 시작입니다. 드럼 악보 읽는 법(어느 줄이 어느 북인지), AI 드럼 채보로 초안을 받고 고치는 법, 아직 어려운 부분을 정리했습니다.",
+    },
+    en: {
+      title: "How to Get Drum Sheet Music from a Song (Drum Transcription)",
+      description:
+        "Start by isolating the drums. How to read drum notation, how to get an AI drum transcription draft and fix it, and where automatic drum transcription still struggles.",
+    },
+  },
   {
     slug: "instrumental-version-copyright",
     date: "2026-12-06",

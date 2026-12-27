@@ -5,6 +5,7 @@ import { ModelCredits } from "@/components/ModelCredits";
 import { BetaBadge, LogoMark } from "@/components/SiteHeader";
 import { UploadTips } from "@/components/UploadTips";
 import { dict } from "@/lib/dict";
+import { findGuide, guideBase } from "@/lib/guide-list";
 import { localePath, type Lang } from "@/lib/i18n";
 import { homeLandingLinks } from "@/lib/landing-pages";
 import { SITE_NAME, siteUrl } from "@/lib/site";
@@ -264,12 +265,25 @@ export function ScoreView({ lang }: { lang: Lang }) {
           >
             {v.go}
           </Link>
+          <nav className="flex flex-col gap-2 border-t border-line pt-6">
+            <span className="text-sm font-semibold text-text">{v.guidesTitle}</span>
+            {SCORE_GUIDES.map((slug) => {
+              const g = findGuide(slug);
+              return g ? (
+                <Link key={slug} href={localePath(guideBase(slug), lang)} className="text-sm text-ink-dim hover:text-accent">
+                  {g[lang].title}
+                </Link>
+              ) : null;
+            })}
+          </nav>
         </div>
       </main>
       <ModelCredits lang={lang} />
     </>
   );
 }
+
+const SCORE_GUIDES = ["piano-sheet-music-from-audio", "drum-sheet-music-from-song"];
 
 export function BalanceView({ lang }: { lang: Lang }) {
   const t = dict(lang);

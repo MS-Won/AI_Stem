@@ -23,17 +23,18 @@ const MD_COMPONENTS: Components = {
   ),
 };
 
-function CtaBox({ lang }: { lang: Lang }) {
+function CtaBox({ lang, cta }: { lang: Lang; cta?: "score" }) {
   const t = dict(lang).guides;
+  const score = cta === "score";
   return (
     <aside className="mt-12 flex flex-col gap-3 rounded-xl border border-line bg-surface px-6 py-6">
       <p className="m-0 text-base font-semibold text-text">{t.ctaTitle}</p>
       <p className="m-0 text-sm text-ink-dim">{t.ctaText}</p>
       <Link
-        href={localePath("/voice-cut", lang)}
+        href={score ? "/app?tool=score" : localePath("/voice-cut", lang)}
         className="self-start rounded-full bg-accent px-4 py-2 font-mono text-xs font-semibold text-accent-ink no-underline"
       >
-        [ {t.ctaButton} ]
+        [ {score ? t.ctaScoreButton : t.ctaButton} ]
       </Link>
     </aside>
   );
@@ -107,7 +108,7 @@ export async function GuideArticle({ slug, lang }: { slug: string; lang: Lang })
             {md}
           </ReactMarkdown>
         </article>
-        <CtaBox lang={lang} />
+        <CtaBox lang={lang} cta={g.cta} />
       </main>
       <ModelCredits lang={lang} />
     </>

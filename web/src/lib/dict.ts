@@ -77,6 +77,7 @@ const ko = {
     p2: "악보대로 연주한 소리를 원곡과 비교해 들어 보세요. AI가 만든 초안이라 틀린 음이나 박자가 있을 수 있어요. MusicXML을 무료 프로그램 MuseScore에서 열면 고쳐 쓸 수 있어요.",
     p3: "지금은 피아노와 드럼이 돼요. 그 악기가 거의 없는 곡은 그 악보를 만들지 않아요. 개인 연습용으로만 써 주세요.",
     go: "곡 올리고 악보 받기",
+    guidesTitle: "악보 가이드",
   },
   balance: {
     h1: "볼륨 밸런싱",
@@ -102,6 +103,7 @@ const ko = {
     ctaTitle: "직접 들어 보세요",
     ctaText: "지금은 Beta — 로그인 없이 무료입니다. 올린 파일은 24시간 뒤 지워집니다.",
     ctaButton: "지금 MR 만들기",
+    ctaScoreButton: "지금 악보 만들기",
   },
   app: {
     loading: "불러오는 중…",
@@ -397,6 +399,7 @@ const en: Dict = {
     p2: "Listen to the score played back and compare it with the original. It's an AI draft, so some notes or rhythms may be off — open the MusicXML in the free MuseScore app to fix it.",
     p3: "Piano and drums for now. If a song has almost none of an instrument, that score is skipped. For personal practice only.",
     go: "Upload a song for a score",
+    guidesTitle: "Sheet music guides",
   },
   balance: {
     h1: "Volume Balancing",
@@ -422,6 +425,7 @@ const en: Dict = {
     ctaTitle: "Hear it for yourself",
     ctaText: "Free during the Beta, no login needed. Uploaded files are deleted after 24 hours.",
     ctaButton: "Make a backing track",
+    ctaScoreButton: "Make sheet music",
   },
   app: {
     loading: "Loading…",
