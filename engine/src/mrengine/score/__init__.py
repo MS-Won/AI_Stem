@@ -60,7 +60,7 @@ def make_piano_score(out_dir: Path, transcribe: Callable[[np.ndarray], list[Note
 
     y, _ = librosa.load(str(out_dir / "mr_restored.wav"), sr=BEAT_SR, mono=True)
     tempo, grid, idx0 = beat_grid(y, BEAT_SR)
-    score, info = build_score(notes, grid, idx0, tempo)
+    score, info = build_score(notes, grid, idx0, tempo, dur=len(y) / BEAT_SR)
     dest = out_dir / SCORE_DIR
     dest.mkdir(parents=True, exist_ok=True)
     write_midi(notes, dest / f"{NAME}.mid")

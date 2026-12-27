@@ -34,8 +34,7 @@ def quantize_hits(hits: dict[str, list[float]], grid: np.ndarray, idx0: int) -> 
     for c, ts in hits.items():
         for t in ts:
             on = round((float(np.interp(t, grid, idx)) - idx0) / STEP) * STEP
-            if on >= 0:
-                q.setdefault(on, set()).add(c)
+            q.setdefault(on, set()).add(c)  # 첫 박 앞(음수)도 둔다: 드럼이 들어오는 필인(12-27, 곡마다 3~13개 버려지던 것)
     return q
 
 
@@ -101,14 +100,21 @@ def _element(du: float, cs: list[str], stem: str):
     return el
 
 
-def build_drum_score(hits: dict[str, list[float]], grid: np.ndarray, idx0: int, tempo: float, title: str = "Drums (AI draft)"):
-    from music21 import clef, instrument, meter, metadata, stream, tempo as m21tempo
+def build_drum_score(hits: dict[str, list[float]], grid: np.ndarray, idx0: int, tempo: float, dur: float | None = None,
+                     title: str = "Drums (AI draft)"):
+    """dur = 곡 길이(초). 주면 곡 처음·끝에 맞춘다(12-27 대표: 드럼이 늦게 들어오는 곡은 앞 마디를 여러 마디 쉼표로)."""
+    from music21 import clef, instrument, meter, metadata, note, stream, tempo as m21tempo
+    from mrengine.score.notation import add_multirests, song_beats, song_frame
     q = quantize_hits(drop_tt_on_sd(hits), grid, idx0)
     if not q:
         raise ValueError("드럼 타격이 없습니다")
-    q = shift(q, bar_phase(q))
-    end = (int(max(q) // 4) + 1) * 4.0
-    n_bars = int(end // 4)
+    sh = bar_phase(q)
+    q = shift(q, sh)
+    start = (song_beats(grid, idx0, 0.0) if dur is not None else 0.0) + sh
+    stop = song_beats(grid, idx0, dur) + sh if dur is not None else None
+    offset, lead, end, tail = song_frame(min(q), max(q) + STEP, start, stop)
+    q = shift(q, offset)
+    n_bars = int(round(end / 4))
     voices = [(_events(q, UP, end), "up"), (_events(q, DOWN, end), "down")]
     p = stream.Part()
     p.insert(0, instrument.Percussion())
@@ -118,6 +124,10 @@ def build_drum_score(hits: dict[str, list[float]], grid: np.ndarray, idx0: int, 
             m.insert(0, clef.PercussionClef())
             m.insert(0, meter.TimeSignature("4/4"))
             m.insert(0, m21tempo.MetronomeMark(number=round(tempo)))
+        if b < lead or b >= n_bars - tail:  # 드럼이 없는 마디: 온쉼표 하나(여러 마디 쉼표로 묶인다)
+            m.append(note.Rest(quarterLength=4.0))
+            p.append(m)
+            continue
         for vi, (evs, stem) in enumerate(voices):
             v = stream.Voice(id=str(vi + 1))
             for on, du, cs in evs:
@@ -126,10 +136,11 @@ def build_drum_score(hits: dict[str, list[float]], grid: np.ndarray, idx0: int, 
             m.insert(0, v)
         p.append(m)
     p.makeBeams(inPlace=True)
+    add_multirests(p, lead, tail)
     s = stream.Score()
     s.insert(0, metadata.Metadata(title=title, composer="Ladida Score"))
     s.insert(0, p)
-    return s, {"hits": sum(len(v) for v in hits.values()), "measures": n_bars}
+    return s, {"hits": sum(len(v) for v in hits.values()), "measures": n_bars, "rest_bars_start": lead, "rest_bars_end": tail}
 
 
 def add_drum_instruments(xml: str) -> str:

@@ -24,9 +24,11 @@ def main() -> int:
         name, src = arg.split("=", 1)
         d = out / name
         hits = json.loads((d / "hits.json").read_text(encoding="utf-8"))
-        y, sr = librosa.load(src, sr=22050, mono=True)
+        # 박은 같은 폴더의 복구 MR(곡 전체)에서 찾는다: 드럼 트랙만으로는 드럼이 없는 앞부분에 박이 없다(12-27)
+        mix = Path(src).with_name("mr_restored.mp3")
+        y, sr = librosa.load(str(mix if mix.exists() else src), sr=22050, mono=True)
         tempo, grid, idx0 = beat_grid(y, sr)
-        s, info = D.build_drum_score(hits, grid, idx0, tempo)
+        s, info = D.build_drum_score(hits, grid, idx0, tempo, dur=len(y) / sr)
         D.write_drum_xml(s, d / "drums.musicxml")
         r = render_musescore(d / "drums.musicxml", d, "drums", musescore_path())
         info.update(tempo=round(tempo), pages=len(r["pages"]))
@@ -39,7 +41,8 @@ def main() -> int:
              "<p>곡마다: ① 분리된 드럼 트랙 ② 악보대로 연주한 소리 ③ 악보. ①과 ②를 번갈아 들으며 같은 리듬인지 봐 주세요.</p>"]
     for name, src, r, info in rows:
         rel = lambda p: html.escape(Path(p).relative_to(out).as_posix())  # noqa: E731
-        parts.append(f"<h2>{html.escape(name)} — {info['tempo']} BPM, 타격 {info['hits']}개, {info['measures']}마디</h2>")
+        parts.append(f"<h2>{html.escape(name)} — {info['tempo']} BPM, 타격 {info['hits']}개, {info['measures']}마디"
+                     f" (앞 쉼표 {info['rest_bars_start']}마디)</h2>")
         parts.append(f"<p>① 분리된 드럼</p><audio controls src='{html.escape(src.resolve().as_uri())}'></audio>")
         if r["mp3"]:
             parts.append(f"<p>② 악보대로 연주</p><audio controls src='{rel(r['mp3'])}'></audio>")

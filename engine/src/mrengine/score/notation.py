@@ -4,8 +4,12 @@
 - 박자: 4/4 고정(대표 12-20: 카레 4/4. 박 찾기 모델의 '한 마디 2박'은 틀렸다).
 - 16분음표 격자, 가운데 도(60) 기준 오른손/왼손, 왼손이 정박에 가장 많이 걸리는 박을 1박으로.
 - 오른손 단 위에 코드 기호(chords.py, 12-26).
+- 곡 처음·끝 맞추기(12-27 대표): 악기가 늦게 들어오면 곡 처음부터 비는 마디를 '여러 마디 쉼표'(숫자 붙은 굵은 쉼표)로
+  두어 악보와 악보 연주가 곡 길이와 같게 한다. 끝도 같은 식. 드럼 악보(scripts/drumbench)도 song_frame을 쓴다.
 """
 from __future__ import annotations
+
+import math
 
 import numpy as np
 
@@ -44,6 +48,34 @@ def beat_grid(y: np.ndarray, sr: int) -> tuple[float, np.ndarray, int]:
     pre = beats[0] - period * np.arange(1, int(beats[0] / period) + 3)[::-1]
     post = beats[-1] + period * np.arange(1, 64)
     return 60.0 / period, np.concatenate([pre, beats, post]), len(pre)
+
+
+def song_frame(first: float, last: float, start: float, end: float | None) -> tuple[float, int, float, int]:
+    """마디 맞추기. 위치는 박 단위, 마디선은 4의 배수. first·last = 첫 음 시작·마지막 음 끝, start·end = 곡 처음·끝.
+    첫 음이 든 마디 앞에 곡 처음부터 통째로 비는 마디 수만큼 쉼표 마디를 두고(한 마디가 안 되는 앞부분은 버림), 끝도 같다.
+    돌려줌: (모든 위치에 더할 값, 앞 쉼표 마디 수, 악보 끝 위치, 뒤 쉼표 마디 수)."""
+    b0 = math.floor(first / 4 + 1e-9)
+    lead = max(0, math.floor((4 * b0 - start) / 4 + 1e-6))
+    offset = 4.0 * (lead - b0)
+    bars = math.ceil((last + offset) / 4 - 1e-9)
+    tail = 0 if end is None else max(0, math.floor((end + offset - 4 * bars) / 4 + 1e-6))
+    return offset, lead, 4.0 * (bars + tail), tail
+
+
+def song_beats(grid: np.ndarray, idx0: int, t: float) -> float:
+    """곡 시각 t(초)의 박 위치(idx0 박 = 0)."""
+    return float(np.interp(t, grid, np.arange(len(grid), dtype=float))) - idx0
+
+
+def add_multirests(part, lead: int, tail: int) -> None:
+    """앞·뒤 빈 마디들을 여러 마디 쉼표 하나로 묶는다(두 마디 이상일 때). MusicXML <multiple-rest>, MuseScore가 숫자로 그린다."""
+    import music21 as m21
+
+    ms = list(part.getElementsByClass(m21.stream.Measure))
+    for group in (ms[:lead] if lead >= 2 else [], ms[len(ms) - tail:] if tail >= 2 else []):
+        rests = [r for m in group for r in m.recurse().getElementsByClass(m21.note.Rest)]
+        if len(rests) == len(group):
+            part.insert(0, m21.spanner.MultiMeasureRest(rests))
 
 
 def quantize(notes: list, grid: np.ndarray, idx0: int) -> list[tuple[float, float, list[int]]]:
@@ -180,8 +212,8 @@ def _part(events, name, k, tempo, clef, end):
     return pt.makeNotation()
 
 
-def build_score(notes: list, grid: np.ndarray, idx0: int, tempo: float):
-    """(music21 Score, {"tempo", "key"})."""
+def build_score(notes: list, grid: np.ndarray, idx0: int, tempo: float, dur: float | None = None):
+    """(music21 Score, {"tempo", "key", "chords", "rest_bars_start", "rest_bars_end"}). dur = 곡 길이(초), 주면 곡 처음·끝에 맞춘다."""
     import music21 as m21
 
     rh_notes, lh_notes = split_hands(notes)
@@ -196,15 +228,20 @@ def build_score(notes: list, grid: np.ndarray, idx0: int, tempo: float):
         if abs(on - round(on)) < 1e-6:
             score4[int(round(on)) % 4] += du
     phase = float(int(np.argmax(score4)))
+    start = (song_beats(grid, idx0, 0.0) if dur is not None else 0.0) - phase
+    stop = song_beats(grid, idx0, dur) - phase if dur is not None else None
     first = min(e[0] for e in both) - phase
-    shift = -phase + (4 * np.ceil(-first / 4) if first < 0 else 0)
+    last = max(a + d for a, d, _p in both) - phase
+    offset, lead, end, tail = song_frame(first, last, start, stop)
+    shift = offset - phase
     rh = [(a + shift, d, p) for a, d, p in rh]
     lh = [(a + shift, d, p) for a, d, p in lh]
     k = m21.stream.Stream([m21.note.Note(midi=x.pitch) for x in notes]).analyze("key")
-    end = 4 * np.ceil(max(a + d for a, d, _p in rh + lh) / 4)
     sc = m21.stream.Score()
     upper = _part(rh, "Piano", k, tempo, m21.clef.TrebleClef(), end)
     lower = _part(lh, "Piano", k, tempo, m21.clef.BassClef(), end)
+    for pt in (upper, lower):
+        add_multirests(pt, lead, tail)
     n_chords = _add_chords(upper, rh + lh, k)
     sc.insert(0, upper)
     sc.insert(0, lower)
@@ -213,7 +250,7 @@ def build_score(notes: list, grid: np.ndarray, idx0: int, tempo: float):
     sc.insert(0, m21.metadata.Metadata())
     sc.metadata.title = TITLE
     sc.metadata.composer = COMPOSER
-    return sc, {"tempo": int(round(tempo)), "key": str(k), "chords": n_chords}
+    return sc, {"tempo": int(round(tempo)), "key": str(k), "chords": n_chords, "rest_bars_start": lead, "rest_bars_end": tail}
 
 
 def _add_chords(upper, events, k) -> int:

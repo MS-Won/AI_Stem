@@ -248,3 +248,45 @@ def test_build_score_puts_chord_symbols_above_right_hand(tmp_path):
     import music21 as m21
     figs = [cs.figure for cs in score.recurse().getElementsByClass(m21.harmony.ChordSymbol)][:4]
     assert figs == ["C", "Am", "F", "G"]
+
+
+# --- 곡 처음·끝 맞추기 (12-27 대표: 악기가 늦게 들어오면 악보도 곡 처음부터, 빈 마디는 여러 마디 쉼표로) ---
+
+def test_song_frame_counts_whole_empty_bars_before_first_note_and_after_last():
+    from mrengine.score.notation import song_frame
+    # 첫 음 32박(9번째 마디), 곡 처음 0박, 마지막 음 끝 47.5박, 곡 끝 60박
+    assert song_frame(32.0, 47.5, 0.0, 60.0) == (0.0, 8, 60.0, 3)
+    # 곡 처음이 첫 음 마디 안이면 쉼표 마디 없음, 첫 음이 0보다 앞이면 마디째 민다
+    assert song_frame(-0.1, 15.0, -1.2, None) == (4.0, 0, 20.0, 0)
+    # 첫 박 격자보다 앞(음수)에서 들어와도 곡 처음부터 센다
+    assert song_frame(-8.0, 4.0, -40.0, None) == (40.0, 8, 44.0, 0)
+
+
+def test_build_score_starts_at_song_start_with_multimeasure_rest(tmp_path):
+    import music21 as m21
+    grid = grid_at(60)  # 1박 = 1초
+    notes = [n(32 + i, 48 + (i % 2) * 24, 0.5) for i in range(16)]  # 32초(8마디) 뒤에 피아노가 들어온다
+    score, info = build_score(notes, grid, 0, 60.0, dur=60.0)
+    assert info["rest_bars_start"] == 8 and info["rest_bars_end"] == 3
+    for part in score.parts:
+        ms = list(part.getElementsByClass(m21.stream.Measure))
+        assert len(ms) == 15  # 곡 길이 60박 = 15마디
+        assert not any(m.notes for m in ms[:8]) and ms[8].notes
+    xml = tmp_path / "s.musicxml"
+    score.write("musicxml", fp=str(xml))
+    text = xml.read_text(encoding="utf-8")
+    assert ">8</multiple-rest>" in text and ">3</multiple-rest>" in text
+
+
+def test_build_score_without_song_length_keeps_old_layout():
+    grid = grid_at(60)
+    notes = [n(i, 48 + (i % 2) * 24, 0.5) for i in range(16)]
+    score, info = build_score(notes, grid, 0, 60.0)
+    assert info["rest_bars_start"] == 0 and info["rest_bars_end"] == 0
+
+
+def test_make_piano_score_passes_song_length(tmp_path):
+    out = sound_out(tmp_path, seconds=30.0)  # 80 BPM 클릭, 30초 = 40박 = 10마디
+    late = [n(15.0 + 0.75 * i, 55 + (i % 8), 0.5) for i in range(14)] * 4  # 15초(20박, 5마디)부터
+    report = make_piano_score(out, lambda audio: late, fake_render)
+    assert report["score"]["rest_bars_start"] >= 4
