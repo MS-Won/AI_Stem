@@ -8,11 +8,10 @@ import { localePath, type Lang } from "@/lib/i18n";
 import type { LandingPageContent } from "@/lib/landing-page";
 import { LANDING_EXTRA } from "@/lib/landing-extra";
 import { mrKeyContent, MR_KEY_PATH } from "@/lib/mr-key-page";
-import { mrCopyrightContent, MR_COPYRIGHT_PATH } from "@/lib/mr-copyright-page";
 import { mrMeaningContent, MR_MEANING_PATH } from "@/lib/mr-meaning-page";
 import { weddingMrContent, WEDDING_MR_PATH } from "@/lib/wedding-mr-page";
 
-export type LandingKey = "mrKey" | "drumMr" | "weddingMr" | "bassExtract" | "mrMeaning" | "hymnMr" | "mrCopyright";
+export type LandingKey = "mrKey" | "drumMr" | "weddingMr" | "bassExtract" | "mrMeaning" | "hymnMr";
 
 type Landing = {
   /** 한국어 기준 주소. */
@@ -81,12 +80,6 @@ const BASE_LANDINGS: Record<LandingKey, Landing> = {
     content: hymnMrContent,
     label: { ko: "성가 MR이 없을 때 — 가톨릭 성가·복음성가", en: "Hymn backing tracks" },
   },
-  mrCopyright: {
-    path: MR_COPYRIGHT_PATH,
-    start: "/app",
-    content: mrCopyrightContent,
-    label: { ko: "MR·반주 저작권 Q&A", en: "Instrumental copyright Q&A" },
-  },
 };
 
 /** 페이지마다 고유 절·질문(landing-extra)을 문구 뒤에 붙인 최종 모음. */
@@ -110,6 +103,8 @@ export const NEW_LANDING_KEYS: LandingKey[] = ["weddingMr", "bassExtract", "mrMe
 export type RelatedLink = { href: string; label: string };
 
 const OTHER_LABELS: Record<string, Record<Lang, string>> = {
+  // 12-28 /voice-cut·/stem은 검색 제외라 관련 링크는 같은 기능을 소개하는 홈으로
+  "/": { ko: "보컬 제거 · 악기 분리(Stem) 하러 가기", en: "Vocal remover & stem splitter" },
   "/voice-cut": { ko: "보컬제거 · MR 만들기", en: "Vocal remover · make an instrumental" },
   "/stem": { ko: "악기 분리(Stem) — 5트랙으로 나누기", en: "Stem separation — split into 5 tracks" },
 };

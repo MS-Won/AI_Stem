@@ -18,7 +18,7 @@ function captureFirstTouch(request: NextRequest, response: NextResponse) {
 
 // 요청마다 Supabase 세션 쿠키를 갱신한다.
 export async function proxy(request: NextRequest) {
-  // 첫 접속 언어: 직접 고른 언어(쿠키) → 접속 국가(한국=한국어, 그 밖=영어). 검색엔진 로봇은 옮기지 않는다.
+  // 언어 이동: 직접 고른 언어(쿠키)가 다를 때만(12-28부터 접속 국가로 추측해 옮기지 않음, 대신 안내 띠). 로봇은 옮기지 않는다.
   const bot = isBot(request.headers.get("user-agent"));
   if (!bot) {
     const target = redirectTarget(request.nextUrl.pathname, {

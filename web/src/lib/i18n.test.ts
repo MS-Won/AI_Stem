@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBot, langOfPath, localePath, pickLang, redirectTarget } from "@/lib/i18n";
+import { isBot, langOfPath, localePath, pickLang, redirectTarget, suggestLang } from "@/lib/i18n";
 
 describe("언어 고르기", () => {
   it("직접 고른 언어(쿠키)가 가장 먼저", () => {
@@ -38,7 +38,7 @@ describe("언어별 주소", () => {
     expect(localePath("/en/guides/choir-mr-sounds-empty", "ko")).toBe("/guides/choir-mr-sounds-empty");
     expect(langOfPath("/guides/choir-mr-sounds-empty")).toBe("ko");
     expect(langOfPath("/guidesx")).toBe(null);
-    expect(redirectTarget("/guides/choir-mr-sounds-empty", { country: "US" })).toBe("/en/guides/choir-mr-sounds-empty");
+    expect(redirectTarget("/guides/choir-mr-sounds-empty", { cookie: "en" })).toBe("/en/guides/choir-mr-sounds-empty");
   });
 
   it("작업 화면처럼 영어 주소가 따로 없는 곳은 주소를 바꾸지 않는다", () => {
@@ -56,21 +56,35 @@ describe("언어별 주소", () => {
   });
 });
 
-describe("첫 접속 이동", () => {
-  it("미국에서 한국어 공개 페이지에 오면 영어 주소로", () => {
-    expect(redirectTarget("/voice-cut", { country: "US" })).toBe("/en/voice-cut");
-    expect(redirectTarget("/", { country: "US" })).toBe("/en");
+describe("언어 이동(12-28: 접속 국가로 자동 이동하지 않음, 직접 고른 언어만)", () => {
+  it("직접 고른 언어(쿠키)가 다를 때만 그 언어 주소로", () => {
+    expect(redirectTarget("/voice-cut", { cookie: "en" })).toBe("/en/voice-cut");
+    expect(redirectTarget("/en", { cookie: "ko" })).toBe("/");
+    expect(redirectTarget("/en", { cookie: "en", country: "KR" })).toBe(null);
   });
 
-  it("한국에서 영어 주소에 오면 한국어로, 단 직접 고른 언어는 존중", () => {
-    expect(redirectTarget("/en", { country: "KR" })).toBe("/");
-    expect(redirectTarget("/en", { country: "KR", cookie: "en" })).toBe(null);
+  it("고른 언어가 없으면 접속 국가·브라우저 언어로 옮기지 않는다(구글: 추측으로 자동 이동 금지)", () => {
+    expect(redirectTarget("/voice-cut", { country: "US" })).toBe(null);
+    expect(redirectTarget("/", { country: "US", acceptLanguage: "en-US" })).toBe(null);
+    expect(redirectTarget("/en", { country: "KR" })).toBe(null);
+    expect(redirectTarget("/en", { cookie: "fr", country: "KR" })).toBe(null);
+  });
+
+  it("대신 안내 띠로 다른 언어를 권한다: 고른 언어가 없고 브라우저 언어가 페이지와 다를 때", () => {
+    expect(suggestLang("/mr-key", ["en-US", "en"], null)).toBe("en");
+    expect(suggestLang("/en/mr-key", ["ko-KR"], undefined)).toBe("ko");
+    expect(suggestLang("/en/mr-key", ["en-GB"], null)).toBe(null);
+    expect(suggestLang("/mr-key", ["ko"], null)).toBe(null);
+    expect(suggestLang("/mr-key", ["en-US"], "ko")).toBe(null);
+    expect(suggestLang("/app", ["en-US"], null)).toBe(null);
+    expect(suggestLang("/wedding", ["en-US"], null)).toBe(null);
+    expect(suggestLang("/mr-key", [], null)).toBe(null);
   });
 
   it("이미 맞는 언어거나 작업 화면이면 그대로", () => {
-    expect(redirectTarget("/", { country: "KR" })).toBe(null);
-    expect(redirectTarget("/en/stem", { country: "US" })).toBe(null);
-    expect(redirectTarget("/app", { country: "US" })).toBe(null);
+    expect(redirectTarget("/", { cookie: "ko" })).toBe(null);
+    expect(redirectTarget("/en/stem", { cookie: "en" })).toBe(null);
+    expect(redirectTarget("/app", { cookie: "en" })).toBe(null);
   });
 
   it("검색엔진 로봇은 옮기지 않는다(두 언어 모두 검색에 잡히게)", () => {

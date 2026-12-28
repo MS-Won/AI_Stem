@@ -68,7 +68,7 @@ The further you move from private practice toward public, shared or paid use, th
 - **Use a live accompanist or record your own.** A pianist playing the song, or your own recording, avoids using someone else's sound recording, although the composition rights still apply.
 - **Planning a wedding or a service?** See [wedding song backing tracks](/en/wedding-mr) and [hymn backing tracks](/en/hymn-mr) for practical steps.
 
-For situation-by-situation answers (weddings, church services, choir rehearsals, YouTube covers and livestreams), see our [backing track copyright Q&A](/en/mr-copyright).
+For situation-by-situation answers (weddings, church services, choir rehearsals, YouTube covers and livestreams), see "Situation by situation" and "Frequently asked questions" below.
 
 ## How this applies to Ladida Lab
 
@@ -80,6 +80,82 @@ For situation-by-situation answers (weddings, church services, choir rehearsals,
 - We don't offer extraction from video or streaming links, which usually breaks those services' terms.
 
 If you are a rights holder and believe your work is being used without permission, see our [copyright notice](/en/copyright) for how to send a request. Our [terms of service](/en/terms) set out the rules for uploads in full.
+
+## Check your own situation in three steps
+
+1. **Has protection expired?** Songs are typically protected for decades after the songwriter's death (70 years in Korea, the US and the EU), and recordings separately. An old song can still sit inside a recent, protected recording or arrangement.
+2. **What will you use it for?** Private practice, group rehearsal, public performance, posting or streaming, sharing the file, selling: the further down that list, the more likely you need permission.
+3. **Do you already have permission?** If you bought an official instrumental, read its licence. If you perform at a church, school or venue, check what its licences actually cover. When in doubt, ask the rights holders or a lawyer.
+
+## Situation by situation: practising, performing, posting online
+
+### Practising
+
+- Using an instrumental for practice at home is generally the lowest-risk use, but the rules differ. Korea, for example, allows non-commercial copying for personal or household use; the US has no general personal-use exception and relies on case-by-case fair use.
+- Group rehearsals (choirs, bands, worship teams) are less clear, because personal-use exceptions are often limited to individuals and households. Handing the file to members can count as copying and distribution.
+- Personal-use rules usually assume a lawfully obtained source. A backing track made from a pirated file can be a problem even for practice.
+
+### Performing: weddings, church services, concerts, contests
+
+- Some countries have exceptions for non-profit performances with no admission charge and unpaid performers. These usually cover performing the song, not making or copying a backing track from someone else's recording.
+- Venues, churches, schools and contest organisers often hold licences. Ask the venue or organiser what backing tracks are allowed before the day.
+- The safest options are an official instrumental used within its licence terms, or a live accompanist.
+
+### Posting online: YouTube, Instagram, livestreams
+
+- A cover needs permission for the song. Platforms such as YouTube have deals that cover some composition uses, but they often don't cover the original sound recording.
+- Singing over a vocal-removed version of the original puts the original recording in your video, so automated systems such as Content ID may send revenue to the rights holder or block the video.
+- A backing track you recorded yourself, or an official instrumental licensed for online use, is much safer.
+
+## Frequently asked questions
+
+### Can I play a backing track on a livestream (YouTube Live, Twitch)?
+
+It depends on the platform and the rights holders. Some platforms have licences with music rights organisations for certain uses of songs, but what they cover differs by platform and country, and they don't necessarily cover the original sound recording. A vocal-removed version of the original still contains that recording, so it can be detected automatically and the stream or replay may be muted, claimed or blocked. Check the platform's music policy, or use a backing track whose licence covers streaming. A backing track you recorded yourself avoids using someone else's recording, but the song itself is still protected.
+
+### Can I record a karaoke backing track and use it as my instrumental?
+
+A karaoke track is a separate recording made by the karaoke company, so it carries that company's recording rights on top of the song's copyright. Unlike private practice, using a recorded karaoke track in a video or sharing it as a file usually needs permission from the rights holders.
+
+### If I remove the vocals with AI, do I own the instrumental?
+
+No. Removing vocals or changing the key modifies the original recording; it doesn't create new rights for you. The composition and recording rights stay with the original owners.
+
+### Can I use an instrumental I made to practise at home?
+
+Private practice from a lawfully obtained copy is generally the lowest-risk use. Some countries, such as Korea, explicitly allow non-commercial personal copying; others, such as the US, have no general exception, so check the rules where you live.
+
+### Can I share a backing track with my choir or band?
+
+Be careful. Group use can fall outside personal-use exceptions, and sending the file to members can count as copying and distribution. Buying an official track with a group licence, or asking the rights holders, is safer.
+
+### Can I play a backing track at a wedding or church service?
+
+Some countries exempt non-profit, free performances, but that doesn't always cover playing a track made from someone else's recording. Check the venue's or church's licences, or use an official instrumental with clear terms.
+
+### Can I post a YouTube cover over a vocal-removed track?
+
+It's risky. The original recording is still in the track, so Content ID may claim the revenue or block the video, and you may need permission for both the song and the recording. Use your own recording or an official instrumental licensed for online use.
+
+### Is crediting the original artist enough?
+
+No. Credit is courteous, but it doesn't replace permission. If a use needs permission, it still needs it with credit.
+
+### Is there a safe number of seconds I can use?
+
+No. There is no universal safe length; even short uses can need permission depending on the situation.
+
+### Are backing tracks of old hymns, classical pieces or folk songs free?
+
+The song itself may be out of protection, but recent recordings and new arrangements are protected separately. If you removed the vocals from a modern recording, that recording's rights still apply.
+
+### Can I sell or upload the instrumental files I made?
+
+Usually not. Selling or sharing a backing track made from the original needs permission from both the song and the recording rights holders.
+
+### How should I use results from Ladida Lab?
+
+Only upload audio you have the right to use, and unless you have wider permission, keep the results for personal practice. There is no public sharing feature, and uploads and results are deleted automatically after 24 hours.
 
 ## The bottom line
 

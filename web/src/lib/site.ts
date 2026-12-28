@@ -28,7 +28,10 @@ export const SITE_DESCRIPTION =
   "AI 보컬제거로 MR 만들기. 보컬과 함께 비어 버린 반주를 원곡에서 복구해 고퀄리티 Stem을 만듭니다. 그래서 합창곡도 꽉 찬 MR로. 지금은 Beta — 로그인 없이 무료.";
 
 /** sitemap에 싣는 공개 페이지(개인 작업 화면 /app/..., 관리 화면은 뺀다). */
-export const PUBLIC_PATHS = ["/", "/voice-cut", "/stem", "/score", "/balance", "/mr-key", "/drum-mr", "/wedding-mr", "/bass-extract", "/mr-meaning", "/hymn-mr", "/mr-copyright", "/terms", "/privacy", "/copyright"];
+/** 12-28 검색 제외(얇은 페이지): 준비 중 /balance, 본문이 짧은 도구 소개 /stem·/voice-cut(홈과 같은 검색어). 링크는 그대로 따라가게 둔다. */
+export const NOINDEX_PATHS = ["/voice-cut", "/stem", "/balance"];
+
+export const PUBLIC_PATHS = ["/", "/voice-cut", "/stem", "/score", "/balance", "/mr-key", "/drum-mr", "/wedding-mr", "/bass-extract", "/mr-meaning", "/hymn-mr", "/terms", "/privacy", "/copyright"];
 
 /** 네이버 서치어드바이저 소유 확인(HTML 태그 방식, 2026-12-03). 지우면 확인이 풀린다. */
 export const NAVER_SITE_VERIFICATION = "93214f8700a510bf0630deb7abf876e43b1d1326";

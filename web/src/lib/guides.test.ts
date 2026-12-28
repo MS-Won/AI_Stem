@@ -100,12 +100,17 @@ describe("가이드 글", () => {
     const en = readFileSync(guideFile(g.slug, "en"), "utf-8").replace(/\r\n/g, "\n");
     expect(en.startsWith("> **In short**\n>\n> - **Short answer: usually, yes.**")).toBe(true);
     expect(en).toContain("## Is instrumental music copyright-free?");
-    expect(en).toContain("(/en/mr-copyright)");
+    // 12-28 /mr-copyright Q&A를 이 글로 합침(같은 검색어를 두고 두 페이지가 경쟁)
+    expect(en).not.toContain("/mr-copyright");
+    expect(en).toContain("## Situation by situation: practising, performing, posting online");
+    expect(en).toContain("## Frequently asked questions");
     expect(en).toContain("(/en/wedding-mr)");
     expect(en).toContain("(/en/hymn-mr)");
     const ko = readFileSync(guideFile(g.slug, "ko"), "utf-8");
     expect(ko).toContain("**짧은 답: 대부분 있습니다.**");
-    expect(ko).toContain("(/mr-copyright)");
+    expect(ko).not.toContain("/mr-copyright");
+    expect(ko).toContain("## 상황별 답: 연습·공연·온라인");
+    expect(ko).toContain("## 자주 묻는 질문");
     expect(ko).toContain("(/wedding-mr)");
   });
 });
