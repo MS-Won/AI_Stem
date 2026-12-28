@@ -3,6 +3,8 @@
 지난 기록: `docs/company/archive/STATE-2026-12-14.md`, 끝난 할 일: `docs/company/archive/todo-done-2026-12-14.md`
 
 ## 지금 상태 (12-15)
+- **12-28 구글 노출 0 정밀 진단 → 1차 조치 배포**(`5522859`): 색인·크롤링·제재는 정상, 사이트 전체 순위 하락(외부 링크 0). 얇은 페이지 3개(/balance·/stem·/voice-cut) noindex, /mr-copyright를 가이드로 합치고 308, 국가 기반 언어 자동 이동 → 안내 띠. 기록 `docs/company/marketing/search/2026-12-28.md`.
+- **12-28 마케팅 자동화 계획서 제출, 대표 승인 대기**: `docs/superpowers/specs/2026-12-28-marketing-automation-design.md` (매일 진단 → 주 2회 글 → 7·14·28일 재진단 → 금 보고).
 - **12-26 Score 독립 진입·코드 표시 배포 완료**(대표 승인 → 마이그레이션 → 워커 재시작 → push, 실제 악보 작업 확인). **12-27 드럼 악보 1차 보고**: 우리 CRNN(CC BY 데이터로 직접 학습) 시험지 F1 0.899(분리 뒤), 실제 곡 5곡 악보·청취 화면 → 대표 청취 판정 대기(`docs/company/research/2026-12-26-drum-transcription.md`). 12-26 내용: 작업 종류 `score` 신설(`/score` → `/app?tool=score`, 제목 '피아노 악보 만들기'), 악보 종류 고르기(피아노만), 악보 작업은 드럼·베이스 트랙을 만들지 않음, Sound 작업은 악보를 안 만들고 Score 링크만, 피아노 악보 위 코드 기호.
 - **/wedding 배포**(홈·올리기·조정·완성본·받기). 로컬 실제 흐름 확인: 올리기 → 보컬 제거 → 키 −2·페이드 → 완성본 4파일 받기 링크까지 정상. sitemap에 /wedding(한국어만). 워커 재시작(페이드 인 반영).
 - 코드 `web/src/app/(ko)/wedding/`, 로직 `web/src/lib/wedding.ts`, 시안→코드 `python web/scripts/wedding-from-mockup.py`(홈 HTML·CSS 다시 만듦).
