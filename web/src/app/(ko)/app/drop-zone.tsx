@@ -32,6 +32,7 @@ export function DropZone({
   const [over, setOver] = useState(false);
   const [picked, setPicked] = useState<File | null>(null);
   const [crowd, setCrowd] = useState(false); // 관객 소리 지우기(12-14): 라이브 곡용 선택. 기본 꺼짐
+  const [scoreKinds, setScoreKinds] = useState<Record<ScoreKind, boolean>>({ piano: true, drums: true }); // 악보 종류(12-27)
   const noCredits = !unlimited && credits < 1;
   const [message, setMessage] = useState<string | null>(noCredits ? t.errors.noCredits : null);
   const disabled = busy || noCredits;
@@ -70,6 +71,7 @@ export function DropZone({
           p_original_name: originalName,
           p_tool: tool,
           p_crowd: tool === "score" ? false : crowd,
+          p_score_kinds: (Object.keys(scoreKinds) as ScoreKind[]).filter((k) => scoreKinds[k]),
         });
         if (!r.error) saveNames(rememberNames(loadNames(), [{ id: jobId, original_name: originalName }]));
         return r;
@@ -85,7 +87,7 @@ export function DropZone({
 
   return (
     <div className="flex flex-col gap-3">
-      {tool === "score" && <ScorePicker t={t.drop} />}
+      {tool === "score" && <ScorePicker t={t.drop} on={scoreKinds} setOn={setScoreKinds} disabled={busy} />}
       <label
         htmlFor="file"
         onDragOver={(e) => {
@@ -178,12 +180,20 @@ function startLabel(tool: AppTool, t: Dict["drop"]): string {
 
 type ScoreKind = "piano" | "drums";
 
-/** 악보 종류 고르기(대표 12-26, 12-27 선택 해제 가능하게 수정). 피아노·드럼은 곡에 없으면 건너뛰고, 나머지는 준비 중.
- * 최소 하나는 선택돼 있어야 해서 마지막 하나는 끌 수 없다. (아직 선택 결과를 작업에 반영하지 않는다 — 지금 엔진은
- * 항상 둘 다 만듦. 실제로 고른 것만 만들게 하는 건 별도 과제, todo.md 참고.) */
-function ScorePicker({ t }: { t: Dict["drop"] }) {
-  const [on, setOn] = useState<Record<ScoreKind, boolean>>({ piano: true, drums: true });
-
+/** 악보 종류 고르기(대표 12-26, 12-27 선택 해제 가능하게·실제 작업에 반영되게 수정). 피아노·드럼은 곡에 없으면
+ * 건너뛰고, 나머지는 준비 중. 최소 하나는 선택돼 있어야 해서 마지막 하나는 끌 수 없다. 고른 것만 create_job에
+ * 실려 가서, 엔진도 고른 악보만 만든다(worker/main.py score_stem_tracks). */
+function ScorePicker({
+  t,
+  on,
+  setOn,
+  disabled,
+}: {
+  t: Dict["drop"];
+  on: Record<ScoreKind, boolean>;
+  setOn: (update: (prev: Record<ScoreKind, boolean>) => Record<ScoreKind, boolean>) => void;
+  disabled: boolean;
+}) {
   function toggle(kind: ScoreKind) {
     setOn((prev) => {
       const next = !prev[kind];
@@ -213,6 +223,7 @@ function ScorePicker({ t }: { t: Dict["drop"] }) {
               type="checkbox"
               checked={on[kind]}
               onChange={() => toggle(kind)}
+              disabled={disabled}
               className="h-4 w-4 accent-[var(--accent)]"
             />
             {name}

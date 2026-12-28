@@ -13,8 +13,9 @@ from mrengine.worker.store import Job
 
 
 def _job(row: dict) -> Job:
+    kinds = row.get("score_kinds") or ["piano", "drums"]
     return Job(id=row["id"], user_id=row["user_id"], input_path=row["input_path"], original_name=row["original_name"],
-               tool=row.get("tool") or "mr", crowd=bool(row.get("crowd")))
+               tool=row.get("tool") or "mr", crowd=bool(row.get("crowd")), score_kinds=tuple(kinds))
 
 
 def _key_request(row: dict) -> KeyRequest:

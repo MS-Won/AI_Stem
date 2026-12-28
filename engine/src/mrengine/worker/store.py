@@ -16,6 +16,7 @@ class Job:
     original_name: str
     tool: str = "mr"  # 'mr' 보컬 제거, 'stem' 악기 분리(보컬 제거에선 Stem을 만들지 않는다, 12-13)
     crowd: bool = False  # 사용자가 '관객 소리 지우기'를 골랐다(12-14, 라이브 곡용 선택 기능)
+    score_kinds: tuple[str, ...] = ("piano", "drums")  # 악보 작업이 고른 악보 종류(12-27). score가 아닌 작업엔 안 씀
 
 
 class JobStore(Protocol):

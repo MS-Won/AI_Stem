@@ -194,7 +194,8 @@ def process_one(
         inp = work / f"input{ext}"
         store.download_input(job.input_path, inp)
         log.info("처리 시작 %s", job.id)  # 원래 파일 이름은 로그에 남기지 않는다(처리방침 24시간 약속)
-        report = engine(inp, work / "out", lambda: _canceled(store, job.id), tool=job.tool, crowd=job.crowd)
+        report = engine(inp, work / "out", lambda: _canceled(store, job.id), tool=job.tool, crowd=job.crowd,
+                        score_kinds=job.score_kinds)
         if _canceled(store, job.id):
             raise JobCanceled()
         _make_previews(work / "out")

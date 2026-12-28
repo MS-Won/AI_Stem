@@ -9,7 +9,7 @@ def job(i):
     return Job(id=f"j-{i}", user_id="u", input_path=f"u/j-{i}/input.mp3", original_name="a.mp3")
 
 
-def ok_engine(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+def ok_engine(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
     out.mkdir(parents=True, exist_ok=True)
     for n in ["mr_restored.mp3", "mr_restored.wav", "mr_baseline.mp3", "vocals.mp3", "report.json"]:
         (out / n).write_bytes(b"x")
@@ -212,6 +212,15 @@ def test_supabase_job_reads_crowd():
     assert _job({**row, "crowd": True}).crowd is True
 
 
+def test_supabase_job_reads_score_kinds():
+    """대표 12-27: 고른 악보 종류. 값이 없으면(예전 작업) 기본값(둘 다)으로."""
+    from mrengine.worker.supabase_store import _job
+
+    row = {"id": "j", "user_id": "u", "input_path": "u/j/input.mp3", "original_name": "a.mp3"}
+    assert _job(row).score_kinds == ("piano", "drums")
+    assert _job({**row, "score_kinds": ["piano"]}).score_kinds == ("piano",)
+
+
 def test_load_instruments_only_piano_now(tmp_path, monkeypatch):
     """현악 트랙은 뺀다(12-13 대표: 솔로로 들으면 일렉기타가 나오고 현악 대부분은 '그 밖'에 있음)."""
     from mrengine import instruments
@@ -229,7 +238,7 @@ def test_engine_makes_piano_score_only_for_score_jobs(tmp_path, monkeypatch, too
 
     monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: {"ok": True})
     calls = []
-    run = make_engine(["sep"], "cfg", score=lambda out: calls.append(out) or {"score": {"pages": 1}})
+    run = make_engine(["sep"], "cfg", score=lambda out, kinds: calls.append(out) or {"score": {"pages": 1}})
     rep = run(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool=tool)
     assert (calls == [tmp_path / "o"]) is wants_score
     assert ("score" in rep) is wants_score
@@ -243,7 +252,7 @@ def test_engine_score_failure_keeps_job(tmp_path, monkeypatch):
     (tmp_path / "o" / "score").mkdir(parents=True)
     (tmp_path / "o" / "score" / "half.pdf").write_bytes(b"x")
 
-    def boom(out):
+    def boom(out, kinds):
         raise RuntimeError("gpu oom")
 
     rep = make_engine(["sep"], "cfg", score=boom)(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool="score")
@@ -257,7 +266,7 @@ def test_engine_skips_score_when_canceled(tmp_path, monkeypatch):
 
     monkeypatch.setattr(pipeline, "run_pipeline", lambda *a, **k: {"ok": True})
     calls = []
-    run = make_engine(["sep"], "cfg", score=lambda out: calls.append(out) or {})
+    run = make_engine(["sep"], "cfg", score=lambda out, kinds: calls.append(out) or {})
     run(tmp_path / "i.mp3", tmp_path / "o", lambda: True, tool="score")
     assert calls == []
 
@@ -280,7 +289,7 @@ def test_score_job_writes_only_score_tracks_and_drops_other(tmp_path, monkeypatc
     monkeypatch.setattr(pipeline, "run_pipeline", fake)
     seen = []
     run = make_engine(["sep"], "cfg", splitter="SP", instruments="IN", crowd=lambda: "CR",
-                      score=lambda o: seen.append((o / "other.mp3").exists()) or {"score": {"pages": 1}})
+                      score=lambda o, kinds: seen.append((o / "other.mp3").exists()) or {"score": {"pages": 1}})
     rep = run(tmp_path / "i.mp3", out, lambda: False, tool="score", crowd=True)
     assert got["stem_tracks"] == ("piano", "other", "drums")
     assert got["crowd"] is None  # 악보 작업은 관객 소리 지우기를 쓰지 않는다
@@ -314,7 +323,7 @@ def test_score_job_splits_drums_for_drum_score_but_does_not_upload_them(tmp_path
         return {"ok": True}
 
     monkeypatch.setattr(pipeline, "run_pipeline", fake_pipeline)
-    run = make_engine(["sep"], "cfg", score=lambda out: {})
+    run = make_engine(["sep"], "cfg", score=lambda out, kinds: {})
     run(tmp_path / "i.mp3", tmp_path / "o", lambda: False, tool="score")
     assert "drums" in seen["stem_tracks"] and "piano" in seen["stem_tracks"]
     assert (tmp_path / "o" / "piano.mp3").exists()
@@ -340,3 +349,56 @@ def test_score_maker_keeps_drum_score_when_piano_fails(tmp_path, monkeypatch):
     rep = lazy_score_maker(tmp_path, loader=lambda: "tk", drum_loader=lambda: "adt")(out)
     assert rep == {"score_skipped": "error", "score_drums": {"pages": 1}}
     assert not (out / "score" / "score_piano.pdf").exists()  # 반쯤 만든 피아노 악보만 지운다
+
+
+@pytest.mark.parametrize(
+    "kinds, want_piano, want_drums",
+    [(("piano", "drums"), True, True), (("piano",), True, False), (("drums",), False, True)],
+)
+def test_score_maker_only_runs_chosen_kinds(tmp_path, monkeypatch, kinds, want_piano, want_drums):
+    """대표 12-27: 고르지 않은 악보는 모델을 아예 안 돌린다(처리 시간 절약)."""
+    import mrengine.score as S
+    from mrengine.score import render
+    from mrengine.worker.main import lazy_score_maker
+
+    monkeypatch.setattr(render, "musescore_path", lambda: tmp_path / "mscore.exe")
+    called = {"piano": False, "drums": False}
+    monkeypatch.setattr(S, "make_piano_score", lambda out, tr, rd: called.__setitem__("piano", True) or {"score": {}})
+    monkeypatch.setattr(S, "make_drum_score", lambda out, tr, rd: called.__setitem__("drums", True) or {"score_drums": {}})
+    out = tmp_path / "o"
+    out.mkdir()
+    lazy_score_maker(tmp_path, loader=lambda: "tk", drum_loader=lambda: "adt")(out, kinds)
+    assert called["piano"] is want_piano
+    assert called["drums"] is want_drums
+
+
+@pytest.mark.parametrize(
+    "kinds, want_tracks",
+    [(("piano", "drums"), ("piano", "other", "drums")), (("piano",), ("piano", "other")), (("drums",), ("drums",))],
+)
+def test_score_stem_tracks_matches_chosen_kinds(kinds, want_tracks):
+    from mrengine.worker.main import score_stem_tracks
+
+    assert score_stem_tracks(kinds) == want_tracks
+
+
+def test_score_job_only_splits_tracks_for_chosen_kinds(tmp_path, monkeypatch):
+    """대표 12-27: 드럼을 고르지 않으면 드럼 스템도 만들지 않는다(피아노만 고른 경우)."""
+    from mrengine import pipeline
+    from mrengine.worker.main import make_engine
+
+    out = tmp_path / "o"
+    got = {}
+
+    def fake(*a, **k):
+        got.update(k)
+        out.mkdir(parents=True, exist_ok=True)
+        for n in ("piano.mp3", "other.mp3"):
+            (out / n).write_bytes(b"x")
+        return {"ok": True}
+
+    monkeypatch.setattr(pipeline, "run_pipeline", fake)
+    run = make_engine(["sep"], "cfg", score=lambda o, kinds: {"score": {"pages": 1}})
+    rep = run(tmp_path / "i.mp3", out, lambda: False, tool="score", score_kinds=("piano",))
+    assert got["stem_tracks"] == ("piano", "other")
+    assert rep["score"] == {"pages": 1}

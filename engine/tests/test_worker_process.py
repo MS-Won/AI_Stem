@@ -15,7 +15,7 @@ def make_job(job_id="j-1", name="song.mp3", ext="mp3"):
 
 
 def fake_engine(seen: list | None = None, wav_seconds: float = 0.0):
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         if seen is not None:
             seen.append(inp)
         out.mkdir(parents=True, exist_ok=True)
@@ -32,7 +32,7 @@ def fake_engine(seen: list | None = None, wav_seconds: float = 0.0):
 
 
 def failing_engine(exc):
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         raise exc
 
     return run
@@ -153,7 +153,7 @@ def test_canceled_job_is_not_uploaded_or_completed(tmp_path):
 def test_engine_canceled_midway_is_not_failed(tmp_path):
     from mrengine.pipeline import JobCanceled
 
-    def run(inp, out, should_stop, tool="mr", crowd=False):
+    def run(inp, out, should_stop, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         assert should_stop() is True  # 워커가 저장소의 취소 상태를 엔진에 넘긴다
         raise JobCanceled()
 
@@ -169,7 +169,7 @@ ANALYSIS = {"schema_version": 1, "file_info": {"format": "mp3"}, "quality": {"ch
 def engine_with_analysis(base=None):
     base = base or fake_engine()
 
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         rep = base(inp, out, should_stop)
         return {**rep, "analysis": dict(ANALYSIS)}
 
@@ -207,7 +207,7 @@ STEM_KEYS = {"drums_mp3", "bass_mp3", "other_mp3"}
 def stem_engine(report=None):
     base = fake_engine()
 
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         rep = base(inp, out, should_stop)
         for n in ["drums.mp3", "bass.mp3", "other.mp3"]:
             (out / n).write_bytes(b"x")
@@ -269,7 +269,7 @@ def test_missing_stem_files_are_optional(tmp_path):
 def test_engine_stem_skip_reason_is_kept(tmp_path):
     store = FakeStore([make_job()])
 
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         return {**fake_engine()(inp, out, should_stop), "stems_skipped": "engine_error"}
 
     process_one(store, run, tmp_path)
@@ -287,7 +287,7 @@ def test_mr_upload_error_still_fails_job(tmp_path):
 def test_piano_strings_uploaded_when_present(tmp_path):
     base = fake_engine()
 
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         rep = base(inp, out, should_stop)
         for n in ["drums.mp3", "bass.mp3", "piano.mp3", "strings.mp3", "other.mp3"]:
             (out / n).write_bytes(b"x")
@@ -306,7 +306,7 @@ def test_process_one_passes_job_tool_to_engine(tmp_path):
     seen = []
     base = fake_engine()
 
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         seen.append(tool)
         return base(inp, out, should_stop)
 
@@ -323,7 +323,7 @@ def test_process_one_passes_job_crowd_to_engine(tmp_path):
     seen = []
     base = fake_engine()
 
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         seen.append(crowd)
         return base(inp, out, should_stop)
 
@@ -341,7 +341,7 @@ def test_process_one_passes_job_crowd_to_engine(tmp_path):
 def test_crowd_track_uploaded_when_present(tmp_path):
     base = fake_engine()
 
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         rep = base(inp, out, should_stop)
         (out / "crowd.mp3").write_bytes(b"x")
         return rep
@@ -380,7 +380,7 @@ SCORE_FILES = ["score_piano.pdf", "score_piano.musicxml", "score_piano.mid", "sc
 def score_engine():
     base = stem_engine()
 
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         rep = base(inp, out, should_stop)
         (out / "score").mkdir()
         for n in SCORE_FILES:
@@ -431,7 +431,7 @@ DRUM_FILES = ["score_drums.pdf", "score_drums.musicxml", "score_drums.mid", "sco
 def score_engine_with_drums():
     base = score_engine()
 
-    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False):
+    def run(inp, out, should_stop=lambda: False, tool="mr", crowd=False, score_kinds=("piano", "drums")):
         rep = base(inp, out, should_stop)
         for n in DRUM_FILES:
             (out / "score" / n).write_bytes(b"x")

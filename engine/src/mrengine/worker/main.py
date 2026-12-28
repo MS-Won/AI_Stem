@@ -179,9 +179,13 @@ def build_engine(tmp_root: Path) -> EngineFn:
     return make_engine(separators, cfg, splitter, instruments, crowd, score)
 
 
-def lazy_score_maker(tmp_root: Path, loader=None, drum_loader=None) -> Callable[[Path], dict]:
+SCORE_KINDS_DEFAULT = ("piano", "drums")
+
+
+def lazy_score_maker(tmp_root: Path, loader=None, drum_loader=None) -> Callable[[Path, tuple[str, ...]], dict]:
     """피아노·드럼 악보 만들기(Ladida Score 1차 12-23, 드럼 12-27). 채보 모델은 첫 악보 작업 때 불러와 계속 쓴다.
-    MuseScore가 없으면 건너뛴다(작업은 그대로 완료). 한쪽이 실패해도 다른 쪽 악보는 남긴다."""
+    MuseScore가 없으면 건너뛴다(작업은 그대로 완료). 한쪽이 실패해도 다른 쪽 악보는 남긴다.
+    kinds에 없는 쪽은 아예 만들지 않는다(대표 12-27: 고른 악보만 — 모델을 돌리지 않아 처리 시간도 준다)."""
     box: dict = {}
 
     def guarded(key: str, name: str, out: Path, fn) -> dict:
@@ -193,7 +197,7 @@ def lazy_score_maker(tmp_root: Path, loader=None, drum_loader=None) -> Callable[
                 f.unlink(missing_ok=True)
             return {f"{key}_skipped": "error"}
 
-    def make(out: Path) -> dict:
+    def make(out: Path, kinds: tuple[str, ...] = SCORE_KINDS_DEFAULT) -> dict:
         import mrengine.score as S
         from mrengine.score.render import musescore_path, render_musescore
 
@@ -222,27 +226,42 @@ def lazy_score_maker(tmp_root: Path, loader=None, drum_loader=None) -> Callable[
                     box["drums"] = drum_loader()
             return box["drums"]
 
-        rep = guarded("score", S.NAME, out, lambda: S.make_piano_score(out, piano_model(), rend))
-        rep.update(guarded("score_drums", S.DRUM_NAME, out, lambda: S.make_drum_score(out, drum_model(), rend)))
+        rep: dict = {}
+        if "piano" in kinds:
+            rep.update(guarded("score", S.NAME, out, lambda: S.make_piano_score(out, piano_model(), rend)))
+        if "drums" in kinds:
+            rep.update(guarded("score_drums", S.DRUM_NAME, out, lambda: S.make_drum_score(out, drum_model(), rend)))
         return rep
 
     return make
 
 
-SCORE_TRACKS = ("piano", "other", "drums")  # 악보 작업이 쓰는 트랙(그 밖은 D 방식용, 드럼은 드럼 악보용: 둘 다 올리지 않음)
+# 악보 종류별로 필요한 스템(그 밖은 피아노 D 방식 재료라 피아노를 고를 때만 필요).
+_SCORE_KIND_TRACKS: dict[str, tuple[str, ...]] = {"piano": ("piano", "other"), "drums": ("drums",)}
+
+
+def score_stem_tracks(kinds: tuple[str, ...]) -> tuple[str, ...]:
+    """고른 악보 종류에 필요한 스템만(대표 12-27: 고르지 않은 쪽 모델은 아예 돌리지 않음)."""
+    out: list[str] = []
+    for k in kinds:
+        out.extend(_SCORE_KIND_TRACKS.get(k, ()))
+    return tuple(out)
 
 
 def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None, score=None) -> EngineFn:
     """작업 종류별 엔진. 보컬 제거(mr)는 MR·보컬만, 악기 분리(stem)일 때만 Stem 트랙을 만든다(대표 12-13: 낭비).
     crowd는 관객 제거기를 돌려주는 함수(처음 쓸 때 로드). 작업이 '관객 소리 지우기'를 골랐을 때만 쓴다(12-14).
-    score는 결과 폴더로 피아노 악보를 만드는 함수. 악보 작업(score)일 때만, 실패해도 작업은 완료(12-26: 메뉴마다
-    그 메뉴의 결과만). 악보 작업도 드럼·베이스 분리는 내부에서 돌리지만(피아노 추출 입력·D 방식) 피아노·그 밖만
-    쓰고, 그 밖은 악보를 만든 뒤 지운다."""
+    score는 (결과 폴더, 고른 악보 종류)로 악보를 만드는 함수. 악보 작업(score)일 때만, 실패해도 작업은 완료
+    (12-26: 메뉴마다 그 메뉴의 결과만). 악보 작업은 고른 종류에 필요한 트랙만 내부에서 분리하고(피아노=피아노+그 밖,
+    D 방식 재료 / 드럼=드럼), 쓰고 난 그 밖·드럼은 악보를 만든 뒤 지운다."""
     from mrengine import pipeline
 
     load_crowd = crowd
 
-    def run(inp: Path, out: Path, should_stop, tool: str = "mr", crowd: bool = False) -> dict:
+    def run(
+        inp: Path, out: Path, should_stop, tool: str = "mr", crowd: bool = False,
+        score_kinds: tuple[str, ...] = SCORE_KINDS_DEFAULT,
+    ) -> dict:
         is_score = tool == "score"
         split = tool in ("stem", "score")
         crowd_on = crowd and not is_score
@@ -250,12 +269,12 @@ def make_engine(separators, cfg, splitter=None, instruments=None, crowd=None, sc
         report = pipeline.run_pipeline(inp, out, separators, cfg, should_stop=should_stop,
                                        stem_splitter=splitter if split else None,
                                        instruments=instruments if split else None, crowd=remover,
-                                       stem_tracks=SCORE_TRACKS if is_score else None)
+                                       stem_tracks=score_stem_tracks(score_kinds) if is_score else None)
         if crowd_on and remover is None:
             report["crowd_skipped"] = "model_unavailable"
         if is_score and score is not None and not should_stop():
             try:
-                report.update(score(out))
+                report.update(score(out, score_kinds))
             except Exception:  # 악보가 실패해도 MR·피아노 트랙은 완료: 반쯤 만든 파일을 지운다
                 log.warning("피아노 악보 만들기 실패(작업은 완료)", exc_info=True)
                 shutil.rmtree(Path(out) / "score", ignore_errors=True)
