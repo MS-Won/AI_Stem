@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
         destination: "/?utm_source=youtube&utm_medium=shorts&utm_campaign=beta",
         permanent: false,
       },
+      // 12-28 MR 저작권 Q&A를 가이드로 합침(두 페이지가 같은 검색어로 경쟁). 옛 주소의 검색 신호를 가이드로 넘긴다.
+      { source: "/mr-copyright", destination: "/guides/instrumental-version-copyright", permanent: true },
+      { source: "/en/mr-copyright", destination: "/en/guides/instrumental-version-copyright", permanent: true },
       {
         source: "/ywd",
         destination: "/wedding?utm_source=youtube&utm_medium=shorts&utm_campaign=wedding",

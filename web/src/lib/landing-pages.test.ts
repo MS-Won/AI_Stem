@@ -7,6 +7,7 @@ import { LANDINGS, LANDING_KEYS, startHref, NEW_LANDING_KEYS, footerLandingLinks
 import { faqJsonLd } from "@/lib/landing-page";
 import { pageMetadata } from "@/lib/page-meta";
 import { LANDING_EXTRA, LANDING_UPDATED } from "@/lib/landing-extra";
+import nextConfig from "../../next.config";
 
 const all = (k: LandingKey, lang: "ko" | "en" = "ko") => JSON.stringify(LANDINGS[k].content(lang));
 
@@ -131,58 +132,18 @@ describe("페이지별 내용", () => {
   });
 });
 
-describe("MR·반주 저작권 Q&A(/mr-copyright, 12-12)", () => {
-  const k = "mrCopyright" as const;
-
-  it("두 언어 주소·sitemap·메타", () => {
-    expect(LANDINGS[k].path).toBe("/mr-copyright");
+describe("MR 저작권 Q&A(/mr-copyright)는 가이드로 합침(12-28)", () => {
+  it("검색용 페이지 목록·sitemap에서 빠지고, 옛 주소는 가이드로 영구 이동", async () => {
+    expect(Object.keys(LANDINGS)).not.toContain("mrCopyright");
     const urls = sitemap().map((e) => e.url);
-    expect(urls).toContain("https://ladidalab.com/mr-copyright");
-    expect(urls).toContain("https://ladidalab.com/en/mr-copyright");
-    expect(pageMetadata(k, "en").alternates?.canonical).toBe("/en/mr-copyright");
+    expect(urls.some((u) => u.includes("/mr-copyright"))).toBe(false);
+    const rules = await nextConfig.redirects!();
+    expect(rules).toContainEqual({ source: "/mr-copyright", destination: "/guides/instrumental-version-copyright", permanent: true });
+    expect(rules).toContainEqual({ source: "/en/mr-copyright", destination: "/en/guides/instrumental-version-copyright", permanent: true });
   });
 
-  it("12-14 역할 분담: 일반 질문(저작권 있나?)은 가이드, Q&A는 상황별(결혼식·교회·유튜브·라이브 방송)", () => {
-    const en = LANDINGS[k].content("en");
-    const ko = LANDINGS[k].content("ko");
-    const qs = en.faq.map((f) => f.q.toLowerCase());
-    expect(en.title).toBe("Backing Track Copyright Q&A: Weddings, Church, YouTube Covers");
-    expect(qs).not.toContain("are instrumental versions of songs copyrighted?");
-    expect(qs).not.toContain("is instrumental music copyright free?");
-    expect(qs[0]).toContain("livestream");
-    expect(qs.some((q) => q.includes("youtube"))).toBe(true);
-    expect(ko.title.startsWith("유튜브·축가·예배 MR 저작권 Q&A")).toBe(true);
-    expect(ko.faq[0].q).toContain("라이브 방송");
-    expect(ko.faq.some((f) => f.q.includes("노래방"))).toBe(true);
-    expect(ko.faq.map((f) => f.q)).not.toContain("노래의 반주(Inst.) 버전에도 저작권이 있나요?");
-    // 직접 녹음한 반주도 곡의 권리는 남는다(법무팀 12-14)
-    expect(en.faq[0].a).toContain("the song itself is still protected");
-  });
-
-  it("FAQ 10~12개, 두 언어 같은 개수, 영어판에 한글 없음, 법률 자문 아님을 밝힌다", () => {
-    const ko = LANDINGS[k].content("ko");
-    const en = LANDINGS[k].content("en");
-    expect(ko.faq.length).toBeGreaterThanOrEqual(10);
-    expect(ko.faq.length).toBeLessThanOrEqual(12);
-    expect(en.faq.length).toBe(ko.faq.length);
-    expect(ko.steps).toHaveLength(3);
-    expect(all(k, "en")).not.toMatch(/[가-힣]/);
-    expect(ko.lead + ko.rights).toContain("법률 자문이 아닙니다");
-    expect(en.lead + en.rights).toContain("not legal advice");
-    expect(ko.rightsHref).toBe("/copyright");
-  });
-
-  it("다른 검색용 페이지와 FAQ 질문·제목이 겹치지 않고, 관련 링크는 실제 주소", () => {
-    const sm = new Set(sitemap().map((e) => e.url));
-    for (const lang of ["ko", "en"] as const) {
-      const mine = LANDINGS[k].content(lang);
-      for (const o of LANDING_KEYS.filter((x) => x !== k)) {
-        const other = LANDINGS[o].content(lang);
-        expect(other.title).not.toBe(mine.title);
-        for (const f of mine.faq) expect(other.faq.map((x) => x.q)).not.toContain(f.q);
-      }
-      for (const l of relatedLinks(k, lang)) expect(sm.has(`https://ladidalab.com${l.href}`)).toBe(true);
-    }
+  it("다른 페이지의 관련 링크도 옛 주소를 쓰지 않는다", () => {
+    for (const k of LANDING_KEYS) expect(LANDINGS[k].content("ko").related).not.toContain("/mr-copyright");
   });
 });
 

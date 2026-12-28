@@ -77,7 +77,7 @@ const KO: LandingPageContent = {
       ],
     },
   ],
-  related: ["/drum-mr", "/stem", "/mr-meaning"],
+  related: ["/drum-mr", "/", "/mr-meaning"],
   faqTitle: "베이스 추출 자주 묻는 질문",
   faq: [
     {
@@ -181,7 +181,7 @@ const EN: LandingPageContent = {
       ],
     },
   ],
-  related: ["/drum-mr", "/stem", "/mr-meaning"],
+  related: ["/drum-mr", "/", "/mr-meaning"],
   faqTitle: "Bass extractor FAQ",
   faq: [
     {

@@ -13,6 +13,14 @@ describe("언어별 페이지 정보(검색엔진)", () => {
     expect(m.openGraph).toMatchObject({ locale: "en_US", url: "/en/voice-cut" });
   });
 
+  it("12-28 얇은 페이지(준비 중 /balance, 짧은 도구 소개 /stem·/voice-cut)는 검색 제외, 링크는 따라가게", () => {
+    for (const p of ["balance", "stem", "voiceCut"] as const) {
+      for (const lang of ["ko", "en"] as const) expect(pageMetadata(p, lang).robots).toEqual({ index: false, follow: true });
+    }
+    expect(pageMetadata("mrKey", "en").robots).toBeUndefined();
+    expect(pageMetadata("home", "ko").robots).toBeUndefined();
+  });
+
   it("한국어 첫 화면은 지금 제목 그대로", () => {
     const m = pageMetadata("home", "ko");
     expect(m.title).toEqual({ absolute: "보컬제거 · AI 음원 분리 — 반주까지 복구하는 고퀄리티 Stem | Ladida Lab" });

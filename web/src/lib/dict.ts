@@ -3,6 +3,8 @@ import type { Lang } from "@/lib/i18n";
 
 const ko = {
   langName: "한국어",
+  // 12-28 접속 국가로 자동 이동하는 대신 띄우는 안내 띠(이 언어를 권할 때 이 문구를 쓴다)
+  langSuggest: { text: "이 페이지는 한국어로도 볼 수 있어요.", button: "한국어로 보기", close: "닫기" },
   meta: {
     title: "보컬제거 · AI 음원 분리 — 반주까지 복구하는 고퀄리티 Stem | Ladida Lab",
     description:
@@ -320,6 +322,7 @@ export type Dict = typeof ko;
 
 const en: Dict = {
   langName: "English",
+  langSuggest: { text: "This page is also available in English.", button: "View in English", close: "Close" },
   meta: {
     title: "AI Vocal Remover & Stem Splitter — Restores the Backing Track | Ladida Lab",
     description:

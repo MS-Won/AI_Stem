@@ -3,7 +3,7 @@ import { dict } from "@/lib/dict";
 import { localePath, type Lang } from "@/lib/i18n";
 import { guideBase, guideText, type Guide } from "@/lib/guide-list";
 import { LANDINGS, type LandingKey } from "@/lib/landing-pages";
-import { SITE_NAME } from "@/lib/site";
+import { NOINDEX_PATHS, SITE_NAME } from "@/lib/site";
 
 export type PageKey = "home" | "voiceCut" | "stem" | "score" | "balance" | LandingKey | "guides" | "terms" | "privacy" | "copyright";
 
@@ -19,7 +19,6 @@ const PATH: Record<PageKey, string> = {
   bassExtract: "/bass-extract",
   mrMeaning: "/mr-meaning",
   hymnMr: "/hymn-mr",
-  mrCopyright: "/mr-copyright",
   guides: "/guides",
   terms: "/terms",
   privacy: "/privacy",
@@ -56,6 +55,7 @@ export function pageMetadata(page: PageKey, lang: Lang): Metadata {
   return {
     title: { absolute: title },
     description,
+    ...(NOINDEX_PATHS.includes(base) ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: url, languages: { ko: base, en, "x-default": en } },
     openGraph: { type: "website", locale: lang === "en" ? "en_US" : "ko_KR", siteName: SITE_NAME, title, description, url },
     twitter: { card: "summary_large_image", title, description },

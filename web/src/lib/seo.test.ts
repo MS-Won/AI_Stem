@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import { GUIDE_PATHS } from "@/lib/guide-list";
 import sitemap from "@/app/sitemap";
-import { NAVER_SITE_VERIFICATION, PUBLIC_PATHS, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
+import { NAVER_SITE_VERIFICATION, NOINDEX_PATHS, PUBLIC_PATHS, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 
 describe("검색 노출 기본", () => {
   it("사이트 주소는 환경변수가 없으면 ladidalab.com", () => {
@@ -27,9 +27,12 @@ describe("검색 노출 기본", () => {
     const urls = entries.map((e) => e.url);
     expect(urls).toContain("https://ladidalab.com/");
     expect(urls).toContain("https://ladidalab.com/en");
-    expect(urls).toContain("https://ladidalab.com/voice-cut");
-    expect(urls).toContain("https://ladidalab.com/en/voice-cut");
-    expect(urls).toHaveLength((PUBLIC_PATHS.length + GUIDE_PATHS.length) * 2 + 1 + 1 + WEDDING_GUIDES.length); // + 한국어 전용 /wedding, /wedding/guide 목록과 글
+    // 12-28 얇은 페이지(준비 중·짧은 도구 소개)는 검색 제외라 sitemap에서도 뺀다
+    expect(urls).not.toContain("https://ladidalab.com/voice-cut");
+    expect(urls).not.toContain("https://ladidalab.com/en/balance");
+    expect(urls).not.toContain("https://ladidalab.com/stem");
+    expect(urls).not.toContain("https://ladidalab.com/mr-copyright");
+    expect(urls).toHaveLength((PUBLIC_PATHS.length - NOINDEX_PATHS.length + GUIDE_PATHS.length) * 2 + 1 + 1 + WEDDING_GUIDES.length); // + 한국어 전용 /wedding, /wedding/guide 목록과 글
     expect(urls).toContain("https://ladidalab.com/wedding");
     expect(urls.some((u) => u.includes("/wedding/make"))).toBe(false);
     expect(urls).toContain("https://ladidalab.com/guides");
@@ -37,10 +40,10 @@ describe("검색 노출 기본", () => {
     expect(urls).toContain("https://ladidalab.com/guides/instrumental-version-copyright");
     expect(urls).toContain("https://ladidalab.com/en/guides/worship-backing-tracks");
     expect(urls.some((u) => u.includes("/app") || u.includes("/admin"))).toBe(false);
-    const vc = entries.find((e) => e.url === "https://ladidalab.com/voice-cut");
+    const vc = entries.find((e) => e.url === "https://ladidalab.com/mr-key");
     expect(vc?.alternates?.languages).toEqual({
-      ko: "https://ladidalab.com/voice-cut",
-      en: "https://ladidalab.com/en/voice-cut",
+      ko: "https://ladidalab.com/mr-key",
+      en: "https://ladidalab.com/en/mr-key",
     });
   });
 

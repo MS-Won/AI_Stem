@@ -6,7 +6,7 @@ export type Lang = (typeof LANGS)[number];
 export const LANG_COOKIE = "lang";
 
 /** 영어 주소(/en/...)가 따로 있는 공개 페이지. */
-export const LOCALIZED_PATHS = ["/", "/voice-cut", "/stem", "/score", "/balance", "/mr-key", "/drum-mr", "/wedding-mr", "/bass-extract", "/mr-meaning", "/hymn-mr", "/mr-copyright", "/terms", "/privacy", "/copyright"] as const;
+export const LOCALIZED_PATHS = ["/", "/voice-cut", "/stem", "/score", "/balance", "/mr-key", "/drum-mr", "/wedding-mr", "/bass-extract", "/mr-meaning", "/hymn-mr", "/terms", "/privacy", "/copyright"] as const;
 
 export function isLang(v: unknown): v is Lang {
   return typeof v === "string" && (LANGS as readonly string[]).includes(v);
@@ -47,12 +47,20 @@ export function localePath(path: string, lang: Lang): string {
   return base === "/" ? "/en" : `/en${base}`;
 }
 
-/** 첫 접속 때 맞는 언어 주소로 옮길 곳. 옮길 필요가 없으면 null. */
+/** 직접 고른 언어(쿠키)가 이 페이지 언어와 다를 때만 옮길 곳. 옮길 필요가 없으면 null.
+ * 12-28: 접속 국가·브라우저 언어로 추측해 자동으로 옮기지 않는다(구글 권고, 구글 노출 급락 점검). 대신 suggestLang 안내 띠. */
 export function redirectTarget(path: string, h: LangHints): string | null {
   const current = langOfPath(path);
-  if (!current) return null;
-  const want = pickLang(h);
-  return want === current ? null : localePath(path, want);
+  if (!current || !isLang(h.cookie)) return null;
+  return h.cookie === current ? null : localePath(path, h.cookie);
+}
+
+/** 안내 띠로 권할 언어: 고른 언어(쿠키)가 없고, 브라우저 첫 언어가 이 공개 페이지 언어와 다를 때. 아니면 null. */
+export function suggestLang(path: string, browserLangs: readonly string[], cookie: string | null | undefined): Lang | null {
+  const current = langOfPath(path);
+  if (!current || isLang(cookie) || browserLangs.length === 0) return null;
+  const want: Lang = browserLangs[0].trim().toLowerCase().startsWith("ko") ? "ko" : "en";
+  return want === current ? null : want;
 }
 
 const BOT = /bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|lighthouse|google-inspectiontool|googleother/i;
