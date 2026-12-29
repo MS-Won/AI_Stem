@@ -11,7 +11,8 @@
     "verify:rls": "node --env-file=.env.local scripts/verify-rls.mjs",
     "verify:key": "node --env-file=.env.local scripts/verify-key.mjs",
     "verify:source": "node --env-file=.env.local scripts/verify-source.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "marketing:diagnose": "node --env-file=.env.local scripts/marketing/diagnose.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

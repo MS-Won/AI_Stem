@@ -1,5 +1,7 @@
 - [x] 구글 색인 요청 13개 전부(12-24 11개, 12-26 /privacy·/terms), 대표 네이버 /wedding/guide 4개 수집 요청(12-26)
-- [ ] (대표) 마케팅 자동화 계획서 승인: 실행 방식 ①, 글 바로 배포 여부, 서치콘솔 API 키 (`docs/superpowers/specs/2026-12-28-marketing-automation-design.md`)
+- [x] (대표) 마케팅 자동화 계획서 승인(2026-12-29): 실행 방식 ①·바로 배포·주 4회(월·수·금·일)로 확정. 진단기(`web/scripts/marketing/diagnose.mjs`) 작성·실행 확인(사이트 상태 45개 정상), 백로그·추적표 초기화, 품질 관문 테스트(`marketing-diagnose.test.ts`) 작성, 클라우드 루틴 2개 등록 완료(콘텐츠 월·수·금·일 10:00 KST, 보고 금 18:00 KST)
+- [ ] (대표) 서치콘솔 API 키 생성 — 설계 §7-1. 키 파일 경로를 `GOOGLE_SEARCH_CONSOLE_KEY_FILE` 환경변수로 web/.env.local에 등록하면 진단기가 자동으로 씀. 그 전까지 진단기는 사이트 상태·방문자만 돈다.
+- [ ] (대표) 대표 PC 작업 스케줄러에 매일 07:00 `npm run marketing:diagnose` 등록(web/.env.local 필요, NEXT_PUBLIC_SUPABASE_URL·SUPABASE_SERVICE_ROLE_KEY는 이미 있음). 결과 파일(`docs/company/marketing/metrics/*.json`, `daily.md`)만 커밋·push.
 - [ ] (기획실, 12-30) 12-28 조치 반영 확인(/mr-copyright 308이 가이드로 넘어갔는지, noindex 3개 빠짐) +  구글 노출 회복·발견됨 11개 + 12-27 악보 글 4개 색인 여부 확인 — 12-27 진단: 12-18 core update 완료 뒤 노출 0, 기술 문제 없음 (`docs/company/marketing/search/2026-12-27.md`). 새 페이지 배포 뒤 `npm run indexnow`(네이버·Bing)
 - [ ] [대표] 라이브 곡을 '관객 소리 지우기' 켜고 올려서 결과 믹서의 관객 소리 S/M 들어 보기
 - [ ] [대표 결정] 박수 제거 방식: 결과 화면 선택 옵션 / 곡 앞뒤 몇 초만 / 보류 (12-13 측정: 기본 포함 불가)
@@ -88,7 +90,7 @@ un_worker.bat`
 - [ ] (대표) 사업자등록·통신판매업 신고 — Phase 2 결제의 선행 조건
 
 ## 나중에 할 일
-- [ ] 가이드 글 이어서(마케팅 보고서 제안 1 순서): 보컬제거 사이트로 MR 만들기 → 축가 MR 구하는 법 → 뮤지컬 넘버 MR → 찬양 MR → (덤) MR·AR·Stem 뜻. 글마다 한/영 둘 다. 1편 「합창 MR이 비는 이유」는 2026-12-04
+- [x] 가이드 글 이어서(마케팅 보고서 제안 1 순서) — 사실상 전부 완료됨(2026-12-29 확인): 1편 「합창 MR이 비는 이유」(12-04), 보컬제거 사이트로 MR 만들기 → `backing-track-from-existing-song`(12-06), 뮤지컬 넘버 MR → `musical-theatre-backing-tracks`(12-06), 찬양 MR → `worship-backing-tracks`(12-06), 축가 MR 구하는 법 → `/wedding-mr` 랜딩(12-08), MR·AR·Stem 뜻 → `/mr-meaning` 랜딩(12-08). 앞으로 새 글은 `docs/company/marketing/content-backlog.md`·클라우드 콘텐츠 세션으로 이어감.
 - [ ] (연구) 합창 성부별 멜로디 추출·악보 추출. 추출이 전혀 안 되는 곳은 코드(화성 규칙) 기반 생성까지 — 대표 아이디어 2026-12-03. 생성은 MR 복구가 아닌 별도 기능이라 반목표 A1(복구는 원곡 정보만)과 충돌하지 않게 결과에 '생성됨' 표시
 - [ ] A1 검사를 음량 보정·잔여 감쇄 뒤에도 적용(55초 연구 곁가지 발견, 곡 무관한 원칙 문제. 지금은 최종 피크 처리로 대부분 가려짐)
 - [ ] 상표 조회 'Ladida Lab'(9·41·42류, 옛 앱 LaDiDa(Khush) 함께) — 사업자등록 때 변리사 상담

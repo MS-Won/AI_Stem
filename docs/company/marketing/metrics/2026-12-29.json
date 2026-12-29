@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-29",
+  "site": {
+    "pageCount": 45,
+    "issues": []
+  },
+  "visits": {
+    "skipped": "SUPABASE_SERVICE_ROLE_KEY 없음"
+  },
+  "searchConsole": {
+    "skipped": "GOOGLE_SEARCH_CONSOLE_KEY_FILE 없음(설계 §0-4 — 대표가 아직 안 만듦)"
+  },
+  "alerts": []
+}
