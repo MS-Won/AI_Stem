@@ -23,6 +23,9 @@ import {
 } from "./rules.mjs";
 
 const SITE = "https://ladidalab.com";
+// 서치콘솔 속성은 도메인 속성(ladidalab.com, http:// 없음, DNS 인증)이라 API의 site 식별자는
+// URL이 아니라 sc-domain: 접두사를 쓴다(URL-접두사 속성이었으면 SITE + "/"를 그대로 썼을 것).
+const GSC_SITE = "sc-domain:ladidalab.com";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..", "..", "..");
 const METRICS_DIR = path.join(REPO_ROOT, "docs", "company", "marketing", "metrics");
@@ -119,7 +122,7 @@ async function getAccessToken(sa, scope) {
 
 async function searchAnalytics(token, startDate, endDate) {
   const res = await fetch(
-    `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE + "/")}/searchAnalytics/query`,
+    `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(GSC_SITE)}/searchAnalytics/query`,
     {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -134,7 +137,7 @@ async function urlInspect(token, inspectionUrl) {
   const res = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ inspectionUrl, siteUrl: SITE + "/" }),
+    body: JSON.stringify({ inspectionUrl, siteUrl: GSC_SITE }),
   });
   if (!res.ok) throw new Error(`urlInspection 실패 ${res.status}: ${await res.text()}`);
   return res.json();

@@ -8,7 +8,7 @@
     "skipped": "SUPABASE_SERVICE_ROLE_KEY 없음"
   },
   "searchConsole": {
-    "skipped": "GOOGLE_SEARCH_CONSOLE_KEY_FILE 없음(설계 §0-4 — 대표가 아직 안 만듦)"
+    "error": "searchAnalytics 실패 403: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"User does not have sufficient permission for site 'sc-domain:ladidalab.com'. See also: https://support.google.com/webmasters/answer/2451999.\",\n    \"errors\": [\n      {\n        \"message\": \"User does not have sufficient permission for site 'sc-domain:ladidalab.com'. See also: https://support.google.com/webmasters/answer/2451999.\",\n        \"domain\": \"global\",\n        \"reason\": \"forbidden\"\n      }\n    ]\n  }\n}\n"
   },
   "alerts": []
 }
