@@ -42,6 +42,10 @@
 
 # 할 일
 
+- [ ] **(대표)** 네이버 파워링크: 광고주센터 가입 → 비즈머니 5만 원 → 설정값대로 등록(`docs/company/marketing/naver/2026-12-30-naver-wedding-plan.md` A). 키워드 도구 표를 붙여 주면 입찰가 조정
+- [ ] **(대표)** 네이버 블로그 개설(같은 문서 B) → 1편 `naver/blog/01-key-down.md`, 2편 `02-where-to-get-mr.md` 게시(화·금)
+- [ ] 블로그 3~4편 원고(길이 줄이기, 식장에 MR 넘기기) — 기획실, 1·2편 게시 뒤
+- [ ] 광고 시작 +14일: `naver_ad` 유입·작업 수로 광고 계속 여부 대표 보고
 - [x] 마이그레이션 `20261227120000_score_kinds` 원격 적용(12-30, 대표 승인) → 함수 1개·anon 차단·authenticated 허용 확인 → `drop-zone.tsx`에 `p_score_kinds` 다시 보냄, 워커 재시작(12-27 시작본이라 종류 선택 코드가 없었음). 앞으로 마이그레이션이 있는 배포는 원격 적용을 먼저 확인.
 
 ## Ladida Score 피아노 연구 (2026-12-19~, 기록 `docs/company/research/2026-12-19-piano-transcription.md`)
