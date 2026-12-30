@@ -42,6 +42,8 @@
 
 # 할 일
 
+- [ ] **(대표 승인 대기)** 마이그레이션 `20261227120000_score_kinds` 원격 적용 → 적용 확인 뒤 `drop-zone.tsx`에 `p_score_kinds` 다시 보내기(12-30 장애 원인). 앞으로 마이그레이션이 있는 배포는 원격 적용을 먼저 확인.
+
 ## Ladida Score 피아노 연구 (2026-12-19~, 기록 `docs/company/research/2026-12-19-piano-transcription.md`)
 - [x] [대표] compare.html 청취(12-20): 카레 B≈D 좋음, C 최고, 우리 분리기는 음이 빠짐, 카레 4/4
 - [x] [대표 결정 12-23] C(BS-Roformer-SW)는 운영에 안 씀(측정 전용)
