@@ -5,6 +5,9 @@ alter table public.jobs add column score_kinds text[] not null default array['pi
 alter table public.jobs add constraint jobs_score_kinds_check
   check (score_kinds <@ array['piano', 'drums']::text[] and array_length(score_kinds, 1) >= 1);
 
+-- 인자가 늘면 create or replace는 새 함수를 하나 더 만든다(이름 같은 함수 2개 → PostgREST가 못 골라 모든 호출 실패).
+-- 그래서 예전 5인자 함수를 먼저 지운다(20261214120000_job_crowd와 같은 방식, 12-30 기획실 보완).
+drop function public.create_job(uuid, text, text, text, boolean);
 create or replace function public.create_job(
   p_job_id uuid, p_input_path text, p_original_name text, p_tool text default 'mr', p_crowd boolean default false,
   p_score_kinds text[] default array['piano', 'drums']
@@ -59,3 +62,6 @@ begin
   return p_job_id;
 end;
 $$;
+
+revoke execute on function public.create_job(uuid, text, text, text, boolean, text[]) from public, anon;
+grant execute on function public.create_job(uuid, text, text, text, boolean, text[]) to authenticated;
