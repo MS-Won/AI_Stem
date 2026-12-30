@@ -3,7 +3,7 @@
 지난 기록: `docs/company/archive/STATE-2026-12-14.md`, 끝난 할 일: `docs/company/archive/todo-done-2026-12-14.md`
 
 ## 지금 상태 (12-15)
-- **12-30 장애·복구**: 12-29 b45bd48 배포 뒤 화면이 create_job에 p_score_kinds를 보냈지만 마이그레이션 20261227120000이 원격 미적용 → 보컬 제거·악기 분리·악보 작업 생성 전부 실패(PGRST202, 작업 0건). 9c61c85로 인자를 빼서 복구(DB 변경 없음). 마이그레이션은 예전 함수 drop·권한 보완(1f177af), **적용은 대표 승인 대기**. 현 상태 종합 `docs/company/reports/2026-12-30-status.md`.
+- **12-30 장애·복구**: 12-29 b45bd48 배포 뒤 화면이 create_job에 p_score_kinds를 보냈지만 마이그레이션 20261227120000이 원격 미적용 → 보컬 제거·악기 분리·악보 작업 생성 전부 실패(PGRST202, 작업 0건). 9c61c85로 인자를 빼서 복구(DB 변경 없음). 마이그레이션은 예전 함수 drop·권한 보완(1f177af) 뒤 12-30 원격 적용(대표 승인), 화면이 악보 종류를 다시 보내고 워커도 재시작. 현 상태 종합 `docs/company/reports/2026-12-30-status.md`.
 - **12-30 방향 수정(대표)**: 경쟁 분석(vocalremover.org·LALAL.AI) 결과 범용 분리는 싸우지 않고 **한국 축가·교회/합창·악보 + 곡당 결제 + 유입 우선**으로 간다. 인스타 광고 검토 중(소재 음악 저작권·예산·성공 기준은 대표 결정). 다음 작업은 `docs/company/marketing/2026-12-30-competitive-strategy.md` 3·4장 기준으로 고른다.
 - **12-28 구글 노출 0 정밀 진단 → 1차 조치 배포**(`5522859`): 색인·크롤링·제재는 정상, 사이트 전체 순위 하락(외부 링크 0). 얇은 페이지 3개(/balance·/stem·/voice-cut) noindex, /mr-copyright를 가이드로 합치고 308, 국가 기반 언어 자동 이동 → 안내 띠. 기록 `docs/company/marketing/search/2026-12-28.md`.
 - **12-28 마케팅 자동화 계획서 제출, 대표 승인 대기**: `docs/superpowers/specs/2026-12-28-marketing-automation-design.md` (매일 진단 → 주 2회 글 → 7·14·28일 재진단 → 금 보고).

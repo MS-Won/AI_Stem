@@ -42,7 +42,7 @@
 
 # 할 일
 
-- [ ] **(대표 승인 대기)** 마이그레이션 `20261227120000_score_kinds` 원격 적용 → 적용 확인 뒤 `drop-zone.tsx`에 `p_score_kinds` 다시 보내기(12-30 장애 원인). 앞으로 마이그레이션이 있는 배포는 원격 적용을 먼저 확인.
+- [x] 마이그레이션 `20261227120000_score_kinds` 원격 적용(12-30, 대표 승인) → 함수 1개·anon 차단·authenticated 허용 확인 → `drop-zone.tsx`에 `p_score_kinds` 다시 보냄, 워커 재시작(12-27 시작본이라 종류 선택 코드가 없었음). 앞으로 마이그레이션이 있는 배포는 원격 적용을 먼저 확인.
 
 ## Ladida Score 피아노 연구 (2026-12-19~, 기록 `docs/company/research/2026-12-19-piano-transcription.md`)
 - [x] [대표] compare.html 청취(12-20): 카레 B≈D 좋음, C 최고, 우리 분리기는 음이 빠짐, 카레 4/4

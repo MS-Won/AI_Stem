@@ -71,8 +71,9 @@ export function DropZone({
           p_original_name: originalName,
           p_tool: tool,
           p_crowd: tool === "score" ? false : crowd,
-          // p_score_kinds는 원격 DB에 마이그레이션 20261227120000이 적용된 뒤에 다시 보낸다(12-30 긴급 수정:
-          // 함수에 없는 인자를 보내면 create_job이 PGRST202로 실패해 모든 작업 생성이 막혔다).
+          // 악보 종류(12-27). 마이그레이션 20261227120000 원격 적용 확인 뒤 다시 보냄(12-30).
+          // DB 함수에 없는 인자를 보내면 create_job 전체가 실패하니, 인자를 늘릴 땐 원격 적용을 먼저 한다.
+          p_score_kinds: (Object.keys(scoreKinds) as ScoreKind[]).filter((k) => scoreKinds[k]),
         });
         if (!r.error) saveNames(rememberNames(loadNames(), [{ id: jobId, original_name: originalName }]));
         return r;
