@@ -18,6 +18,21 @@ export type Guide = {
 /** 새 글이 위로 오게 쌓는다. */
 export const GUIDES: readonly Guide[] = [
   {
+    slug: "worship-song-piano-sheet-music",
+    date: "2027-01-01",
+    cta: "score",
+    ko: {
+      title: "찬양곡 피아노 악보 만들기 — 공식 악보 없는 새 CCM, AI 채보로 뽑는 법",
+      description:
+        "새로 나온 찬양곡은 공식 피아노 악보가 아직 없는 경우가 많습니다. 음원에서 피아노만 분리해 채보하는 법, 찬양곡에서 특히 조심할 점(라이브 합창·신스 패드), 피아노가 늦게 들어오는 곡을 반주자가 바로 쓸 수 있게 정리하는 법까지 담았습니다.",
+    },
+    en: {
+      title: "How to Get Piano Sheet Music for a Worship Song With No Official Score Yet",
+      description:
+        "New worship songs can go months without an official piano score. How to separate the piano and transcribe it, what makes worship recordings harder (live congregation vocals, synth pads), and how a late piano entry gets handled.",
+    },
+  },
+  {
     slug: "piano-sheet-music-from-audio",
     date: "2026-12-27",
     cta: "score",
