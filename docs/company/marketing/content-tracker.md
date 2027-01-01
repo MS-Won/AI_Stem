@@ -8,6 +8,7 @@
 
 | 글 | 게시일 | 7일 | 14일 | 28일 | 판정 | 비고 |
 |---|---|---|---|---|---|---|
+| worship-song-piano-sheet-music | 2027-01-01 | | | | | |
 | piano-sheet-music-from-audio | 2026-12-27 | | | | | |
 | drum-sheet-music-from-song | 2026-12-27 | | | | | |
 | instrumental-version-copyright | 2026-12-06 (12-28 /mr-copyright Q&A 합침) | | | | | 옛 /mr-copyright·/mr-copyright-qa는 이 글로 301 |
