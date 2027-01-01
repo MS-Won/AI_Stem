@@ -2,6 +2,8 @@
 
 지난 기록: `docs/company/archive/STATE-2026-12-14.md`, 끝난 할 일: `docs/company/archive/todo-done-2026-12-14.md`
 
+**주간 마케팅 보고(01-01):** `docs/company/reports/2027-01-01-marketing-weekly.md` — 새 글 3편 게시, 서치콘솔·방문자 수치 여전히 없음, 진단기 12-29 이후 미가동 추정, 대표 할 일(네이버 수집 요청 주소·서치콘솔 권한·IndexNow) 있음.
+
 ## 지금 상태 (12-15)
 - **01-01 콘텐츠 세션**: 백로그 대기 항목 집필·배포. `/guides/worship-song-piano-sheet-music`(한/영), 테스트·lint·tsc 통과 뒤 push 완료(9db3abf). **IndexNow는 못 돌림** — 클라우드 환경 네트워크 허용 목록이 비어 있어 `ladidalab.com`·`api.indexnow.org` 접근이 막힘, 무인 실행이라 환경 변경 승인을 받을 사람이 없어 요청이 자동 거부됨. 대표가 세션을 열어 허용해 주거나, 직접 환경 설정에서 두 호스트를 추가하거나, 대표 PC에서 `npm run indexnow`를 한 번 돌려야 함. 부수: `global-not-found.tsx`의 `<a>`를 `next/link`로 바꿔 기존 eslint 오류 해결(품질 관문 통과에 필요했음). 백로그·추적표 갱신 완료, 대기 항목 소진(다음 회차는 새 후보 탐색만).
 - **12-31 구글 로그인 장애·복구**: 12-29 Google Cloud 'MS Audio' 프로젝트에서 사이트 로그인용 OAuth 클라이언트('MS Auddio', 484578867475-2gbc…)가 삭제돼 구글 로그인(/admin)이 모든 기기에서 deleted_client로 실패. 12-31 삭제 목록에서 복원(대표 승인), authorize 리디렉트가 구글 로그인 화면까지 가는 것 확인. **주의: ms-audio 프로젝트의 OAuth 클라이언트는 지우지 말 것(서비스 계정 작업 때 함께 지워진 것으로 추정).**
